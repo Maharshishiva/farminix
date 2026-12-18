@@ -1,0 +1,200 @@
+[
+  {
+    "url": "https://farminix.in/farminix_logo.png",
+    "file": "farminix_logo.png",
+    "status": 200,
+    "contentType": "image/png",
+    "detected": "image/png",
+    "dimensions": "1141x325",
+    "bytes": 208529,
+    "saved": true,
+    "localPath": "/sites/farminix/farminix_logo.png"
+  },
+  {
+    "url": "https://farminix.in/hero_banner_original.jpg",
+    "file": "hero_banner_original.png",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/png",
+    "dimensions": "1678x937",
+    "bytes": 2381249,
+    "saved": true,
+    "localPath": "/sites/farminix/hero_banner_original.png"
+  },
+  {
+    "url": "https://farminix.in/farminix_rice_front.png",
+    "file": "farminix_rice_front.png",
+    "status": 200,
+    "contentType": "image/png",
+    "detected": "image/png",
+    "dimensions": "460x1024",
+    "bytes": 609601,
+    "saved": true,
+    "localPath": "/sites/farminix/farminix_rice_front.png"
+  },
+  {
+    "url": "https://farminix.in/farminix_rice_back.png",
+    "file": "farminix_rice_back.png",
+    "status": 200,
+    "contentType": "image/png",
+    "detected": "image/png",
+    "dimensions": "460x1024",
+    "bytes": 749955,
+    "saved": true,
+    "localPath": "/sites/farminix/farminix_rice_back.png"
+  },
+  {
+    "url": "https://farminix.in/cat_masala.jpg",
+    "file": "cat_masala.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "1024x1024",
+    "bytes": 609831,
+    "saved": true,
+    "localPath": "/sites/farminix/cat_masala.jpg"
+  },
+  {
+    "url": "https://farminix.in/cat_snacks.jpg",
+    "file": "cat_snacks.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "1024x1024",
+    "bytes": 587490,
+    "saved": true,
+    "localPath": "/sites/farminix/cat_snacks.jpg"
+  },
+  {
+    "url": "https://farminix.in/cat_dals.jpg",
+    "file": "cat_dals.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "1024x1024",
+    "bytes": 570556,
+    "saved": true,
+    "localPath": "/sites/farminix/cat_dals.jpg"
+  },
+  {
+    "url": "https://farminix.in/cat_oils.jpg",
+    "file": "cat_oils.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "1024x1024",
+    "bytes": 506966,
+    "saved": true,
+    "localPath": "/sites/farminix/cat_oils.jpg"
+  },
+  {
+    "url": "https://farminix.in/cat_rice.jpg",
+    "file": "cat_rice.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "1024x1024",
+    "bytes": 507847,
+    "saved": true,
+    "localPath": "/sites/farminix/cat_rice.jpg"
+  },
+  {
+    "url": "https://farminix.in/cat_atta.jpg",
+    "file": "cat_atta.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "1024x1024",
+    "bytes": 620856,
+    "saved": true,
+    "localPath": "/sites/farminix/cat_atta.jpg"
+  },
+  {
+    "url": "https://farminix.in/cat_household.jpg",
+    "file": "cat_household.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "1024x1024",
+    "bytes": 500788,
+    "saved": true,
+    "localPath": "/sites/farminix/cat_household.jpg"
+  },
+  {
+    "url": "https://farminix.in/home-farm-hero.png",
+    "file": "home-farm-hero.png",
+    "status": 200,
+    "contentType": "image/png",
+    "detected": "image/png",
+    "dimensions": "1676x939",
+    "bytes": 2323312,
+    "saved": true,
+    "localPath": "/sites/farminix/home-farm-hero.png"
+  },
+  {
+    "url": "https://ahbfoods.com/cdn/shop/collections/ChatGPT_Image_Mar_20_2026_03_36_43_PM.png?v=1774083584",
+    "file": "spices-collection.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "1024x1024",
+    "bytes": 188846,
+    "saved": true,
+    "localPath": "/sites/farminix/spices-collection.jpg"
+  },
+  {
+    "url": "https://bynature.co.za/cdn/shop/files/BNBin-MixedNuts-HRS.jpg?v=1687965457",
+    "file": "dry-fruits-collection.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "2048x2048",
+    "bytes": 759943,
+    "saved": true,
+    "localPath": "/sites/farminix/dry-fruits-collection.jpg"
+  },
+  {
+    "url": "https://organicmandya.com/cdn/shop/collections/Pulses.png?v=1779777460&width=1200",
+    "file": "pulses-collection.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "1200x1200",
+    "bytes": 338012,
+    "saved": true,
+    "localPath": "/sites/farminix/pulses-collection.jpg"
+  },
+  {
+    "url": "https://cdn.shopify.com/s/files/1/2598/1404/files/Two_Brothers_Blog_Cover_55_600x600.webp?v=1709711755",
+    "file": "groundnut-oil.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "600x600",
+    "bytes": 68734,
+    "saved": true,
+    "localPath": "/sites/farminix/groundnut-oil.jpg"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=85",
+    "file": "spices-fallback.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "900x600",
+    "bytes": 169084,
+    "saved": true,
+    "localPath": "/sites/farminix/spices-fallback.jpg"
+  },
+  {
+    "url": "data:image/jpeg;base64,... (site-config prod-chilly-powder)",
+    "file": "chilly-powder.jpg",
+    "status": 200,
+    "contentType": "image/jpeg",
+    "detected": "image/jpeg",
+    "dimensions": "1024x1024",
+    "bytes": 111742,
+    "saved": true,
+    "localPath": "/sites/farminix/chilly-powder.jpg"
+  }
+]
