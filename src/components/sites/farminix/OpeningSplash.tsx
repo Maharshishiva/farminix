@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface IntroProductItem {
   id: string;
@@ -26,14 +26,14 @@ const INTRO_PRODUCTS: IntroProductItem[] = [
     image: "/sites/farminix/farminix_rice_front.webp",
     sizeClass: "w-20 sm:w-28 md:w-36",
     fx: "-27vw",
-    fy: "-24vh",
+    fy: "-23vh",
     fxMd: "-25vw",
     fyMd: "-22vh",
-    rotStart: "-28deg",
+    rotStart: "-24deg",
     rotRest: "-10deg",
-    fxExit: "-78vw",
-    fyExit: "-72vh",
-    delayMs: 460,
+    fxExit: "-74vw",
+    fyExit: "-68vh",
+    delayMs: 180,
   },
   {
     id: "chilly",
@@ -41,14 +41,14 @@ const INTRO_PRODUCTS: IntroProductItem[] = [
     image: "/sites/farminix/intro-chilly.webp",
     sizeClass: "w-28 sm:w-36 md:w-48",
     fx: "26vw",
-    fy: "-24vh",
+    fy: "-23vh",
     fxMd: "25vw",
     fyMd: "-22vh",
-    rotStart: "24deg",
+    rotStart: "22deg",
     rotRest: "8deg",
-    fxExit: "80vw",
-    fyExit: "-70vh",
-    delayMs: 530,
+    fxExit: "76vw",
+    fyExit: "-66vh",
+    delayMs: 220,
   },
   {
     id: "rice-bowl",
@@ -56,14 +56,14 @@ const INTRO_PRODUCTS: IntroProductItem[] = [
     image: "/sites/farminix/intro-rice-bowl.webp",
     sizeClass: "w-28 sm:w-36 md:w-44",
     fx: "-26vw",
-    fy: "24vh",
+    fy: "23vh",
     fxMd: "-24vw",
     fyMd: "22vh",
-    rotStart: "22deg",
+    rotStart: "20deg",
     rotRest: "-7deg",
-    fxExit: "-78vw",
-    fyExit: "74vh",
-    delayMs: 600,
+    fxExit: "-74vw",
+    fyExit: "70vh",
+    delayMs: 260,
   },
   {
     id: "masala-bowl",
@@ -71,21 +71,21 @@ const INTRO_PRODUCTS: IntroProductItem[] = [
     image: "/sites/farminix/intro-masala-bowl.webp",
     sizeClass: "w-28 sm:w-36 md:w-44",
     fx: "26vw",
-    fy: "24vh",
+    fy: "23vh",
     fxMd: "24vw",
     fyMd: "22vh",
-    rotStart: "-24deg",
+    rotStart: "-22deg",
     rotRest: "7deg",
-    fxExit: "80vw",
-    fyExit: "74vh",
-    delayMs: 670,
+    fxExit: "76vw",
+    fyExit: "70vh",
+    delayMs: 300,
   },
 ];
 
 let introPlayedThisLoad = false;
 
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 export function OpeningSplash() {
@@ -95,10 +95,91 @@ export function OpeningSplash() {
   const backdropRef = useRef<HTMLDivElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const logoImgRef = useRef<HTMLImageElement>(null);
+  const exitStartedRef = useRef(false);
+  const timersRef = useRef<{
+    startExit: number;
+    finishDock: number;
+    hardStop: number;
+    rafMask: number;
+    rafClose: number;
+  }>({
+    startExit: 0,
+    finishDock: 0,
+    hardStop: 0,
+    rafMask: 0,
+    rafClose: 0,
+  });
+
+  const beginExit = useCallback(() => {
+    if (exitStartedRef.current) return;
+    exitStartedRef.current = true;
+    if (timersRef.current.startExit) {
+      window.clearTimeout(timersRef.current.startExit);
+    }
+
+    const logoImg = logoImgRef.current;
+    const wordmark = wordmarkRef.current;
+    const headerLogo = document.querySelector<HTMLElement>('[data-header-logo="true"]');
+
+    if (logoImg && wordmark) {
+      const fromRect = logoImg.getBoundingClientRect();
+      const toRect = headerLogo?.getBoundingClientRect();
+
+      let dx = -window.innerWidth * 0.36;
+      let dy = -window.innerHeight * 0.42;
+      let scale = 0.38;
+
+      if (toRect && toRect.width > 0 && fromRect.width > 0) {
+        dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+        dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+        scale = toRect.width / fromRect.width;
+      }
+
+      wordmark.style.setProperty("--logo-exit-x", `${dx.toFixed(2)}px`);
+      wordmark.style.setProperty("--logo-exit-y", `${dy.toFixed(2)}px`);
+      wordmark.style.setProperty("--logo-exit-scale", scale.toFixed(4));
+    }
+
+    document.documentElement.dataset.introDocking = "true";
+    setExiting(true);
+
+    const maskDurationMs = 400;
+    const dockDurationMs = 450;
+    const startTime = performance.now();
+
+    const stepMask = (now: number) => {
+      const raw = Math.min(1, (now - startTime) / maskDurationMs);
+      const eased = easeOutCubic(raw);
+      const radiusPct = (6 + eased * 124).toFixed(1);
+      const featherPct = (Number(radiusPct) + 2.5).toFixed(1);
+      const backdrop = backdropRef.current;
+      if (backdrop) {
+        const maskValue = `radial-gradient(circle, transparent ${radiusPct}%, black ${featherPct}%)`;
+        backdrop.style.maskImage = maskValue;
+        backdrop.style.webkitMaskImage = maskValue;
+        if (raw > 0.72) {
+          backdrop.style.opacity = Math.max(0, 1 - (raw - 0.72) / 0.28).toFixed(2);
+        }
+      }
+      if (raw < 1) {
+        timersRef.current.rafMask = window.requestAnimationFrame(stepMask);
+      }
+    };
+
+    timersRef.current.rafMask = window.requestAnimationFrame(stepMask);
+
+    timersRef.current.finishDock = window.setTimeout(() => {
+      delete document.documentElement.dataset.introDocking;
+      timersRef.current.rafClose = window.requestAnimationFrame(() => {
+        setVisible(false);
+      });
+    }, dockDurationMs);
+  }, []);
 
   useEffect(() => {
     if (!visible) return;
     introPlayedThisLoad = true;
+    const activeTimers = timersRef.current;
 
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -108,10 +189,10 @@ export function OpeningSplash() {
     if (prefersReduced) {
       const fadeTimer = window.setTimeout(() => {
         setReducedMotionFade(true);
-      }, 120);
+      }, 90);
       const doneTimer = window.setTimeout(() => {
         setVisible(false);
-      }, 380);
+      }, 280);
       return () => {
         delete document.documentElement.dataset.introDocking;
         window.clearTimeout(fadeTimer);
@@ -119,80 +200,21 @@ export function OpeningSplash() {
       };
     }
 
-    let rafMaskId = 0;
-    let rafCloseId = 0;
-    let maskDelayTimer = 0;
-    let finishTimer = 0;
-    const exitStartMs = 1850;
-    const maskLeadDelayMs = 110;
-    const maskDurationMs = 640;
-    const dockDurationMs = 760;
-
-    const startExitTimer = window.setTimeout(() => {
-      const logoImg = logoImgRef.current;
-      const wordmark = wordmarkRef.current;
-      const headerLogo = document.querySelector<HTMLElement>('[data-header-logo="true"]');
-
-      if (logoImg && wordmark) {
-        const fromRect = logoImg.getBoundingClientRect();
-        const toRect = headerLogo?.getBoundingClientRect();
-
-        let dx = -window.innerWidth * 0.36;
-        let dy = -window.innerHeight * 0.42;
-        let scale = 0.38;
-
-        if (toRect && toRect.width > 0 && fromRect.width > 0) {
-          dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
-          dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
-          scale = toRect.width / fromRect.width;
-        }
-
-        wordmark.style.setProperty("--logo-exit-x", `${dx.toFixed(2)}px`);
-        wordmark.style.setProperty("--logo-exit-y", `${dy.toFixed(2)}px`);
-        wordmark.style.setProperty("--logo-exit-scale", scale.toFixed(4));
-      }
-
-      document.documentElement.dataset.introDocking = "true";
-      setExiting(true);
-
-      maskDelayTimer = window.setTimeout(() => {
-        const startTime = performance.now();
-
-        const stepMask = (now: number) => {
-          const raw = Math.min(1, (now - startTime) / maskDurationMs);
-          const radiusPct = (easeInOutCubic(raw) * 128).toFixed(2);
-          const featherPct = (Number(radiusPct) + 0.8).toFixed(2);
-          const backdrop = backdropRef.current;
-          if (backdrop) {
-            const maskValue = `radial-gradient(circle, transparent ${radiusPct}%, black ${featherPct}%)`;
-            backdrop.style.maskImage = maskValue;
-            backdrop.style.webkitMaskImage = maskValue;
-          }
-          if (raw < 1) {
-            rafMaskId = window.requestAnimationFrame(stepMask);
-          }
-        };
-
-        rafMaskId = window.requestAnimationFrame(stepMask);
-      }, maskLeadDelayMs);
-
-      finishTimer = window.setTimeout(() => {
-        delete document.documentElement.dataset.introDocking;
-        rafCloseId = window.requestAnimationFrame(() => {
-          setVisible(false);
-        });
-      }, dockDurationMs);
-    }, exitStartMs);
+    activeTimers.startExit = window.setTimeout(beginExit, 880);
+    activeTimers.hardStop = window.setTimeout(() => {
+      delete document.documentElement.dataset.introDocking;
+      setVisible(false);
+    }, 2000);
 
     return () => {
       delete document.documentElement.dataset.introDocking;
-      window.clearTimeout(startExitTimer);
-      window.clearTimeout(maskDelayTimer);
-      window.clearTimeout(finishTimer);
-      if (rafMaskId) window.cancelAnimationFrame(rafMaskId);
-      if (rafCloseId) window.cancelAnimationFrame(rafCloseId);
+      if (activeTimers.startExit) window.clearTimeout(activeTimers.startExit);
+      if (activeTimers.finishDock) window.clearTimeout(activeTimers.finishDock);
+      if (activeTimers.hardStop) window.clearTimeout(activeTimers.hardStop);
+      if (activeTimers.rafMask) window.cancelAnimationFrame(activeTimers.rafMask);
+      if (activeTimers.rafClose) window.cancelAnimationFrame(activeTimers.rafClose);
     };
-  }, [visible]);
+  }, [beginExit, visible]);
 
   if (!visible) return null;
 
@@ -201,6 +223,7 @@ export function OpeningSplash() {
       className={`farminix-intro ${exiting ? "is-exiting" : ""} ${
         reducedMotionFade ? "is-reduced-fading" : ""
       }`}
+      onClick={beginExit}
       aria-hidden="true"
     >
       <div
@@ -253,7 +276,8 @@ export function OpeningSplash() {
                   alt={item.label}
                   loading="eager"
                   fetchPriority="high"
-                  className={`${item.sizeClass} h-auto object-contain drop-shadow-[0_14px_24px_rgba(36,12,66,0.22)]`}
+                  decoding="sync"
+                  className={`${item.sizeClass} farminix-intro-cutout-img h-auto object-contain`}
                 />
               </div>
             </div>
@@ -273,6 +297,7 @@ export function OpeningSplash() {
             alt="Farminix"
             loading="eager"
             fetchPriority="high"
+            decoding="sync"
             className="farminix-intro-logo-img w-[210px] sm:w-[300px] md:w-[380px] h-auto object-contain"
           />
         </div>

@@ -121,14 +121,14 @@ export function CategoryWheel() {
                     `/products?category=${encodeURIComponent(cat.name)}`
                   )
                 }
-                className="zoff-cat-card shrink-0 w-[216px] sm:w-[240px] lg:w-[252px] snap-start cursor-pointer group"
+                className="zoff-cat-card shrink-0 w-[112px] sm:w-[240px] lg:w-[252px] snap-start cursor-pointer group"
                 style={{
                   borderBottomWidth: "4px",
                   borderBottomColor: accent.borderHex,
                 }}
                 aria-label={`Explore ${cat.name}`}
               >
-                <div className="relative aspect-[4/3.6] w-full bg-[#f3ece0] overflow-hidden">
+                <div className="relative aspect-square sm:aspect-[4/3.6] w-full bg-[#f3ece0] overflow-hidden">
                   <img
                     src={cat.image}
                     alt={cat.name}
@@ -138,19 +138,19 @@ export function CategoryWheel() {
                   />
                 </div>
                 <div
-                  className="p-3.5 flex-1 flex flex-col justify-between gap-2 w-full"
+                  className="px-2 py-2 sm:p-3.5 flex-1 flex flex-col justify-between gap-0.5 sm:gap-2 w-full"
                   style={{ backgroundColor: accent.bottomBg }}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <strong className="zoff-font-display text-sm sm:text-base font-extrabold text-[#111111]">
+                  <div className="flex items-center justify-center sm:justify-between gap-1 sm:gap-2">
+                    <strong className="zoff-font-display text-xs sm:text-base font-extrabold text-[#111111] truncate">
                       {cat.name}
                     </strong>
                     <ArrowRight
                       size={15}
-                      className="text-[#111111] shrink-0 transition-transform group-hover:translate-x-0.5"
+                      className="hidden sm:inline text-[#111111] shrink-0 transition-transform group-hover:translate-x-0.5"
                     />
                   </div>
-                  <p className="text-[11px] font-medium text-[#2c241e]/80 line-clamp-1">
+                  <p className="hidden sm:line-clamp-1 text-[11px] font-medium text-[#2c241e]/80">
                     {cat.items.slice(0, 2).join(" · ") || "Kitchen staples"}
                   </p>
                 </div>

@@ -29,13 +29,13 @@ export function FarmProcessSection() {
                 {ABOUT_PAGE_DATA.subheadline}
               </p>
 
-              <div className="relative rounded-2xl overflow-hidden border-[1.5px] border-[#ffd426]/60 bg-[#138a44] p-5 shadow-[4px_4px_0_#ffd426]">
-                <div className="grid sm:grid-cols-[1fr_140px] gap-4 items-center">
-                  <div>
-                    <span className="zoff-font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#ffd426]">
+              <div className="relative rounded-2xl overflow-hidden border-[1.5px] border-[#ffd426]/60 bg-[#138a44] p-4 sm:p-5 shadow-[4px_4px_0_#ffd426]">
+                <div className="grid grid-cols-[minmax(0,1fr)_108px] sm:grid-cols-[1fr_140px] gap-3.5 sm:gap-4 items-center">
+                  <div className="min-w-0">
+                    <span className="zoff-font-mono text-[10px] font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#ffd426]">
                       Sortex Milled in Guntur
                     </span>
-                    <h3 className="zoff-font-display text-2xl font-extrabold text-white mt-1">
+                    <h3 className="zoff-font-display text-xl sm:text-2xl font-extrabold text-white mt-1 leading-tight sm:leading-normal">
                       Zero synthetic polish.
                     </h3>
                     <p className="text-xs text-white/90 mt-1.5 leading-relaxed">
@@ -43,7 +43,7 @@ export function FarmProcessSection() {
                       honest nutrition.
                     </p>
                   </div>
-                  <div className="h-28 rounded-xl bg-[#faf5eb] border-[1.5px] border-[#111111] p-2 flex items-center justify-center">
+                  <div className="w-[108px] sm:w-full h-32 sm:h-28 rounded-xl bg-[#faf5eb] border-[1.5px] border-[#111111] p-2 flex items-center justify-center shrink-0">
                     <img
                       src="/sites/farminix/farminix_rice_front.webp"
                       alt="Farminix Family Choice Rice Pack"

@@ -43,7 +43,7 @@ export function SocialBlog() {
           </p>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-5 items-stretch">
+        <div className="flex overflow-x-auto snap-x snap-proximity gap-4 pb-2 zoff-hide-scrollbar sm:overflow-visible sm:flex-wrap sm:justify-center sm:gap-5 items-stretch">
           {activeChannels.map((channel) => {
             const channelUrl = socialUrls[channel.key] || "";
             return (
@@ -51,7 +51,7 @@ export function SocialBlog() {
                 key={`${channel.key}-${channelUrl}`}
                 channel={channel}
                 url={channelUrl}
-                className="w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)]"
+                className="w-[82vw] max-w-[310px] shrink-0 snap-start sm:shrink sm:max-w-none sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)]"
               />
             );
           })}

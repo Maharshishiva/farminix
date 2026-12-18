@@ -117,7 +117,7 @@ export function SocialChannelCard({
         </span>
       </div>
 
-      <div className="aspect-[4/5] overflow-hidden bg-[#111111] relative isolate z-0 [contain:layout_paint]">
+      <div className="aspect-[4/5] overflow-hidden bg-[#111111] relative isolate z-0">
         {directVideo ? (
           <video
             className="w-full h-full object-cover"
