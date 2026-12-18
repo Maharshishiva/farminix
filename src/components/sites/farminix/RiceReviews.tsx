@@ -27,6 +27,9 @@ export function ReviewMarquee({
     const group = track?.querySelector(".review-marquee-group");
     if (!track || !group) return;
 
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mq.matches) return;
+
     let offset = 0;
     let lastTime = 0;
     let rafId = 0;
@@ -36,7 +39,7 @@ export function ReviewMarquee({
         const dt = Math.min(now - lastTime, 50);
         const groupWidth = group.scrollWidth;
         if (groupWidth > 0) {
-          offset = (offset + (dt / 1000) * 36) % groupWidth;
+          offset = (offset + (dt / 1000) * 34) % groupWidth;
           track.style.transform = `translate3d(${-offset}px, 0, 0)`;
         }
       }
@@ -55,28 +58,51 @@ export function ReviewMarquee({
       className="review-marquee-group"
       aria-hidden={isDuplicate || undefined}
     >
-      {visibleReviews.map((review) => (
-        <article
-          key={review.id}
-          className="w-[min(370px,82vw)] shrink-0 rounded-[26px] border border-[#eadfce] bg-[#fffdf8] p-6 sm:p-7 text-left shadow-[0_12px_40px_rgba(69,43,30,.06)]"
-        >
-          <div
-            className="text-amber-500"
-            aria-label={`${review.rating} out of 5 stars`}
+      {visibleReviews.map((review) => {
+        const initials = review.userName
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((part) => part[0]?.toUpperCase() || "")
+          .join("");
+
+        return (
+          <article
+            key={review.id}
+            className="w-[min(360px,82vw)] shrink-0 rounded-2xl border-[1.5px] border-[#111111] bg-white p-6 text-left shadow-[3px_3px_0_#111111] flex flex-col justify-between"
           >
-            {"★".repeat(Math.min(5, Math.max(0, Math.round(review.rating))))}
-          </div>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#392c23] whitespace-pre-wrap break-words">
-            “{review.comment}”
-          </p>
-          <p className="mt-5 font-bold text-slate-900">{review.userName}</p>
-          {review.date && (
-            <time dateTime={review.date} className="text-xs text-slate-500">
-              {review.date}
-            </time>
-          )}
-        </article>
-      ))}
+            <div>
+              <div
+                className="text-[#d97706] text-sm tracking-widest"
+                aria-label={`${review.rating} out of 5 stars`}
+              >
+                {"★".repeat(Math.min(5, Math.max(0, Math.round(review.rating))))}
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#2c241e] font-medium whitespace-pre-wrap break-words">
+                “{review.comment}”
+              </p>
+            </div>
+            <div className="mt-5 pt-4 border-t border-dashed border-[#111111]/15 flex items-center gap-3">
+              <span className="w-8 h-8 rounded-full bg-[#ffd426] border border-[#1a0d2e] zoff-font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                {initials}
+              </span>
+              <div>
+                <p className="font-bold text-sm text-[#111111]">
+                  {review.userName}
+                </p>
+                {review.date && (
+                  <time
+                    dateTime={review.date}
+                    className="zoff-font-mono text-[10px] text-[#65594e]"
+                  >
+                    {review.date}
+                  </time>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 
@@ -85,12 +111,8 @@ export function ReviewMarquee({
       className={`${compact ? "" : "mt-12"} home-review-carousel`}
       aria-label={title}
     >
-      <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-semibold text-[#392c23]">
-            {title}
-          </h2>
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+        <h2 className="zoff-heading-warm text-3xl sm:text-5xl">{title}</h2>
         <span className="review-count-label">
           {visibleReviews.length}{" "}
           {visibleReviews.length === 1 ? "CUSTOMER REVIEW" : "CUSTOMER REVIEWS"}
@@ -120,7 +142,7 @@ export function RiceReviews() {
 
   return (
     <section className="home-rice-reviews-section">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="store-container">
         <p className="home-rice-reviews-eyebrow">
           FARMINIX FAMILY CHOICE RICE
         </p>

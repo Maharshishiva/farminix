@@ -14,9 +14,16 @@ import type {
   DeliveryAddress,
   OrderItem,
   Product,
+  SocialFeedUrls,
+  SocialPlatformKey,
   SupportRequest,
 } from "@/types/farminix";
-import { CART_CONFIG, PRODUCTS } from "@/lib/farminix/data";
+import {
+  CART_CONFIG,
+  PRODUCTS,
+  SOCIAL_FEED_DEFAULTS,
+} from "@/lib/farminix/data";
+import { toWebpAssetPath } from "@/lib/farminix/utils";
 
 export type AuthPromptReason = "account" | "checkout" | "orders" | "support";
 
@@ -37,6 +44,7 @@ interface PersistedStoreState {
   orders: OrderItem[];
   supportRequests: SupportRequest[];
   recentIds: string[];
+  socialUrls: SocialFeedUrls;
 }
 
 interface StoreContextValue {
@@ -100,6 +108,9 @@ interface StoreContextValue {
   }) => OrderItem;
   recentIds: string[];
   recordRecentlyViewed: (productId: string) => void;
+  socialUrls: SocialFeedUrls;
+  updateSocialUrl: (platform: SocialPlatformKey, url: string) => void;
+  resetSocialUrls: () => void;
   beginCheckout: () => void;
   cartSubtotal: number;
   cartDiscount: number;
@@ -119,6 +130,7 @@ const STORAGE_KEYS = {
   orders: "farminix_clone_orders_v1",
   support: "farminix_clone_support_v1",
   recent: "farminix_recently_viewed",
+  socialUrls: "farminix_clone_social_urls_v1",
 };
 
 const EMPTY_SNAPSHOT: PersistedStoreState = {
@@ -130,6 +142,7 @@ const EMPTY_SNAPSHOT: PersistedStoreState = {
   orders: [],
   supportRequests: [],
   recentIds: [],
+  socialUrls: SOCIAL_FEED_DEFAULTS,
 };
 
 let cachedClientSnapshot: PersistedStoreState | null = null;
@@ -152,17 +165,37 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
+function normalizeCartItemMedia(item: CartItem): CartItem {
+  return {
+    ...item,
+    product: {
+      ...item.product,
+      image: toWebpAssetPath(item.product.image),
+      galleryImages: item.product.galleryImages?.map(toWebpAssetPath),
+    },
+  };
+}
+
 function getClientSnapshot(): PersistedStoreState {
   if (!cachedClientSnapshot) {
     cachedClientSnapshot = {
-      cart: readJson<CartItem[]>(STORAGE_KEYS.cart, []),
+      cart: readJson<CartItem[]>(STORAGE_KEYS.cart, []).map(
+        normalizeCartItemMedia
+      ),
       wishlist: readJson<string[]>(STORAGE_KEYS.wishlist, []),
       appliedCoupon: readJson<string>(STORAGE_KEYS.coupon, ""),
       user: readJson<CustomerUser | null>(STORAGE_KEYS.session, null),
       addresses: readJson<DeliveryAddress[]>(STORAGE_KEYS.addresses, []),
-      orders: readJson<OrderItem[]>(STORAGE_KEYS.orders, []),
+      orders: readJson<OrderItem[]>(STORAGE_KEYS.orders, []).map((order) => ({
+        ...order,
+        items: order.items.map(normalizeCartItemMedia),
+      })),
       supportRequests: readJson<SupportRequest[]>(STORAGE_KEYS.support, []),
       recentIds: readJson<string[]>(STORAGE_KEYS.recent, []),
+      socialUrls: {
+        ...SOCIAL_FEED_DEFAULTS,
+        ...readJson<Partial<SocialFeedUrls>>(STORAGE_KEYS.socialUrls, {}),
+      },
     };
   }
   return cachedClientSnapshot;
@@ -204,6 +237,9 @@ function updatePersistedState(
   if (next.recentIds !== prev.recentIds) {
     writeJson(STORAGE_KEYS.recent, next.recentIds);
   }
+  if (next.socialUrls !== prev.socialUrls) {
+    writeJson(STORAGE_KEYS.socialUrls, next.socialUrls);
+  }
 
   listeners.forEach((cb) => cb());
 }
@@ -230,6 +266,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     orders,
     supportRequests,
     recentIds,
+    socialUrls,
   } = state;
 
   const addToCart = (
@@ -577,6 +614,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return newOrder;
   };
 
+  const updateSocialUrl = (platform: SocialPlatformKey, url: string) => {
+    updatePersistedState((prev) => ({
+      ...prev,
+      socialUrls: {
+        ...prev.socialUrls,
+        [platform]: url.trim(),
+      },
+    }));
+  };
+
+  const resetSocialUrls = () => {
+    updatePersistedState((prev) => ({
+      ...prev,
+      socialUrls: SOCIAL_FEED_DEFAULTS,
+    }));
+  };
+
   const beginCheckout = () => {
     setIsCartOpen(false);
     router.push("/checkout");
@@ -617,6 +671,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         placeOrder,
         recentIds,
         recordRecentlyViewed,
+        socialUrls,
+        updateSocialUrl,
+        resetSocialUrls,
         beginCheckout,
         cartSubtotal,
         cartDiscount,

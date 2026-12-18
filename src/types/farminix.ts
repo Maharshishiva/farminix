@@ -157,6 +157,14 @@ export interface PolicyDoc {
   sections: PolicySection[];
 }
 
+export type SocialPlatformKey =
+  | "facebook"
+  | "instagram"
+  | "twitter"
+  | "youtube";
+
+export type SocialFeedUrls = Record<SocialPlatformKey, string>;
+
 export interface SocialEntry {
   id: string;
   order: number;

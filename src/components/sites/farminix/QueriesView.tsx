@@ -17,7 +17,7 @@ export function QueriesView() {
   const [referenceId, setReferenceId] = useState("");
 
   const inputClass =
-    "w-full mt-1.5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none transition";
+    "w-full mt-1.5 rounded-xl border-[1.5px] border-[#111111]/30 bg-white px-4 py-3 text-sm text-[#111111] focus:border-[#111111] focus:shadow-[2px_2px_0_#111111] outline-none transition";
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -33,71 +33,75 @@ export function QueriesView() {
         description={data.subtitle}
       />
 
-      <div className="max-w-7xl mx-auto px-6 pt-12 grid lg:grid-cols-[0.75fr_1.25fr] gap-10 lg:gap-16 items-start">
-        <aside className="space-y-8">
-          <div className="flex gap-3 items-center text-purple-700">
-            <span className="h-px w-10 bg-purple-500" />
-            <span className="text-xs font-bold uppercase tracking-[0.18em]">
+      <div className="store-container pt-12 grid lg:grid-cols-[0.75fr_1.25fr] gap-10 lg:gap-14 items-start">
+        <aside className="space-y-6">
+          <div className="flex gap-3 items-center text-[#4f1891]">
+            <span className="h-[2px] w-10 bg-[#4f1891]" />
+            <span className="zoff-font-mono text-xs font-bold uppercase tracking-[0.16em]">
               A direct line to Farminix
             </span>
           </div>
 
-          <h2 className="text-2xl font-bold text-slate-900">
+          <h2 className="zoff-font-display text-3xl font-extrabold text-[#111111]">
             {data.complianceTitle}
           </h2>
-          <p className="text-slate-600 leading-relaxed whitespace-pre-wrap">
+          <p className="text-[#2c241e] leading-relaxed whitespace-pre-wrap text-sm sm:text-base">
             {data.complianceBody}
           </p>
 
-          <div className="flex items-start gap-3 rounded-2xl bg-purple-50 border border-purple-100 p-5">
-            <ShieldCheck className="text-purple-600 shrink-0" size={22} />
-            <p className="text-sm text-slate-600 leading-relaxed">
+          <div className="flex items-start gap-3 rounded-2xl bg-[#dff1dc] border-[1.5px] border-[#111111] p-5 shadow-[3px_3px_0_#111111]">
+            <ShieldCheck className="text-[#15803d] shrink-0" size={22} />
+            <p className="text-sm text-[#111111] leading-relaxed font-medium">
               {data.privacyNote}
             </p>
           </div>
         </aside>
 
-        <section className="bg-white rounded-[2rem] border border-slate-200/80 p-6 md:p-9 shadow-xl shadow-purple-950/5">
+        <section className="bg-white rounded-3xl border-2 border-[#111111] p-6 md:p-9 shadow-[5px_5px_0_#111111]">
           {referenceId ? (
             <div role="status" className="py-10 text-center">
-              <CheckCircle2 size={48} className="mx-auto text-emerald-600" />
-              <h2 className="text-2xl font-bold mt-5">Enquiry received</h2>
-              <p className="text-slate-600 mt-3">{data.successMessage}</p>
-              <p className="text-xs text-slate-500 mt-5 break-all">
+              <CheckCircle2 size={48} className="mx-auto text-[#15803d]" />
+              <h2 className="zoff-font-display text-2xl font-extrabold mt-5">
+                Enquiry received
+              </h2>
+              <p className="text-[#4a4037] mt-3 text-sm">{data.successMessage}</p>
+              <p className="zoff-font-mono text-xs text-[#1a0d2e] mt-5 inline-block bg-[#ffd426] border border-[#1a0d2e] px-4 py-1.5 rounded-full font-bold">
                 Reference: {referenceId}
               </p>
-              <button
-                type="button"
-                className="mt-6 text-purple-700 font-bold"
-                onClick={() => {
-                  setReferenceId("");
-                  setForm({
-                    name: "",
-                    mobile: "",
-                    email: "",
-                    kind: "query",
-                    message: "",
-                  });
-                }}
-              >
-                Send another enquiry
-              </button>
+              <div>
+                <button
+                  type="button"
+                  className="mt-6 text-[#4f1891] font-extrabold underline cursor-pointer"
+                  onClick={() => {
+                    setReferenceId("");
+                    setForm({
+                      name: "",
+                      mobile: "",
+                      email: "",
+                      kind: "query",
+                      message: "",
+                    });
+                  }}
+                >
+                  Send another enquiry
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="flex justify-between items-center gap-4 mb-7">
-                <h2 className="text-2xl font-bold text-slate-900">
+              <div className="flex justify-between items-center gap-4 mb-6">
+                <h2 className="zoff-font-display text-2xl font-extrabold text-[#111111]">
                   {data.formHeading}
                 </h2>
                 <MessageCircle
-                  className="text-purple-500 shrink-0"
+                  className="text-[#4f1891] shrink-0"
                   size={26}
                 />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-5">
-                <label className="text-sm font-semibold text-slate-700">
-                  Customer name <span className="text-purple-600">*</span>
+                <label className="text-sm font-bold text-[#111111]">
+                  Customer name <span className="text-[#4f1891]">*</span>
                   <input
                     required
                     minLength={2}
@@ -111,8 +115,8 @@ export function QueriesView() {
                   />
                 </label>
 
-                <label className="text-sm font-semibold text-slate-700">
-                  Mobile number <span className="text-purple-600">*</span>
+                <label className="text-sm font-bold text-[#111111]">
+                  Mobile number <span className="text-[#4f1891]">*</span>
                   <input
                     required
                     type="tel"
@@ -127,9 +131,9 @@ export function QueriesView() {
                 </label>
               </div>
 
-              <label className="block text-sm font-semibold text-slate-700">
+              <label className="block text-sm font-bold text-[#111111]">
                 Email address{" "}
-                <span className="font-normal text-slate-400">(optional)</span>
+                <span className="font-normal text-[#65594e]">(optional)</span>
                 <input
                   type="email"
                   maxLength={254}
@@ -142,7 +146,7 @@ export function QueriesView() {
                 />
               </label>
 
-              <label className="block text-sm font-semibold text-slate-700">
+              <label className="block text-sm font-bold text-[#111111]">
                 Enquiry topic
                 <select
                   className={inputClass}
@@ -157,8 +161,8 @@ export function QueriesView() {
                 </select>
               </label>
 
-              <label className="block text-sm font-semibold text-slate-700">
-                Query or message <span className="text-purple-600">*</span>
+              <label className="block text-sm font-bold text-[#111111]">
+                Query or message <span className="text-[#4f1891]">*</span>
                 <textarea
                   required
                   minLength={5}
@@ -170,14 +174,14 @@ export function QueriesView() {
                     setForm((f) => ({ ...f, message: e.target.value }))
                   }
                 />
-                <span className="text-xs text-slate-400 mt-1.5 block">
+                <span className="zoff-font-mono text-xs text-[#65594e] mt-1.5 block">
                   {form.message.length}/5,000
                 </span>
               </label>
 
               <button
                 type="submit"
-                className="store-button w-full sm:w-auto px-8 py-3.5 text-sm font-bold text-white"
+                className="store-button w-full sm:w-auto px-8 cursor-pointer"
               >
                 {data.submitLabel}
               </button>

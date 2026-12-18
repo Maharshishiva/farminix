@@ -168,15 +168,15 @@ export function SupportModal() {
                   {supportRequests.map((req) => (
                     <div
                       key={req.id}
-                      className="rounded-xl border border-purple-100 bg-white p-4 text-xs space-y-1"
+                      className="rounded-xl border-[1.5px] border-[#111111] bg-white p-4 text-xs space-y-1 shadow-[2px_2px_0_#111111]"
                     >
-                      <div className="flex justify-between items-center font-bold text-slate-900">
-                        <span>{req.id}</span>
-                        <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                      <div className="flex justify-between items-center font-bold text-[#111111]">
+                        <span className="zoff-font-mono">{req.id}</span>
+                        <span className="text-[#166534] bg-[#dff1dc] border border-[#111111] px-2.5 py-0.5 rounded-full">
                           {req.status}
                         </span>
                       </div>
-                      <p className="text-slate-600">{req.message}</p>
+                      <p className="text-[#4a4037]">{req.message}</p>
                     </div>
                   ))}
                 </div>

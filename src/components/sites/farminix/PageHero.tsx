@@ -8,7 +8,7 @@ export function PageHero({
   eyebrow,
   title,
   description,
-  image = "/sites/farminix/home-farm-hero.png",
+  image = "/sites/farminix/home-farm-hero.webp",
   children,
 }: {
   eyebrow: string;

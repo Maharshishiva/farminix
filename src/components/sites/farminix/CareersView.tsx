@@ -19,7 +19,7 @@ export function CareersView() {
   });
 
   const inputClass =
-    "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-900 outline-none transition focus:border-purple-500 focus:ring-4 focus:ring-purple-100";
+    "mt-1.5 w-full rounded-xl border-[1.5px] border-[#111111]/30 bg-white px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:shadow-[2px_2px_0_#111111]";
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -36,68 +36,70 @@ export function CareersView() {
   };
 
   return (
-    <div className="store-information-page store-careers-page overflow-hidden">
+    <div className="store-information-page store-careers-page">
       <PageHero
         eyebrow={data.eyebrow}
         title={data.title}
         description={data.subtitle}
       >
-        <a href="#apply" className="store-button">
-          Apply now <ArrowRight size={17} />
-        </a>
+        <div className="mt-5">
+          <a href="#apply" className="store-button">
+            Apply now <ArrowRight size={17} />
+          </a>
+        </div>
       </PageHero>
 
       <section
         id="apply"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 grid lg:grid-cols-[.75fr_1.25fr] gap-8 lg:gap-14 items-start"
+        className="store-container py-12 sm:py-16 grid lg:grid-cols-[.75fr_1.25fr] gap-8 lg:gap-12 items-start"
       >
-        <div className="lg:sticky lg:top-28 rounded-3xl bg-gradient-to-br from-purple-700 to-purple-950 p-7 sm:p-9 text-white shadow-xl">
-          <span className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
+        <div className="lg:sticky lg:top-28 rounded-3xl bg-[#240c42] border-2 border-[#1a0d2e] p-7 sm:p-9 text-[#faf5eb] shadow-[5px_5px_0_#ffd426]">
+          <span className="w-12 h-12 rounded-2xl bg-[#ffd426] text-[#1a0d2e] border border-[#1a0d2e] flex items-center justify-center">
             <Briefcase className="w-6 h-6" />
           </span>
-          <h2 className="mt-6 text-2xl sm:text-3xl font-black tracking-tight">
+          <h2 className="mt-6 zoff-heading-cream text-3xl sm:text-4xl">
             {data.valuesTitle}
           </h2>
-          <p className="mt-4 text-sm sm:text-base leading-relaxed text-purple-100">
+          <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#faf5eb]/80">
             {data.valuesDescription}
           </p>
-          <div className="mt-7 pt-7 border-t border-white/15 text-xs leading-relaxed text-purple-100 flex gap-2">
+          <div className="mt-7 pt-6 border-t border-white/15 text-xs leading-relaxed text-[#ffd426] flex gap-2">
             <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
-            {data.privacyNote}
+            <span>{data.privacyNote}</span>
           </div>
         </div>
 
-        <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 lg:p-10 shadow-sm">
+        <div className="rounded-3xl bg-white border-2 border-[#111111] p-5 sm:p-8 lg:p-10 shadow-[5px_5px_0_#111111]">
           {submitted ? (
-            <div className="min-h-[440px] flex flex-col items-center justify-center text-center px-4">
-              <span className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <div className="min-h-[400px] flex flex-col items-center justify-center text-center px-4">
+              <span className="w-16 h-16 rounded-full bg-[#dff1dc] border-2 border-[#111111] text-[#15803d] flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </span>
-              <h2 className="mt-5 text-2xl font-black text-slate-900">
+              <h2 className="mt-5 zoff-font-display text-2xl font-extrabold text-[#111111]">
                 {data.successTitle}
               </h2>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#4a4037]">
                 {data.successMessage}
               </p>
               <button
                 type="button"
                 onClick={() => setSubmitted(false)}
-                className="mt-7 text-sm font-black text-purple-700 hover:text-purple-900"
+                className="mt-7 text-sm font-extrabold text-[#4f1891] underline cursor-pointer"
               >
                 Submit another application
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit}>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+              <h2 className="zoff-font-display text-2xl sm:text-3xl font-extrabold text-[#111111]">
                 {data.formTitle}
               </h2>
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-[#65594e]">
                 {data.formDescription}
               </p>
 
-              <div className="mt-8 grid sm:grid-cols-2 gap-5">
-                <label className="text-xs font-bold text-slate-700">
+              <div className="mt-7 grid sm:grid-cols-2 gap-5">
+                <label className="text-xs font-bold text-[#111111]">
                   {data.fullNameLabel} *
                   <input
                     required
@@ -110,7 +112,7 @@ export function CareersView() {
                   />
                 </label>
 
-                <label className="text-xs font-bold text-slate-700">
+                <label className="text-xs font-bold text-[#111111]">
                   {data.emailLabel} *
                   <input
                     required
@@ -124,7 +126,7 @@ export function CareersView() {
                   />
                 </label>
 
-                <label className="text-xs font-bold text-slate-700">
+                <label className="text-xs font-bold text-[#111111]">
                   {data.phoneLabel} *
                   <input
                     required
@@ -138,7 +140,7 @@ export function CareersView() {
                   />
                 </label>
 
-                <label className="text-xs font-bold text-slate-700">
+                <label className="text-xs font-bold text-[#111111]">
                   {data.roleLabel} *
                   <select
                     required
@@ -157,7 +159,7 @@ export function CareersView() {
                   </select>
                 </label>
 
-                <label className="sm:col-span-2 text-xs font-bold text-slate-700">
+                <label className="sm:col-span-2 text-xs font-bold text-[#111111]">
                   {data.addressLabel} *
                   <textarea
                     required
@@ -171,7 +173,7 @@ export function CareersView() {
                   />
                 </label>
 
-                <label className="sm:col-span-2 text-xs font-bold text-slate-700">
+                <label className="sm:col-span-2 text-xs font-bold text-[#111111]">
                   {data.experienceLabel}
                   <textarea
                     rows={4}
@@ -183,7 +185,7 @@ export function CareersView() {
                   />
                 </label>
 
-                <label className="sm:col-span-2 text-xs font-bold text-slate-700">
+                <label className="sm:col-span-2 text-xs font-bold text-[#111111]">
                   {data.descriptionLabel}
                   <textarea
                     rows={4}
@@ -198,7 +200,7 @@ export function CareersView() {
 
               <button
                 type="submit"
-                className="mt-7 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-purple-700 px-7 py-4 text-sm font-black text-white shadow-lg shadow-purple-700/20 hover:bg-purple-800 transition"
+                className="store-button mt-7 w-full sm:w-auto px-8 cursor-pointer"
               >
                 {data.submitButtonText}
                 <ArrowRight className="w-4 h-4" />

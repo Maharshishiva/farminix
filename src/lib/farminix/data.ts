@@ -6,11 +6,12 @@ import type {
   PolicyDoc,
   Product,
   SocialEntry,
+  SocialFeedUrls,
 } from "@/types/farminix";
 import { buildWhatsappUrl } from "./utils";
 
 export const SITE_HEADER_CONFIG = {
-  logoUrl: "/sites/farminix/farminix_logo.png",
+  logoUrl: "/sites/farminix/farminix_logo.webp",
   logoAlt: "Farminix Logo",
   cartButtonText: "Cart",
 };
@@ -18,7 +19,7 @@ export const SITE_HEADER_CONFIG = {
 export const HERO_CONFIG = {
   enabled: true,
   altText: "Farminix Fresh Groceries",
-  bannerImage: "/sites/farminix/hero_banner_original.png",
+  bannerImage: "/sites/farminix/hero_banner_original.webp",
   shopNowUrl: "/products",
   buttonText: "Shop now",
 };
@@ -31,7 +32,7 @@ export const FEATURED_OFFER_CONFIG = {
   description:
     "Farminix Family Choice Rice — a generous 26 kg pack for everyday family meals.",
   ctaText: "Shop Family Choice Rice",
-  image: "/sites/farminix/farminix_rice_front.png",
+  image: "/sites/farminix/farminix_rice_front.webp",
   backgroundStart: "#4a1c72",
   backgroundEnd: "#261444",
   accentColor: "#f7c95e",
@@ -46,6 +47,30 @@ export const CATEGORY_SECTION_CONFIG = {
 };
 
 export const CATEGORIES: CategoryItem[] = [
+  {
+    id: "rice",
+    name: "Rice",
+    image: "/sites/farminix/cat_rice.webp",
+    items: ["Family Choice Rice", "26 Kg Bag"],
+    enabled: true,
+    itemCount: 0,
+  },
+  {
+    id: "oils",
+    name: "Oils",
+    image: "",
+    items: ["Groundnut Oil"],
+    enabled: true,
+    itemCount: 0,
+  },
+  {
+    id: "grocery",
+    name: "Grocery",
+    image: "",
+    items: ["Dal", "Sugar"],
+    enabled: true,
+    itemCount: 0,
+  },
   {
     id: "powders",
     name: "Powders",
@@ -67,22 +92,6 @@ export const CATEGORIES: CategoryItem[] = [
     name: "Dry Fruits",
     image: "",
     items: ["Cashew Nuts", "Almonds", "Kishmish", "Pistachios", "Peanuts"],
-    enabled: true,
-    itemCount: 0,
-  },
-  {
-    id: "grocery",
-    name: "Grocery",
-    image: "",
-    items: ["Dal", "Sugar"],
-    enabled: true,
-    itemCount: 0,
-  },
-  {
-    id: "oils",
-    name: "Oils",
-    image: "",
-    items: ["Groundnut Oil"],
     enabled: true,
     itemCount: 0,
   },
@@ -176,7 +185,7 @@ function createCatalogItem(params: {
         desc: `${name} fits naturally into familiar recipes and everyday meals.`,
       },
       {
-        icon: "✨",
+        icon: "📦",
         title: "Product details in your hands",
         desc: "Farminix can update pack, sourcing, and verified product information from the admin catalog.",
       },
@@ -186,7 +195,7 @@ function createCatalogItem(params: {
         desc: inspiration,
       },
       {
-        icon: "✨",
+        icon: "🌿",
         title: "A versatile pantry choice",
         desc: `Keep ${lower} on hand for familiar recipes and everyday meals.`,
       },
@@ -211,8 +220,8 @@ export const PRODUCTS: Product[] = [
     name: "Farminix Family Choice Rice",
     brand: "Farminix",
     category: "Rice",
-    image: "/sites/farminix/farminix_rice_front.png",
-    galleryImages: ["/sites/farminix/farminix_rice_back.png"],
+    image: "/sites/farminix/farminix_rice_front.webp",
+    galleryImages: ["/sites/farminix/farminix_rice_back.webp"],
     price: 2400,
     oldPrice: 3000,
     discountPercentage: 20,
@@ -249,7 +258,7 @@ export const PRODUCTS: Product[] = [
         desc: "Safely selected from India's most fertile rice-growing regions for supreme aroma, texture, and grain integrity.",
       },
       {
-        icon: "✨",
+        icon: "✅",
         title: "Everyday Family Choice",
         desc: "Tested in professional facilities and hygienically packed to deliver wholesome meals for your family every day.",
       },
@@ -375,7 +384,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-chilly-powder",
     name: "Chilly Powder",
     category: "Powders",
-    image: "/sites/farminix/chilly-powder.jpg",
+    image: "/sites/farminix/chilly-powder.webp",
     description:
       "A bold, vibrant kitchen staple that brings warmth, colour, and a lively chilli finish to everyday curries, marinades, and snacks.",
     inspiration:
@@ -405,7 +414,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-red-chilly",
     name: "Red Chilly",
     category: "Spices",
-    image: "/sites/farminix/spices-collection.jpg",
+    image: "/sites/farminix/spices-collection.webp",
     description:
       "Whole red chillies add an aromatic, slow-building heat to tadka, pickles, chutneys, and freshly ground masalas.",
     inspiration:
@@ -415,7 +424,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cloves",
     name: "Cloves",
     category: "Spices",
-    image: "/sites/farminix/spices-collection.jpg",
+    image: "/sites/farminix/spices-collection.webp",
     description:
       "Warm, aromatic whole cloves bring a deep, gently sweet spice to biryani, chai, marinades, and festive recipes.",
     inspiration:
@@ -425,7 +434,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cumin",
     name: "Cumin",
     category: "Spices",
-    image: "/sites/farminix/spices-collection.jpg",
+    image: "/sites/farminix/spices-collection.webp",
     description:
       "Earthy, toasted cumin seeds add a familiar savoury aroma to tadka, dals, rice, and freshly blended spice mixes.",
     inspiration:
@@ -435,7 +444,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cardamom-pod",
     name: "Cardamom pod",
     category: "Spices",
-    image: "/sites/farminix/spices-collection.jpg",
+    image: "/sites/farminix/spices-collection.webp",
     description:
       "Fragrant green cardamom pods bring a bright, sweet aroma to chai, desserts, biryani, and special occasion cooking.",
     inspiration:
@@ -445,7 +454,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cashew-nuts",
     name: "Cashew Nuts",
     category: "Dry Fruits",
-    image: "/sites/farminix/dry-fruits-collection.jpg",
+    image: "/sites/farminix/dry-fruits-collection.webp",
     description:
       "Naturally rich, creamy cashews are a versatile pantry favourite for snacking, festive sweets, gravies, and desserts.",
     inspiration:
@@ -455,7 +464,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-almonds",
     name: "Almonds",
     category: "Dry Fruits",
-    image: "/sites/farminix/dry-fruits-collection.jpg",
+    image: "/sites/farminix/dry-fruits-collection.webp",
     description:
       "Crunchy almonds bring a delicate nutty flavour to breakfast bowls, sweets, baking, and everyday snacking.",
     inspiration:
@@ -465,7 +474,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-kishmish",
     name: "Kishmish",
     category: "Dry Fruits",
-    image: "/sites/farminix/dry-fruits-collection.jpg",
+    image: "/sites/farminix/dry-fruits-collection.webp",
     description:
       "Sweet, chewy raisins add natural fruity notes to pulao, desserts, breakfast bowls, and baked favourites.",
     inspiration:
@@ -475,7 +484,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-pistachios",
     name: "Pistachios",
     category: "Dry Fruits",
-    image: "/sites/farminix/dry-fruits-collection.jpg",
+    image: "/sites/farminix/dry-fruits-collection.webp",
     description:
       "Distinctive pistachios bring a mellow, buttery crunch to desserts, sweets, garnishes, and mindful snacking.",
     inspiration:
@@ -485,7 +494,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-peanuts",
     name: "Peanuts",
     category: "Dry Fruits",
-    image: "/sites/farminix/dry-fruits-collection.jpg",
+    image: "/sites/farminix/dry-fruits-collection.webp",
     description:
       "A familiar, satisfying pantry staple for chutneys, snacks, curries, and adding a roasted crunch to meals.",
     inspiration:
@@ -495,7 +504,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-dal",
     name: "Dal",
     category: "Grocery",
-    image: "/sites/farminix/pulses-collection.jpg",
+    image: "/sites/farminix/pulses-collection.webp",
     description:
       "A wholesome everyday pulse for comforting dals, hearty soups, and nourishing family meals. Choose your preferred variety in the product details.",
     inspiration:
@@ -505,7 +514,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-sugar",
     name: "Sugar",
     category: "Grocery",
-    image: "/sites/farminix/pulses-collection.jpg",
+    image: "/sites/farminix/pulses-collection.webp",
     description:
       "A dependable everyday sweetener for tea, coffee, home baking, and favourite Indian desserts.",
     inspiration:
@@ -515,7 +524,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-groundnut-oil",
     name: "Groundnut Oil",
     category: "Oils",
-    image: "/sites/farminix/groundnut-oil.jpg",
+    image: "/sites/farminix/groundnut-oil.webp",
     description:
       "A versatile cooking oil with a warm, nutty character, suited to everyday sautéing, frying, and traditional recipes.",
     inspiration:
@@ -531,6 +540,14 @@ export const POPULAR_PRODUCTS_CONFIG = {
   viewAllText: "View All",
   viewAllUrl: "/products",
   featuredProductIds: ["r1"],
+};
+
+export const SOCIAL_FEED_DEFAULTS: SocialFeedUrls = {
+  facebook: "https://www.facebook.com/p/Farminix-61595330121099/",
+  instagram:
+    "https://www.instagram.com/reel/DgFU7RDs4Yk/?gwpx=MWdobHhjMXhzbDR5YQ==",
+  twitter: "",
+  youtube: "",
 };
 
 export const SOCIAL_BLOG_CONFIG: {
@@ -609,7 +626,7 @@ export const ABOUT_PAGE_DATA = {
   headline: "About Farminix. Authentic Everyday Staples.",
   subheadline:
     "Farminix delivers honest, farm-fresh staples directly to your dining table in minutes with complete transparency and care.",
-  heroImage: "/sites/farminix/farminix_rice_front.png",
+  heroImage: "/sites/farminix/farminix_rice_front.webp",
   founderTitle: "Founder's Reflection",
   founderSubtitle:
     "A Note from the Heart of Farminix • With Love to Every Household",
@@ -900,7 +917,7 @@ export const LEGAL_POLICIES: PolicyDoc[] = [
 ];
 
 export const FOOTER_CONFIG = {
-  logoUrl: "/sites/farminix/farminix_logo.png",
+  logoUrl: "/sites/farminix/farminix_logo.webp",
   bioText:
     "Your trusted partner for premium staples and authentic grains. Pure quality, farm-direct freshness, and reliable doorstep delivery.",
   whatsappPhone: "917989743595",
@@ -909,6 +926,8 @@ export const FOOTER_CONFIG = {
   socialDefaults: {
     instagram: "https://www.instagram.com/farminix.in/",
     facebook: "https://www.facebook.com/p/Farminix-61595330121099/",
+    twitter: "",
+    youtube: "",
   },
   companyLinks: [
     { id: "c1", label: "Home", url: "/" },

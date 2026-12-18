@@ -11,73 +11,54 @@ export function AboutView() {
   const secondPart = restHeadline.join(".").trim();
 
   return (
-    <div className="store-information-page store-about-page w-full text-slate-900 overflow-hidden">
-      <div
-        className="absolute inset-0 pointer-events-none overflow-hidden z-0"
-        aria-hidden="true"
-      >
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-purple-300/25 rounded-full blur-3xl animate-pulse-glow" />
-        <div
-          className="absolute top-1/3 -right-32 w-[30rem] h-[30rem] bg-indigo-200/20 rounded-full blur-3xl animate-pulse-glow"
-          style={{ animationDelay: "2s" }}
-        />
-        <div
-          className="absolute bottom-10 left-1/4 w-[28rem] h-[28rem] bg-amber-100/30 rounded-full blur-3xl animate-pulse-glow"
-          style={{ animationDelay: "4s" }}
-        />
-      </div>
-
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+    <div className="store-information-page store-about-page w-full text-[#111111] bg-[#faf5eb]">
+      <div className="store-container pt-6 pb-2">
         <button
           type="button"
           onClick={() => router.push("/")}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white shadow-2xs border border-gray-200/80 hover:bg-purple-50 text-slate-700 hover:text-[#7C3AED] text-xs font-bold transition-all cursor-pointer group"
+          className="zoff-btn-outline h-10 px-4 text-xs cursor-pointer"
           title="Go Back"
         >
-          <ArrowLeft className="w-4 h-4 text-slate-500 group-hover:text-[#7C3AED] group-hover:-translate-x-0.5 transition-transform" />
+          <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
         </button>
       </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 space-y-20 sm:space-y-24">
-        <section className="store-about-hero grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pt-2 sm:pt-4">
+      <div className="store-container py-6 sm:py-10 space-y-16 sm:space-y-20">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-6 text-left">
             <span className="store-eyebrow">
-              <Leaf size={15} />
+              <Leaf size={14} />
               The Farminix story
             </span>
 
-            <div className="space-y-3">
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] text-slate-900">
+            <div className="space-y-4">
+              <h1 className="zoff-heading-yellow text-4xl sm:text-6xl lg:text-7xl">
                 {secondPart ? (
                   <>
                     {firstSentence}.{" "}
-                    <span className="block bg-gradient-to-r from-[#7C3AED] via-purple-600 to-indigo-600 bg-clip-text text-transparent drop-shadow-sm">
+                    <span className="block text-[#4f1891] mt-1">
                       {secondPart}
                     </span>
                   </>
                 ) : (
-                  <span className="block bg-gradient-to-r from-[#7C3AED] via-purple-600 to-indigo-600 bg-clip-text text-transparent drop-shadow-sm">
-                    {data.headline}
-                  </span>
+                  data.headline
                 )}
               </h1>
-              <p className="text-base sm:text-xl text-slate-600 font-medium leading-relaxed max-w-2xl pt-2">
+              <p className="text-base sm:text-lg text-[#2c241e] font-medium leading-relaxed max-w-2xl">
                 {data.subheadline}
               </p>
             </div>
 
-            <div className="pt-2 flex flex-wrap gap-3 sm:gap-4 text-xs font-bold text-slate-700">
+            <div className="flex flex-wrap gap-3 text-xs font-bold text-[#111111]">
               {data.tags.map((tag, idx) => (
                 <div
                   key={tag}
-                  className={`px-3.5 py-2 rounded-xl border ${
-                    idx === 0
-                      ? "bg-purple-50/80 border-purple-100/80"
-                      : idx === 1
-                        ? "bg-amber-50/80 border-amber-100/80"
-                        : "bg-emerald-50/80 border-emerald-100/80"
-                  }`}
+                  className="px-4 py-2 rounded-full border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111]"
+                  style={{
+                    backgroundColor:
+                      idx === 0 ? "#ffd426" : idx === 1 ? "#dff1dc" : "#ffffff",
+                  }}
                 >
                   <span>{tag}</span>
                 </div>
@@ -85,38 +66,40 @@ export function AboutView() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 store-about-product">
-            <img
-              src={data.heroImage}
-              alt="Farminix Family Choice Rice 26 Kg"
-            />
+          <div className="lg:col-span-5 flex items-center justify-center">
+            <div className="w-full max-w-md aspect-square rounded-3xl bg-[#ffd426] border-2 border-[#1a0d2e] shadow-[6px_6px_0_#1a0d2e] p-6 flex items-center justify-center">
+              <img
+                src={data.heroImage}
+                alt="Farminix Family Choice Rice 26 Kg"
+                className="w-full h-full object-contain drop-shadow-xl"
+              />
+            </div>
           </div>
         </section>
 
-        <section className="relative max-w-4xl mx-auto">
-          <div className="absolute -inset-2 bg-gradient-to-r from-purple-200/40 via-amber-100/40 to-purple-200/40 rounded-3xl blur-xl -z-10" />
-          <div className="bg-gradient-to-br from-white via-[#FCFCFE] to-purple-50/30 p-8 sm:p-14 rounded-3xl border border-purple-100 shadow-xl space-y-8 text-left relative overflow-hidden">
-            <div className="border-b border-purple-100/80 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="max-w-4xl mx-auto">
+          <div className="bg-white p-7 sm:p-12 rounded-3xl border-2 border-[#111111] shadow-[6px_6px_0_#111111] space-y-7 text-left">
+            <div className="border-b border-dashed border-[#111111]/20 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-[11px] font-black uppercase tracking-widest text-[#7C3AED]">
+                <span className="zoff-font-mono text-[11px] font-bold uppercase tracking-widest text-[#4f1891]">
                   {data.founderTitle}
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+                <h2 className="zoff-font-display text-2xl sm:text-3xl font-extrabold text-[#111111] mt-1">
                   A Note from the Heart of Farminix
                 </h2>
               </div>
-              <div className="inline-flex items-center px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold w-fit">
+              <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#ffd426] border border-[#1a0d2e] text-[#1a0d2e] zoff-font-mono text-[11px] font-bold w-fit">
                 <span>{data.founderSubtitle}</span>
               </div>
             </div>
 
-            <div className="space-y-5 text-sm sm:text-base text-slate-700 leading-relaxed font-normal">
+            <div className="space-y-5 text-sm sm:text-base text-[#2c241e] leading-relaxed font-normal">
               {data.founderLetter.split("\n\n").map((para, idx) => (
                 <p
                   key={idx}
                   className={
                     idx === 0
-                      ? "font-semibold text-slate-900 text-base sm:text-lg"
+                      ? "font-bold text-[#111111] text-base sm:text-lg"
                       : ""
                   }
                 >
@@ -124,67 +107,60 @@ export function AboutView() {
                 </p>
               ))}
               {data.founderQuote && (
-                <p className="p-4 sm:p-5 rounded-2xl bg-purple-50/70 border-l-4 border-[#7C3AED] text-slate-800 font-medium italic">
+                <blockquote className="p-5 rounded-2xl bg-[#f3ece0] border-l-4 border-[#4f1891] text-[#1a0d2e] font-semibold italic">
                   {data.founderQuote}
-                </p>
+                </blockquote>
               )}
               {data.founderSignoff && (
                 <p className="whitespace-pre-line">{data.founderSignoff}</p>
               )}
             </div>
 
-            <div className="pt-6 border-t border-purple-100/80 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-              <div className="space-y-1">
-                <div className="text-sm font-black text-slate-900">
-                  With endless gratitude &amp; love,
-                </div>
-                <div className="text-lg font-black text-[#7C3AED] font-serif italic">
-                  The Farminix Team
-                </div>
-                <div className="text-xs text-slate-500 font-semibold">
-                  {data.companyAddress}
-                </div>
+            <div className="pt-6 border-t border-dashed border-[#111111]/20 space-y-1">
+              <div className="text-sm font-black text-[#111111]">
+                With endless gratitude &amp; love,
+              </div>
+              <div className="zoff-font-display text-xl font-extrabold text-[#4f1891]">
+                The Farminix Team
+              </div>
+              <div className="zoff-font-mono text-xs text-[#65594e]">
+                {data.companyAddress}
               </div>
             </div>
           </div>
         </section>
 
-        <section className="space-y-10 text-left">
+        <section className="space-y-8 text-left">
           <div className="max-w-2xl space-y-2">
-            <span className="text-[11px] font-black uppercase tracking-widest text-[#7C3AED]">
-              {data.processTitle}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <span className="store-eyebrow">{data.processTitle}</span>
+            <h2 className="zoff-heading-warm text-3xl sm:text-5xl mt-2">
               {data.processSubtitle}
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 font-medium">
+            <p className="text-sm sm:text-base text-[#4a4037] font-medium pt-1">
               We eliminated long godown delays and middle-agent cartels to
               build a seamless farm-to-table path.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative pt-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
             {data.processSteps.map((step, idx) => {
-              const badgeStyles = [
-                "bg-amber-100 text-amber-700",
-                "bg-purple-100 text-[#7C3AED]",
-                "bg-indigo-100 text-indigo-700",
-                "bg-emerald-100 text-emerald-700",
-              ];
+              const fills = ["#ffd426", "#dff1dc", "#ede9fe", "#f3ece0"];
               return (
-                <div key={step.step} className="relative space-y-4 group">
+                <div
+                  key={step.step}
+                  className="bg-white rounded-2xl border-[1.5px] border-[#111111] p-6 shadow-[3px_3px_0_#111111] space-y-4"
+                >
                   <div
-                    className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl shadow-md group-hover:scale-110 transition-transform ${
-                      badgeStyles[idx % badgeStyles.length]
-                    }`}
+                    className="w-12 h-12 rounded-xl border-[1.5px] border-[#111111] flex items-center justify-center zoff-font-mono font-bold text-base"
+                    style={{ backgroundColor: fills[idx % fills.length] }}
                   >
                     {step.step}
                   </div>
                   <div className="space-y-1.5">
-                    <h3 className="text-base font-bold text-slate-900">
+                    <h3 className="zoff-font-display text-lg font-extrabold text-[#111111]">
                       {step.title}
                     </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                    <p className="text-xs sm:text-sm text-[#4a4037] leading-relaxed">
                       {step.desc}
                     </p>
                   </div>
@@ -194,83 +170,63 @@ export function AboutView() {
           </div>
         </section>
 
-        <section className="space-y-10 text-left">
+        <section className="space-y-8 text-left">
           <div className="max-w-2xl space-y-2">
-            <span className="text-[11px] font-black uppercase tracking-widest text-[#7C3AED]">
-              {data.philosophyTitle}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            <span className="store-eyebrow">{data.philosophyTitle}</span>
+            <h2 className="zoff-font-display text-3xl sm:text-4xl font-extrabold text-[#111111] mt-2">
               {data.philosophySubtitle}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {data.philosophyPillars.map((pillar, idx) => {
-              const colorClasses = [
-                "text-[#7C3AED]",
-                "text-emerald-700",
-                "text-amber-700",
-                "text-indigo-700",
-              ];
-              return (
-                <div
-                  key={pillar.title}
-                  className="group p-6 bg-white rounded-3xl border border-slate-200/80 shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 preserve-3d flex flex-col justify-between"
-                >
-                  <div className="space-y-3">
-                    <div
-                      className={`text-[11px] font-extrabold uppercase tracking-wider ${
-                        colorClasses[idx % colorClasses.length]
-                      }`}
-                    >
-                      {pillar.tag}
-                    </div>
-                    <h3 className="text-base font-bold text-slate-900">
-                      {pillar.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                      {pillar.desc}
-                    </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {data.philosophyPillars.map((pillar) => (
+              <div
+                key={pillar.title}
+                className="p-6 bg-white rounded-2xl border-[1.5px] border-[#111111] shadow-[3px_3px_0_#111111] flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2">
+                  <div className="zoff-font-mono text-[11px] font-bold uppercase tracking-wider text-[#4f1891]">
+                    {pillar.tag}
                   </div>
-                  <div
-                    className={`pt-4 text-[11px] font-bold ${
-                      colorClasses[idx % colorClasses.length]
-                    }`}
-                  >
-                    <span>{pillar.guarantee}</span>
-                  </div>
+                  <h3 className="zoff-font-display text-lg font-extrabold text-[#111111]">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#4a4037] leading-relaxed">
+                    {pillar.desc}
+                  </p>
                 </div>
-              );
-            })}
+                <div className="pt-3 border-t border-dashed border-[#111111]/15 zoff-font-mono text-[11px] font-bold text-[#15803d]">
+                  <span>{pillar.guarantee}</span>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 p-8 sm:p-14 text-white text-center shadow-2xl">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="relative z-10 max-w-3xl mx-auto space-y-6">
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+        <section className="rounded-3xl bg-[#240c42] border-2 border-[#1a0d2e] p-8 sm:p-14 text-[#faf5eb] text-center shadow-[5px_5px_0_#4f1891]">
+          <div className="max-w-3xl mx-auto space-y-5">
+            <h2 className="zoff-heading-cream text-3xl sm:text-5xl">
               {data.calloutTitle}
             </h2>
-            <p className="text-sm sm:text-base text-slate-300 font-medium max-w-xl mx-auto">
+            <p className="text-sm sm:text-base text-[#faf5eb]/80 max-w-xl mx-auto">
               {data.calloutDesc}
             </p>
-            <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-300">
+            <div className="pt-6 border-t border-white/15 flex flex-wrap items-center justify-center gap-6 zoff-font-mono text-xs text-[#ffd426]">
               <a
                 href={`tel:${data.contactPhone}`}
-                className="hover:text-white transition-colors font-semibold"
+                className="hover:underline font-bold"
               >
                 {data.contactPhone}
               </a>
-              <span className="text-slate-600">•</span>
+              <span className="text-white/40">•</span>
               <a
                 href={`mailto:${data.contactEmail}`}
-                className="hover:text-white transition-colors font-semibold"
+                className="hover:underline font-bold"
               >
                 {data.contactEmail}
               </a>
-              <span className="text-slate-600">•</span>
-              <span className="font-semibold">{data.contactLocation}</span>
+              <span className="text-white/40">•</span>
+              <span className="font-bold">{data.contactLocation}</span>
             </div>
           </div>
         </section>

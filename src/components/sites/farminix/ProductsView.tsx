@@ -2,20 +2,32 @@
 
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Filter, Search, ShoppingBag } from "lucide-react";
+import {
+  ArrowRight,
+  Filter,
+  Search,
+  ShoppingBag,
+  Shuffle,
+} from "lucide-react";
 import {
   PRODUCTS,
   SUBCATEGORY_FILTERS,
   SUBCATEGORY_KEYWORDS,
 } from "@/lib/farminix/data";
-import { normalizeFilterKey } from "@/lib/farminix/utils";
+import {
+  getCategoryFallbackImage,
+  normalizeFilterKey,
+  slugifyProduct,
+} from "@/lib/farminix/utils";
 import { PageHero } from "./PageHero";
 import { PriceFilter } from "./PriceFilter";
 import { ProductCard } from "./ProductCard";
+import { useStore } from "./StoreContext";
 
 export function ProductsView() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { addToCart, setIsCartOpen } = useStore();
 
   const searchQuery = searchParams.get("search") || "";
   const selectedCategory = searchParams.get("category") || "";
@@ -25,6 +37,12 @@ export function ProductsView() {
     category: string;
     value: string;
   }>({ category: "", value: "" });
+
+  const enabledProducts = useMemo(
+    () => PRODUCTS.filter((p) => p.enabled),
+    []
+  );
+  const [spinIndex, setSpinIndex] = useState(0);
 
   const selectedSubcategory =
     subState.category === selectedCategory ? subState.value : "";
@@ -104,7 +122,7 @@ export function ProductsView() {
     return (
       <>
         {name.slice(0, idx)}
-        <mark>{name.slice(idx, idx + searchQuery.length)}</mark>
+        <mark className="bg-[#ffd426] px-0.5 rounded">{name.slice(idx, idx + searchQuery.length)}</mark>
         {name.slice(idx + searchQuery.length)}
       </>
     );
@@ -114,6 +132,12 @@ export function ProductsView() {
     setSubState({ category: "", value: "" });
     setPriceRange({ min: minPrice, max: maxPrice });
     router.push("/products");
+  };
+
+  const spinPick = enabledProducts[spinIndex % enabledProducts.length];
+  const spinAnother = () => {
+    if (enabledProducts.length <= 1) return;
+    setSpinIndex((prev) => (prev + 5) % enabledProducts.length);
   };
 
   return (
@@ -136,7 +160,7 @@ export function ProductsView() {
             );
           }}
         >
-          <Search size={19} />
+          <Search size={18} className="text-[#65594e] shrink-0" />
           <label className="sr-only" htmlFor="catalog-search">
             Search products
           </label>
@@ -146,17 +170,39 @@ export function ProductsView() {
             defaultValue={searchQuery}
             placeholder="Search rice, grains and more…"
           />
-          <button type="submit">Search</button>
+          <button type="submit" className="cursor-pointer">
+            Search
+          </button>
         </form>
       </PageHero>
+
+      <div className="zoff-usp-marquee select-none" aria-hidden="true">
+        <div className="zoff-ticker-track">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="zoff-ticker-group">
+              {[
+                "100% genuine harvests",
+                "Zero synthetic polish",
+                "Direct from Guntur mill",
+                "Moisture-lock packaging",
+              ].map((t) => (
+                <span key={`${dup}-${t}`} className="zoff-ticker-item">
+                  <span>{t}</span>
+                  <span className="text-[#ffd426]/80" aria-hidden="true">·</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
 
       <div className="store-container store-section">
         <div className="catalog-filter-panel">
           <div className="catalog-filter-heading">
             <span>
-              <Filter size={17} /> Shop by category
+              <Filter size={16} className="text-[#4f1891]" /> Shop by category
             </span>
-            <span>
+            <span className="bg-[#ffd426] border border-[#1a0d2e] px-2.5 py-0.5 rounded-full">
               {filteredProducts.length}{" "}
               {filteredProducts.length === 1 ? "product" : "products"}
             </span>
@@ -248,7 +294,7 @@ export function ProductsView() {
         {(searchQuery || selectedCategory || selectedSubcategory) && (
           <button
             type="button"
-            className="store-clear-filter"
+            className="store-clear-filter cursor-pointer"
             onClick={resetAll}
           >
             Clear filters and view the full collection
@@ -267,7 +313,7 @@ export function ProductsView() {
           </div>
         ) : (
           <div className="store-empty-state">
-            <ShoppingBag size={36} />
+            <ShoppingBag size={36} className="text-[#4f1891]" />
             <h2>No products found</h2>
             <p>
               Try another search or adjust the category and price filters.
@@ -276,6 +322,84 @@ export function ProductsView() {
               Browse all products
             </button>
           </div>
+        )}
+
+        {spinPick && (
+          <section
+            className="mt-12 rounded-3xl border-2 border-[#1a0d2e] bg-[#4f1891] text-white p-6 sm:p-10 shadow-[5px_5px_0_#1a0d2e] grid md:grid-cols-[1.15fr_0.85fr] gap-8 items-center"
+            aria-label="Pantry randomizer"
+          >
+            <div className="space-y-4 text-left">
+              <span className="inline-flex items-center gap-1.5 bg-[#ffd426] text-[#1a0d2e] border border-[#1a0d2e] rounded-full px-3 py-1 zoff-font-mono text-[11px] font-bold uppercase tracking-wider">
+                CAN&apos;T DECIDE?
+              </span>
+              <h2 className="zoff-heading-cream text-3xl sm:text-5xl">
+                Let your <span className="text-[#ffd426]">pantry decide.</span>
+              </h2>
+              <p className="text-sm sm:text-base text-white/85 max-w-md leading-relaxed">
+                {PRODUCTS.length} Farminix items on the shelf. One tap picks a
+                staple from our catalog to explore next.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={spinAnother}
+                  className="store-button cursor-pointer"
+                >
+                  <Shuffle size={16} />
+                  <span>Spin again</span>
+                </button>
+                {spinPick.inStock && spinPick.stockCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addToCart(spinPick);
+                      setIsCartOpen(true);
+                    }}
+                    className="zoff-btn-yellow cursor-pointer"
+                  >
+                    <span>Add to bag · ₹{spinPick.price}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(`/product/${slugifyProduct(spinPick.name)}`)
+                    }
+                    className="zoff-btn-yellow cursor-pointer"
+                  >
+                    <span>Inspect listing</span>
+                    <ArrowRight size={16} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center text-center gap-3">
+              <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-white/10 border-2 border-[#ffd426]/60 p-4 flex items-center justify-center">
+                <img
+                  src={
+                    spinPick.image ||
+                    getCategoryFallbackImage(spinPick.category)
+                  }
+                  alt={spinPick.name}
+                  className="w-full h-full object-contain rounded-xl"
+                />
+                <span className="absolute -top-2 -right-2 bg-[#ffd426] text-[#1a0d2e] border-[1.5px] border-[#1a0d2e] rounded-full w-14 h-14 flex items-center justify-center text-center zoff-font-mono text-[9px] font-bold uppercase leading-tight rotate-12">
+                  PICK
+                </span>
+              </div>
+              <div>
+                <h3 className="zoff-font-display text-xl font-extrabold text-white">
+                  {spinPick.name}
+                </h3>
+                <p className="zoff-font-mono text-[11px] uppercase tracking-wider text-[#ffd426] mt-1">
+                  {spinPick.category}
+                  {spinPick.weight ? ` · ${spinPick.weight}` : ""}
+                </p>
+              </div>
+            </div>
+          </section>
         )}
       </div>
     </div>

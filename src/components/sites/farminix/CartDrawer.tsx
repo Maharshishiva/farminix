@@ -53,79 +53,79 @@ export function CartDrawer() {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] overflow-hidden select-none">
+    <div className="fixed inset-0 z-[70] overflow-hidden select-none">
       <div
         onClick={() => setIsCartOpen(false)}
-        className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity animate-in fade-in"
+        className="absolute inset-0 bg-[#111111]/60 backdrop-blur-xs transition-opacity animate-in fade-in"
       />
       <div className="fixed inset-y-0 right-0 max-w-full flex">
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="store-cart-title"
-          className="store-cart-panel w-screen max-w-full sm:max-w-md bg-white shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300"
+          className="store-cart-panel w-screen max-w-full sm:max-w-md shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300"
         >
-          <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-slate-50">
-            <div className="flex items-center gap-2">
+          <div className="p-4 border-b-[1.5px] border-[#1a0d2e] flex items-center justify-between bg-[#ffd426]">
+            <div className="flex items-center gap-2.5">
               <img
                 src={SITE_HEADER_CONFIG.logoUrl}
                 alt="Farminix Logo"
                 className="h-6 sm:h-7 w-auto object-contain"
               />
-              <span className="h-4 w-px bg-gray-300" />
+              <span className="h-4 w-px bg-[#1a0d2e]/25" />
               <h2
                 id="store-cart-title"
-                className="text-sm sm:text-base font-bold text-gray-900"
+                className="zoff-font-display text-base sm:text-lg font-extrabold text-[#1a0d2e]"
               >
                 Your Cart
               </h2>
-              <span className="bg-emerald-100 text-[#15803D] text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full">
-                {totalCartCount} Items
+              <span className="zoff-font-mono bg-[#240c42] text-[#ffd426] text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                {totalCartCount} {totalCartCount === 1 ? "Item" : "Items"}
               </span>
             </div>
             <button
               type="button"
               aria-label="Close shopping cart"
               onClick={() => setIsCartOpen(false)}
-              className="w-8 h-8 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center text-gray-500 transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-full bg-white border-[1.5px] border-[#111111] hover:bg-[#faf5eb] flex items-center justify-center text-[#111111] transition-colors cursor-pointer shrink-0"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {cart.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6">
-                <div className="w-24 h-24 rounded-3xl bg-purple-50 flex items-center justify-center p-4 mb-4 border border-purple-100 shadow-xs">
+                <div className="w-24 h-24 rounded-3xl bg-white flex items-center justify-center p-4 mb-4 border-[1.5px] border-[#111111] shadow-[3px_3px_0_#111111]">
                   <img
                     src={SITE_HEADER_CONFIG.logoUrl}
                     alt="Farminix"
                     className="w-full h-full object-contain"
                   />
                 </div>
-                <h3 className="text-base font-bold text-gray-900">
+                <h3 className="zoff-font-display text-xl font-extrabold text-[#111111]">
                   {CART_CONFIG.emptyCartTitle}
                 </h3>
-                <p className="text-xs text-gray-500 mt-1 max-w-xs">
+                <p className="text-xs text-[#65594e] mt-1.5 max-w-xs">
                   {CART_CONFIG.emptyCartSubtitle}
                 </p>
                 <button
                   type="button"
                   onClick={() => setIsCartOpen(false)}
-                  className="mt-6 px-6 py-2.5 bg-[#15803D] text-white text-xs font-bold rounded-xl shadow-md hover:bg-green-800 transition-colors"
+                  className="store-button mt-6"
                 >
                   {CART_CONFIG.emptyCartButtonText}
                 </button>
               </div>
             ) : (
               <>
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center gap-3">
+                <div className="bg-[#dff1dc] border-[1.5px] border-[#111111] rounded-xl p-3 flex items-center gap-3">
                   <div className="text-lg">⚡</div>
-                  <div className="text-xs">
-                    <span className="font-bold text-amber-900">
-                      Local &amp; outstation delivery{" "}
+                  <div className="text-xs text-[#111111]">
+                    <span className="font-extrabold">
+                      Local &amp; outstation delivery:{" "}
                     </span>
-                    <span className="text-amber-800">
+                    <span>
                       Free for Guntur addresses within 10 km of our warehouse.
                       Other delivery charges are calculated at checkout.
                     </span>
@@ -135,9 +135,9 @@ export function CartDrawer() {
                 {cart.map((item) => (
                   <div
                     key={`${item.product.id}-${item.selectedWeight}`}
-                    className="flex items-center justify-between gap-3 p-3 bg-slate-50/80 rounded-2xl border border-gray-100"
+                    className="flex items-center justify-between gap-3 p-3 bg-white rounded-2xl border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111]"
                   >
-                    <div className="w-14 h-14 bg-white rounded-xl p-1 border border-gray-100 flex items-center justify-center shrink-0">
+                    <div className="w-14 h-14 bg-[#f3ece0] rounded-xl p-1 border border-[#111111]/15 flex items-center justify-center shrink-0">
                       <img
                         src={
                           item.product.image ||
@@ -148,16 +148,16 @@ export function CartDrawer() {
                       />
                     </div>
                     <div className="flex-1 min-w-0 text-left">
-                      <h4 className="text-xs font-bold text-gray-900 truncate">
+                      <h4 className="text-xs font-extrabold text-[#111111] truncate">
                         {item.product.name}
                       </h4>
-                      <div className="text-[11px] text-gray-500 mt-0.5">
+                      <div className="zoff-font-mono text-[11px] text-[#65594e] mt-0.5 uppercase">
                         {item.selectedWeight}
                       </div>
-                      <div className="text-xs font-extrabold text-[#7C3AED] mt-1">
+                      <div className="text-sm font-black text-[#4f1891] mt-1">
                         ₹{item.product.price * item.quantity}
                         {item.product.oldPrice > item.product.price && (
-                          <span className="text-[10px] text-gray-400 font-normal line-through ml-1.5">
+                          <span className="text-[11px] text-[#7c7166] font-normal line-through ml-1.5">
                             ₹{item.product.oldPrice * item.quantity}
                           </span>
                         )}
@@ -165,7 +165,7 @@ export function CartDrawer() {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <div className="bg-[#7C3AED] text-white rounded-lg flex items-center gap-1 px-1.5 sm:px-2 py-1 font-bold text-xs">
+                      <div className="bg-[#4f1891] border-[1.5px] border-[#1a0d2e] text-white rounded-xl flex items-center gap-1.5 px-2 py-1 font-bold text-xs shadow-[2px_2px_0_#1a0d2e]">
                         <button
                           type="button"
                           aria-label={`Decrease ${item.product.name} quantity`}
@@ -176,13 +176,11 @@ export function CartDrawer() {
                               item.selectedWeight
                             )
                           }
-                          className="hover:text-purple-200 transition-colors cursor-pointer"
+                          className="hover:opacity-75 transition-opacity cursor-pointer"
                         >
                           <Minus className="w-3 h-3 stroke-[3]" />
                         </button>
-                        <span className="w-3.5 text-center">
-                          {item.quantity}
-                        </span>
+                        <span className="w-4 text-center">{item.quantity}</span>
                         <button
                           type="button"
                           aria-label={`Increase ${item.product.name} quantity`}
@@ -193,7 +191,7 @@ export function CartDrawer() {
                               item.selectedWeight
                             )
                           }
-                          className="hover:text-purple-200 transition-colors cursor-pointer"
+                          className="hover:opacity-75 transition-opacity cursor-pointer"
                         >
                           <Plus className="w-3 h-3 stroke-[3]" />
                         </button>
@@ -204,9 +202,9 @@ export function CartDrawer() {
                         onClick={() =>
                           removeFromCart(item.product.id, item.selectedWeight)
                         }
-                        className="w-7 h-7 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-600 flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-8 h-8 rounded-lg hover:bg-red-50 text-[#65594e] hover:text-red-600 flex items-center justify-center transition-colors cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -216,19 +214,19 @@ export function CartDrawer() {
                   <div className="pt-2">
                     <form onSubmit={handleApplyCoupon} className="flex gap-2">
                       <div className="relative flex-1 min-w-0">
-                        <Tag className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+                        <Tag className="absolute left-3 top-3 w-4 h-4 text-[#65594e]" />
                         <input
                           type="text"
                           value={couponInput}
                           onChange={(e) => setCouponInput(e.target.value)}
                           placeholder="ENTER COUPON CODE"
                           aria-label="Coupon code"
-                          className="w-full h-10 pl-9 pr-3 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-800 placeholder:text-gray-400 focus:border-[#7C3AED] outline-none"
+                          className="w-full h-10 pl-9 pr-3 rounded-xl border-[1.5px] border-[#111111] bg-white zoff-font-mono text-xs font-bold text-[#111111] placeholder:text-[#8c7e70] outline-none"
                         />
                       </div>
                       <button
                         type="submit"
-                        className="px-4 h-10 bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold rounded-xl transition-colors shrink-0 cursor-pointer"
+                        className="px-4 h-10 bg-[#ffd426] hover:bg-[#f5c400] border-[1.5px] border-[#1a0d2e] shadow-[2px_2px_0_#1a0d2e] text-[#1a0d2e] text-xs font-extrabold rounded-xl transition-colors shrink-0 cursor-pointer"
                       >
                         Apply
                       </button>
@@ -236,10 +234,10 @@ export function CartDrawer() {
 
                     {couponStatus && (
                       <div
-                        className={`text-[11px] font-semibold mt-1.5 ${
+                        className={`text-[11px] font-bold mt-2 ${
                           couponStatus.isError
-                            ? "text-red-600"
-                            : "text-purple-700"
+                            ? "text-red-700"
+                            : "text-[#166534]"
                         }`}
                       >
                         {couponStatus.text}
@@ -247,7 +245,7 @@ export function CartDrawer() {
                     )}
 
                     {appliedCoupon && !couponStatus && (
-                      <div className="text-[11px] font-semibold text-purple-700 mt-1 flex items-center justify-between gap-2">
+                      <div className="text-[11px] font-bold text-[#166534] mt-2 flex items-center justify-between gap-2">
                         <span className="flex items-center gap-1">
                           <ShieldCheck className="w-3.5 h-3.5" />
                           Coupon {appliedCoupon} active (
@@ -259,7 +257,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={removeCoupon}
-                          className="underline text-xs"
+                          className="underline text-xs text-[#111111]"
                         >
                           Remove
                         </button>
@@ -272,36 +270,36 @@ export function CartDrawer() {
           </div>
 
           {cart.length > 0 && (
-            <div className="p-4 border-t border-gray-100 bg-slate-50 space-y-3">
-              <div className="space-y-1.5 text-xs text-gray-600">
+            <div className="p-4 border-t-[1.5px] border-[#111111] bg-white space-y-3">
+              <div className="space-y-1.5 text-xs text-[#2c241e]">
                 <div className="flex justify-between items-center">
                   <span>Item Subtotal</span>
-                  <span className="font-semibold text-gray-900">
+                  <span className="font-bold text-[#111111]">
                     ₹{cartSubtotal}
                   </span>
                 </div>
                 {cartDiscount > 0 && (
-                  <div className="flex justify-between items-center text-purple-700 font-semibold">
+                  <div className="flex justify-between items-center text-[#166534] font-bold">
                     <span>Coupon Discount ({appliedCoupon})</span>
                     <span>-₹{cartDiscount}</span>
                   </div>
                 )}
                 <div className="flex justify-between items-center">
                   <span>Delivery Charge</span>
-                  <span className="font-bold text-[#7C3AED]">
+                  <span className="font-bold text-[#4f1891]">
                     Calculated at checkout
                   </span>
                 </div>
-                <div className="pt-2 border-t border-gray-200 flex justify-between items-center text-sm font-extrabold text-gray-900">
+                <div className="pt-2 border-t border-[#1a0d2e]/15 flex justify-between items-center text-sm font-black text-[#1a0d2e]">
                   <span>Items Total</span>
-                  <span className="text-[#7C3AED]">₹{cartTotal}</span>
+                  <span className="text-base text-[#4f1891]">₹{cartTotal}</span>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={beginCheckout}
-                className="w-full h-12 bg-[#7C3AED] hover:bg-purple-800 text-white text-sm font-bold rounded-2xl flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer"
+                className="store-button w-full"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="w-4 h-4" />

@@ -18,7 +18,6 @@ import {
   Plus,
   Shield,
   ShoppingBag,
-  Sparkles,
   Star,
   Timer,
   Utensils,
@@ -37,7 +36,7 @@ import { useStore } from "./StoreContext";
 
 function HighlightIcon({
   name,
-  className = "h-8 w-8 text-purple-600",
+  className = "h-7 w-7 text-[#4f1891]",
 }: {
   name: string;
   className?: string;
@@ -45,8 +44,8 @@ function HighlightIcon({
   const emojiMap: Record<string, string> = {
     "🌾": "leaf",
     "🌿": "leaf",
-    "✨": "sparkles",
-    "🍽️": "sparkles",
+    "✅": "check",
+    "🍽️": "utensils",
     "📦": "package",
     "⚡": "zap",
     "🛡️": "shield",
@@ -55,8 +54,10 @@ function HighlightIcon({
   };
   const key = emojiMap[name] || name.trim().toLowerCase();
   switch (key) {
-    case "sparkles":
-      return <Sparkles className={className} aria-hidden="true" />;
+    case "check":
+      return <CheckCircle2 className={className} aria-hidden="true" />;
+    case "utensils":
+      return <Utensils className={className} aria-hidden="true" />;
     case "package":
       return <Package className={className} aria-hidden="true" />;
     case "zap":
@@ -171,7 +172,7 @@ function CatalogOnlyDetail({ product }: { product: Product }) {
             <ul>
               {product.highlights.map((h) => (
                 <li key={h.title}>
-                  <strong>{h.title}</strong>
+                  <strong>{h.title}: </strong>
                   <span>{h.desc}</span>
                 </li>
               ))}
@@ -283,7 +284,7 @@ function CatalogOnlyDetail({ product }: { product: Product }) {
 
       <button
         type="button"
-        className="store-catalog-detail-back"
+        className="store-catalog-detail-back cursor-pointer"
         onClick={() => router.push("/products")}
       >
         Browse all products
@@ -343,14 +344,14 @@ function ProductDetailInner({ product }: { product: Product | null }) {
 
   if (!product) {
     return (
-      <div className="store-product-not-found w-full min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-20 h-20 bg-purple-50 rounded-full flex items-center justify-center text-[#7C3AED] mb-4 text-3xl font-black">
+      <div className="w-full min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-20 h-20 bg-[#ffd426] border-2 border-[#1a0d2e] shadow-[3px_3px_0_#1a0d2e] rounded-full flex items-center justify-center mb-4 text-3xl">
           🛒
         </div>
-        <h1 className="text-2xl font-black text-slate-900">
+        <h1 className="zoff-font-display text-3xl font-extrabold text-[#111111]">
           Product Not Found
         </h1>
-        <p className="text-sm text-slate-500 max-w-md mt-2 leading-relaxed">
+        <p className="text-sm text-[#65594e] max-w-md mt-2 leading-relaxed">
           The product you are looking for may have been moved, renamed, or is
           no longer available in our inventory.
         </p>
@@ -358,14 +359,14 @@ function ProductDetailInner({ product }: { product: Product | null }) {
           <button
             type="button"
             onClick={() => router.push("/products")}
-            className="px-6 py-3 bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer"
+            className="store-button cursor-pointer"
           >
             Browse All Products
           </button>
           <button
             type="button"
             onClick={() => router.push("/")}
-            className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all cursor-pointer"
+            className="zoff-btn-outline cursor-pointer"
           >
             Back to Home
           </button>
@@ -419,22 +420,22 @@ function ProductDetailInner({ product }: { product: Product | null }) {
   ).toFixed(2);
 
   return (
-    <div className="store-product-detail w-full text-slate-900 pb-28 md:pb-16">
-      <div className="border-b border-slate-100 bg-slate-50/60 py-3 sm:py-3.5">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-3 sm:gap-4 text-xs">
+    <div className="store-product-detail w-full text-[#111111] pb-20">
+      <div className="border-b border-[#111111]/12 bg-[#f3ece0] py-3">
+        <div className="store-container flex items-center gap-3 text-xs">
           <button
             type="button"
             onClick={() => router.push("/")}
-            className="inline-flex items-center gap-1.5 font-bold text-slate-700 hover:text-[#7C3AED] transition-colors cursor-pointer shrink-0 pr-3 border-r border-slate-200"
+            className="inline-flex items-center gap-1.5 font-bold text-[#1a0d2e] hover:text-[#4f1891] transition-colors cursor-pointer shrink-0 pr-3 border-r border-[#1a0d2e]/20"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back</span>
           </button>
-          <nav className="flex items-center gap-1.5 sm:gap-2 text-slate-500 font-medium overflow-x-auto no-scrollbar whitespace-nowrap">
+          <nav className="zoff-font-mono text-[11px] uppercase flex items-center gap-2 text-[#65594e] overflow-x-auto whitespace-nowrap">
             <button
               type="button"
               onClick={() => router.push("/")}
-              className="hover:text-[#7C3AED] transition-colors cursor-pointer"
+              className="hover:text-[#4f1891] cursor-pointer"
             >
               Home
             </button>
@@ -446,60 +447,31 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                   `/products?category=${encodeURIComponent(product.category)}`
                 )
               }
-              className="hover:text-[#7C3AED] transition-colors cursor-pointer"
+              className="hover:text-[#4f1891] cursor-pointer"
             >
               {product.category}
             </button>
             <span>/</span>
-            <span className="text-slate-900 font-bold truncate max-w-[150px] sm:max-w-[280px]">
+            <span className="text-[#111111] font-bold truncate max-w-[180px] sm:max-w-[300px]">
               {product.name}
             </span>
           </nav>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
-          <div className="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-24">
-            <div className="store-product-gallery relative w-full aspect-square bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 overflow-hidden flex items-center justify-center p-4 sm:p-6 group shadow-xs">
-              <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col gap-1.5 sm:gap-2 z-10">
-                {discountPercentage > 0 && (
-                  <span className="store-gallery-savings">
-                    Save {discountPercentage}%
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => toggleWishlist(product.id)}
-                className="absolute top-3 right-3 sm:top-4 sm:right-4 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 backdrop-blur-md shadow-md border border-slate-200/60 flex items-center justify-center text-slate-400 hover:text-red-500 hover:scale-110 active:scale-95 transition-all cursor-pointer z-10"
-                title={
-                  isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"
-                }
-              >
-                <Heart
-                  className={`w-4 h-4 sm:w-5 sm:h-5 transition-colors ${
-                    isWishlisted ? "fill-red-500 text-red-500" : ""
-                  }`}
-                />
-              </button>
-              <img
-                src={activeImage || product.image}
-                alt={product.name}
-                className="w-full h-full object-contain transform group-hover:scale-105 transition-transform duration-500 ease-out"
-              />
-            </div>
-
-            <div className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto py-1">
+      <div className="store-container pt-6 sm:pt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="lg:col-span-6 flex flex-col sm:flex-row gap-3.5 lg:sticky lg:top-24">
+            <div className="flex sm:flex-col items-center gap-2.5 overflow-x-auto order-2 sm:order-1">
               {gallery.map((imgUrl, idx) => (
                 <button
                   key={imgUrl}
                   type="button"
                   onClick={() => setActiveImage(imgUrl)}
-                  className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl border-2 bg-white p-1 transition-all cursor-pointer shrink-0 overflow-hidden ${
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-[1.5px] bg-[#f3ece0] p-1.5 transition-all cursor-pointer shrink-0 overflow-hidden ${
                     (activeImage || product.image) === imgUrl
-                      ? "border-[#7C3AED] ring-2 ring-purple-200"
-                      : "border-slate-200 opacity-70 hover:opacity-100"
+                      ? "border-[#4f1891] shadow-[2px_2px_0_#4f1891]"
+                      : "border-[#1a0d2e]/25 opacity-75 hover:opacity-100"
                   }`}
                 >
                   <img
@@ -510,53 +482,104 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                 </button>
               ))}
             </div>
+
+            <div className="order-1 sm:order-2 flex-1 relative w-full aspect-square bg-[#f3ece0] rounded-3xl border-2 border-[#4f1891] shadow-[5px_5px_0_#1a0d2e] overflow-hidden flex items-center justify-center p-6 sm:p-8 group">
+              <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
+                {product.badges.slice(0, 2).map((badge) => (
+                  <span
+                    key={badge}
+                    className="bg-[#240c42] text-[#faf5eb] zoff-font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-md"
+                  >
+                    {badge}
+                  </span>
+                ))}
+                {discountPercentage > 0 && (
+                  <span className="bg-[#ffd426] text-[#1a0d2e] border border-[#1a0d2e] zoff-font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-md">
+                    Save {discountPercentage}%
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => toggleWishlist(product.id)}
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white border-[1.5px] border-[#1a0d2e] flex items-center justify-center text-[#5b5046] hover:text-[#4f1891] transition-transform hover:scale-105 cursor-pointer z-10"
+                title={
+                  isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"
+                }
+              >
+                <Heart
+                  className={`w-5 h-5 ${
+                    isWishlisted ? "fill-[#4f1891] text-[#4f1891]" : ""
+                  }`}
+                />
+              </button>
+
+              <img
+                src={activeImage || product.image}
+                alt={product.name}
+                className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
           </div>
 
-          <div className="store-product-intro lg:col-span-7 flex flex-col text-left space-y-4 sm:space-y-6">
+          <div className="store-product-intro lg:col-span-6 flex flex-col text-left space-y-5">
             <div>
-              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 bg-purple-100/80 border border-purple-200 text-[#7C3AED] text-[10px] sm:text-[11px] font-black uppercase tracking-wider rounded-lg mb-2">
-                <span>{product.brand}</span>
-                <span>•</span>
-                <span>{product.category}</span>
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="store-eyebrow">
+                  {product.brand} • {product.category}
+                </span>
+                {product.reviewsList.length > 0 && (
+                  <span className="zoff-font-mono text-xs font-bold text-[#1a0d2e] flex items-center gap-1">
+                    <span className="text-[#d97706]">★★★★★</span>
+                    {product.reviewsList.length} reviews
+                  </span>
+                )}
               </div>
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 leading-tight tracking-tight break-words">
-                {product.name}
+              <h1 className="zoff-heading-yellow text-3xl sm:text-5xl">
+                {product.name}.
               </h1>
             </div>
 
-            <div className="store-product-price-panel p-3.5 sm:p-4 bg-slate-50/80 border border-slate-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
+            {product.description && (
+              <p className="text-sm sm:text-base text-[#2c241e] leading-relaxed">
+                {product.description}
+              </p>
+            )}
+
+            <div className="bg-white border-[1.5px] border-[#111111] rounded-2xl p-4 sm:p-5 shadow-[3px_3px_0_#111111] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-baseline gap-2.5 flex-wrap">
-                  <span className="text-2xl sm:text-3xl font-black text-[#7C3AED]">
+                  <span className="zoff-font-display text-3xl sm:text-4xl font-extrabold text-[#4f1891]">
                     ₹{price.toLocaleString("en-IN")}
                   </span>
                   {oldPrice && oldPrice > price && (
-                    <span className="text-base sm:text-lg font-bold text-slate-400 line-through">
+                    <span className="text-base font-bold text-[#7c7166] line-through">
                       MRP ₹{oldPrice.toLocaleString("en-IN")}
                     </span>
                   )}
                   {discountPercentage > 0 && (
-                    <span className="bg-orange-100 text-[#C2410C] border border-orange-200 text-xs font-black px-2.5 py-1 rounded-lg">
+                    <span className="bg-[#ffd426] text-[#1a0d2e] border border-[#1a0d2e] zoff-font-mono text-xs font-bold px-2.5 py-0.5 rounded-full">
                       {savings > 0
-                        ? `₹${savings.toLocaleString("en-IN")} OFF | `
+                        ? `₹${savings.toLocaleString("en-IN")} OFF · `
                         : ""}
                       {discountPercentage}% OFF
                     </span>
                   )}
                 </div>
-                <div className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-1">
-                  MRP inclusive of all taxes • Unit Price: ₹{unitPrice}/100g
+                <div className="zoff-font-mono text-[11px] text-[#65594e] mt-1.5">
+                  MRP inclusive of all taxes · Unit Price: ₹{unitPrice}/100g
                 </div>
               </div>
 
               <div>
                 {product.inStock ? (
-                  <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-xl text-xs font-extrabold">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="inline-flex items-center gap-1.5 bg-[#dff1dc] text-[#166534] border border-[#111111] px-3 py-1.5 rounded-full zoff-font-mono text-[11px] font-bold">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>In Stock ({product.stockCount} units)</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-xl text-xs font-extrabold">
+                  <span className="inline-flex items-center gap-1 bg-red-50 text-red-700 border border-red-300 px-3 py-1.5 rounded-full text-xs font-bold">
                     Currently Out of Stock
                   </span>
                 )}
@@ -565,9 +588,9 @@ function ProductDetailInner({ product }: { product: Product | null }) {
 
             {product.weightOptions.length > 0 && (
               <div>
-                <label className="text-xs font-black text-slate-700 uppercase tracking-wider block mb-2">
-                  Select Pack Size
-                </label>
+                <span className="zoff-font-mono text-xs font-bold text-[#111111] uppercase tracking-wider block mb-2.5">
+                  Pack size
+                </span>
                 <div className="flex items-center gap-3 flex-wrap">
                   {product.weightOptions.map((opt) => {
                     const isSelected = weight === opt;
@@ -577,18 +600,21 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                         key={opt}
                         type="button"
                         onClick={() => setSelectedWeight(opt)}
-                        className={`px-4 py-2.5 text-xs font-black rounded-xl border transition-all cursor-pointer flex flex-col items-center gap-0.5 ${
+                        className={`relative px-5 py-3 text-left rounded-xl border-[1.5px] transition-all cursor-pointer flex flex-col gap-0.5 min-w-[125px] ${
                           isSelected
-                            ? "border-[#7C3AED] bg-purple-50 text-[#7C3AED] ring-2 ring-purple-200 shadow-xs"
-                            : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                            ? "border-[#4f1891] bg-[#ffd426]/40 shadow-[3px_3px_0_#1a0d2e]"
+                            : "border-[#111111]/30 bg-white hover:border-[#111111]"
                         }`}
                       >
-                        <span>{opt}</span>
-                        <div className="flex items-baseline gap-1 text-[10px] font-bold text-slate-500">
+                        <span className="text-[9px] zoff-font-mono font-bold uppercase bg-[#4f1891] text-white px-2 py-0.5 rounded-full self-start mb-1">
+                          FAMILY PACK
+                        </span>
+                        <span className="font-extrabold text-sm">{opt}</span>
+                        <div className="flex items-baseline gap-1.5 text-xs font-bold text-[#5a4f45]">
                           <span>₹{optPrice.price}</span>
                           {optPrice.oldPrice &&
                             optPrice.oldPrice > optPrice.price && (
-                              <span className="line-through text-slate-400 text-[9px]">
+                              <span className="line-through text-[#8c7e70] text-[10px]">
                                 ₹{optPrice.oldPrice}
                               </span>
                             )}
@@ -600,142 +626,170 @@ function ProductDetailInner({ product }: { product: Product | null }) {
               </div>
             )}
 
-            <div className="space-y-3 pt-2">
-              <div className="store-detail-actions flex flex-col sm:flex-row items-center gap-3">
-                <div className="w-full sm:flex-1">
-                  {product.inStock ? (
-                    qty === 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => addToCart(product, weight)}
-                        className="w-full h-12 sm:h-14 bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-sm font-black rounded-2xl flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer active:scale-98"
-                      >
-                        <ShoppingBag className="w-5 h-5" />
-                        <span>Add to Cart • ₹{price}</span>
-                      </button>
-                    ) : (
-                      <div className="store-detail-quantity h-12 sm:h-14 px-4 rounded-2xl flex items-center justify-between">
-                        <span>In Cart</span>
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateQuantity(product.id, -1, weight)
-                            }
-                            className="w-8 h-8 rounded-full flex items-center justify-center"
-                          >
-                            <Minus className="w-4 h-4" />
-                          </button>
-                          <span className="font-black text-base w-6 text-center">
-                            {qty}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={qty >= product.stockCount}
-                            onClick={() =>
-                              updateQuantity(product.id, 1, weight)
-                            }
-                            className="w-8 h-8 rounded-full flex items-center justify-center"
-                          >
-                            <Plus className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    )
-                  ) : (
+            <div className="flex flex-col sm:flex-row items-stretch gap-3 pt-1">
+              <div className="flex-1">
+                {product.inStock ? (
+                  qty === 0 ? (
                     <button
                       type="button"
-                      disabled
-                      className="w-full h-12 sm:h-14 bg-slate-100 text-slate-400 text-sm font-bold rounded-2xl cursor-not-allowed"
+                      onClick={() => addToCart(product, weight)}
+                      className="store-button w-full h-14 text-sm cursor-pointer"
                     >
-                      Out of Stock
+                      <ShoppingBag className="w-5 h-5" />
+                      <span>Add to Cart • ₹{price}</span>
                     </button>
-                  )}
-                </div>
-
-                {product.inStock && (
+                  ) : (
+                    <div className="h-14 px-5 rounded-xl border-[1.5px] border-[#1a0d2e] bg-[#4f1891] text-white shadow-[3px_3px_0_#1a0d2e] flex items-center justify-between">
+                      <span className="font-extrabold text-sm">In Cart</span>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          aria-label={`Decrease ${product.name} quantity`}
+                          onClick={() =>
+                            updateQuantity(product.id, -1, weight)
+                          }
+                          className="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer"
+                        >
+                          <Minus className="w-4 h-4" />
+                        </button>
+                        <span className="font-black text-base w-6 text-center">
+                          {qty}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Increase ${product.name} quantity`}
+                          disabled={qty >= product.stockCount}
+                          onClick={() => updateQuantity(product.id, 1, weight)}
+                          className="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  )
+                ) : (
                   <button
                     type="button"
-                    onClick={() => {
-                      if (qty === 0) addToCart(product, weight);
-                      beginCheckout();
-                    }}
-                    className="store-detail-buy h-12 sm:h-14 px-6 bg-slate-900 hover:bg-slate-800 text-white text-sm font-black rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    disabled
+                    className="store-button w-full h-14"
                   >
-                    <Zap className="w-4 h-4 text-amber-400" />
-                    <span>Buy Now</span>
+                    Out of Stock
                   </button>
                 )}
               </div>
+
+              {product.inStock && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (qty === 0) addToCart(product, weight);
+                    beginCheckout();
+                  }}
+                  className="zoff-btn-yellow h-14 px-7 cursor-pointer"
+                >
+                  <Zap className="w-4 h-4" />
+                  <span>Buy Now</span>
+                </button>
+              )}
             </div>
 
-            {product.description && (
-              <div className="pt-4 border-t border-slate-100">
-                <h2 className="text-base font-black text-slate-900 mb-2">
-                  About This Product
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+              {[
+                {
+                  title: "26 Kg Moisture-Lock",
+                  sub: "Heavy-duty woven sack",
+                },
+                {
+                  title: "FSSAI Traceable",
+                  sub: "Lic 20126142000933",
+                },
+                {
+                  title: "Zero Chemical Polish",
+                  sub: "100% quality milled rice",
+                },
+              ].map((badge) => (
+                <div
+                  key={badge.title}
+                  className="bg-[#ffd426]/25 border-[1.5px] border-[#1a0d2e] rounded-xl p-3"
+                >
+                  <strong className="block text-xs font-extrabold text-[#4f1891]">
+                    {badge.title}
+                  </strong>
+                  <span className="block text-[11px] font-medium text-[#2c241e] mt-0.5">
+                    {badge.sub}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {product.storageInstructions && (
+              <div className="bg-white border-[1.5px] border-[#111111] rounded-2xl p-4">
+                <h2 className="zoff-font-mono text-xs font-bold uppercase tracking-wider text-[#111111] mb-1.5">
+                  Storage Instructions
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {product.description}
+                <p className="text-xs sm:text-sm text-[#4a4037] leading-relaxed">
+                  {product.storageInstructions}
                 </p>
               </div>
             )}
           </div>
         </div>
+      </div>
 
-        {product.storageInstructions && (
-          <div className="mt-12 p-6 sm:p-8 bg-white border border-slate-200/80 rounded-3xl text-left">
-            <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-3">
-              Storage Instructions
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {product.storageInstructions}
-            </p>
-          </div>
-        )}
-
-        {highlights.length > 0 && (
-          <div className="mt-14 pt-10 border-t border-slate-100">
-            <div className="text-center mb-8">
-              <span className="text-[11px] font-black text-[#7C3AED] uppercase tracking-widest">
+      {highlights.length > 0 && (
+        <section className="mt-14 bg-[#4f1891] border-y-[1.5px] border-[#1a0d2e] py-12 sm:py-16">
+          <div className="store-container">
+            <div className="mb-8 text-left">
+              <span className="zoff-font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#ffd426]">
                 Premium Features
               </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
-                Why You&apos;ll Love It
+              <h2 className="zoff-heading-cream text-3xl sm:text-5xl mt-1">
+                Why You&apos;ll <span className="text-[#ffd426]">Love It.</span>
               </h2>
             </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {highlights.map((h) => (
-                <div
-                  key={h.title}
-                  className="p-5 bg-purple-50/50 border border-purple-100 rounded-2xl flex items-start gap-4"
-                >
-                  <HighlightIcon
-                    name={h.icon}
-                    className="h-8 w-8 shrink-0 text-purple-600"
-                  />
-                  <div className="text-left">
-                    <h3 className="text-xs font-black text-slate-900">
+              {highlights.map((h, idx) => {
+                const fills = ["#fef7d7", "#ffffff", "#dff1dc", "#f3ecfa"];
+                return (
+                  <div
+                    key={h.title}
+                    className="p-5 border-[1.5px] border-[#1a0d2e] rounded-2xl shadow-[3px_3px_0_#1a0d2e] flex flex-col gap-3"
+                    style={{ backgroundColor: fills[idx % fills.length] }}
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-white border border-[#1a0d2e] flex items-center justify-center">
+                      <HighlightIcon
+                        name={h.icon}
+                        className="h-5 w-5 text-[#4f1891]"
+                      />
+                    </div>
+                    <h3 className="zoff-font-display text-lg font-extrabold text-[#111111]">
                       {h.title}
                     </h3>
-                    <p className="text-[11px] font-medium text-slate-600 mt-1 leading-normal">
+                    <p className="text-xs sm:text-sm font-medium text-[#2c241e] leading-relaxed">
                       {h.desc}
                     </p>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
-        )}
+        </section>
+      )}
 
+      <div className="store-container space-y-12 pt-12">
         {benefits.length > 0 && (
-          <div className="mt-12 p-6 sm:p-8 bg-slate-50/70 border border-slate-200/70 rounded-3xl">
-            <h2 className="text-base font-black text-slate-900 uppercase tracking-wider mb-4 text-left">
+          <div className="p-6 sm:p-8 bg-white border-[1.5px] border-[#111111] rounded-2xl shadow-[4px_4px_0_#111111]">
+            <h2 className="zoff-font-display text-2xl font-extrabold text-[#111111] mb-4 text-left">
               Benefits &amp; Advantages
             </h2>
-            <ul className="space-y-3 text-xs sm:text-sm text-slate-700 text-left font-medium">
+            <ul className="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm text-[#2c241e] text-left font-medium">
               {benefits.map((b) => (
-                <li key={b} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <li
+                  key={b}
+                  className="flex items-start gap-2.5 bg-[#faf5eb] p-3.5 rounded-xl border border-[#111111]/12"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" />
                   <span>{b}</span>
                 </li>
               ))}
@@ -743,86 +797,15 @@ function ProductDetailInner({ product }: { product: Product | null }) {
           </div>
         )}
 
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="space-y-6">
-            {product.ingredients.length > 0 && (
-              <div className="p-6 bg-white border border-slate-200/80 rounded-3xl text-left shadow-2xs">
-                <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
-                  <Leaf className="w-4 h-4 text-purple-600" />
-                  <span>Ingredients &amp; Composition</span>
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-700 font-semibold leading-relaxed">
-                  {product.ingredients.join(", ")}
-                </p>
-              </div>
-            )}
-
-            {Object.values(product.nutritionalInfo).some(Boolean) && (
-              <div className="p-6 bg-white border border-slate-200/80 rounded-3xl text-left shadow-2xs">
-                <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-purple-600" />
-                  <span>
-                    Nutritional Information
-                    {product.nutritionBasis
-                      ? ` (${product.nutritionBasis})`
-                      : ""}
-                  </span>
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {Object.entries(product.nutritionalInfo)
-                    .filter(([, v]) => Boolean(v))
-                    .map(([k, v]) => (
-                      <div
-                        key={k}
-                        className="p-3 bg-purple-50 rounded-xl text-center border border-purple-100"
-                      >
-                        <div className="text-[10px] font-bold text-slate-500 uppercase">
-                          {k}
-                        </div>
-                        <div className="text-xs sm:text-sm font-black text-purple-700 mt-0.5 break-words">
-                          {v}
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {specs.length > 0 && (
-            <div className="p-6 sm:p-8 bg-white border border-slate-200/90 rounded-3xl text-left shadow-xs">
-              <h3 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider mb-5 flex items-center gap-2">
-                <Info className="w-4 h-4 text-purple-600" />
-                <span>PRODUCT SPECIFICATIONS</span>
-              </h3>
-              <div className="divide-y divide-slate-100 text-xs sm:text-sm">
-                {specs.map((s) => (
-                  <div
-                    key={s.label}
-                    className="py-3 sm:py-3.5 grid grid-cols-1 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2 sm:gap-4"
-                  >
-                    <span className="font-bold text-slate-500 break-words">
-                      {s.label}
-                    </span>
-                    <span className="font-extrabold text-slate-900 sm:text-right leading-relaxed break-words">
-                      {s.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
         {howToUse.length > 0 && (
-          <div className="mt-12 p-6 sm:p-8 bg-white border border-slate-200/90 rounded-3xl text-left shadow-2xs">
-            <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-slate-100">
-              <Utensils className="w-5 h-5 text-purple-600" />
-              <h3 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">
+          <div className="p-6 sm:p-8 bg-white border-[1.5px] border-[#111111] rounded-2xl shadow-[4px_4px_0_#111111] text-left">
+            <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-dashed border-[#111111]/20">
+              <Utensils className="w-5 h-5 text-[#4f1891]" />
+              <h3 className="zoff-font-mono text-xs sm:text-sm font-bold text-[#111111] uppercase tracking-wider">
                 How to Use / Preparation
               </h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
               {howToUse.map((stepText, i) => {
                 const parsed = parseHowToUseStep(stepText, i);
                 const icons = [Flame, Utensils, Timer];
@@ -830,19 +813,19 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                 return (
                   <div
                     key={parsed.stepNum}
-                    className="p-5 sm:p-6 bg-slate-50/70 hover:bg-purple-50/30 border border-slate-200/80 hover:border-purple-200 rounded-2xl transition-all duration-200 flex flex-col justify-start space-y-3 group"
+                    className="p-5 bg-[#faf5eb] border-[1.5px] border-[#111111] rounded-2xl flex flex-col justify-start space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-1 rounded-lg bg-purple-100 text-[#7C3AED] font-black text-xs tracking-wider">
+                      <span className="px-2.5 py-1 rounded-full bg-[#ffd426] border border-[#1a0d2e] zoff-font-mono font-bold text-[11px]">
                         Method 0{parsed.stepNum}
                       </span>
-                      <StepIcon className="w-5 h-5 text-purple-600" />
+                      <StepIcon className="w-5 h-5 text-[#4f1891]" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-black text-slate-900 group-hover:text-[#7C3AED] transition-colors">
+                      <h4 className="zoff-font-display text-base font-extrabold text-[#111111]">
                         {parsed.title}
                       </h4>
-                      <p className="text-xs text-slate-600 font-medium leading-relaxed mt-2">
+                      <p className="text-xs text-[#4a4037] font-medium leading-relaxed mt-2">
                         {parsed.desc}
                       </p>
                     </div>
@@ -852,44 +835,136 @@ function ProductDetailInner({ product }: { product: Product | null }) {
             </div>
           </div>
         )}
+      </div>
 
+      {(specs.length > 0 ||
+        Object.values(product.nutritionalInfo).some(Boolean)) && (
+        <section className="mt-14 bg-[#240c42] border-y-[1.5px] border-[#1a0d2e] py-14">
+          <div className="store-container max-w-5xl mx-auto">
+            <div className="text-center mb-8">
+              <span className="zoff-font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#ffd426]">
+                VERIFIED PACK RECORD
+              </span>
+              <h2 className="zoff-heading-cream text-3xl sm:text-5xl mt-1">
+                Product Specifications &amp;{" "}
+                <span className="text-[#ffd426]">Nutrition.</span>
+              </h2>
+            </div>
+
+            <div className="bg-[#faf5eb] text-[#1a0d2e] rounded-3xl border-2 border-[#ffd426] p-6 sm:p-10 shadow-[5px_5px_0_#4f1891] relative">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                {specs.length > 0 && (
+                  <div className="lg:col-span-7">
+                    <h3 className="zoff-font-mono text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-2 text-[#4f1891]">
+                      <Info className="w-4 h-4" />
+                      <span>PRODUCT SPECIFICATIONS</span>
+                    </h3>
+                    <div className="divide-y divide-dashed divide-[#111111]/20 text-xs sm:text-sm">
+                      {specs.map((s) => (
+                        <div
+                          key={s.label}
+                          className="py-3 grid grid-cols-1 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1.8fr)] gap-1 sm:gap-4"
+                        >
+                          <span className="font-semibold text-[#65594e]">
+                            {s.label}
+                          </span>
+                          <span className="font-extrabold text-[#111111] sm:text-right break-words">
+                            {s.value}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="lg:col-span-5 space-y-6">
+                  {product.ingredients.length > 0 && (
+                    <div className="bg-white border-[1.5px] border-[#111111] rounded-2xl p-4">
+                      <h3 className="zoff-font-mono text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-2">
+                        <Leaf className="w-4 h-4 text-[#15803d]" />
+                        <span>Ingredients &amp; Composition</span>
+                      </h3>
+                      <p className="text-xs sm:text-sm font-semibold text-[#2c241e]">
+                        {product.ingredients.join(", ")}
+                      </p>
+                    </div>
+                  )}
+
+                  {Object.values(product.nutritionalInfo).some(Boolean) && (
+                    <div className="bg-white border-[1.5px] border-[#111111] rounded-2xl p-4">
+                      <h3 className="zoff-font-mono text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <Activity className="w-4 h-4 text-[#4f1891]" />
+                        <span>
+                          Nutritional Information
+                          {product.nutritionBasis
+                            ? ` (${product.nutritionBasis})`
+                            : ""}
+                        </span>
+                      </h3>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {Object.entries(product.nutritionalInfo)
+                          .filter(([, v]) => Boolean(v))
+                          .map(([k, v]) => (
+                            <div
+                              key={k}
+                              className="p-2.5 bg-[#f3ece0] rounded-xl border border-[#111111]/15"
+                            >
+                              <div className="zoff-font-mono text-[10px] font-bold text-[#65594e] uppercase">
+                                {k}
+                              </div>
+                              <div className="text-xs font-black text-[#111111] mt-0.5 break-words">
+                                {v}
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div className="store-container pt-12 space-y-12">
         {related.length > 0 && (
-          <div className="mt-14 p-6 sm:p-8 bg-gradient-to-r from-purple-900 via-purple-800 to-indigo-900 text-white rounded-3xl text-left shadow-xl">
+          <div className="p-6 sm:p-8 bg-[#4f1891] text-white border-2 border-[#1a0d2e] rounded-3xl text-left shadow-[5px_5px_0_#1a0d2e]">
             <div className="flex flex-col md:flex-row items-center justify-between gap-6">
               <div>
-                <span className="text-[10px] font-black text-yellow-300 uppercase tracking-widest bg-white/10 px-2.5 py-1 rounded-md">
+                <span className="zoff-font-mono text-[10px] font-bold text-[#1a0d2e] uppercase tracking-widest bg-[#ffd426] px-2.5 py-1 rounded-full">
                   Bundle Deal • Save More
                 </span>
-                <h2 className="text-xl sm:text-2xl font-black mt-2">
+                <h2 className="zoff-heading-cream text-2xl sm:text-3xl mt-3">
                   Frequently Bought Together
                 </h2>
-                <p className="text-xs text-purple-200 mt-1">
+                <p className="text-xs text-white/80 mt-1">
                   Combine these essential items and complete your order in
                   1-click.
                 </p>
                 <div className="flex items-center gap-3 mt-4 flex-wrap">
-                  <div className="flex items-center gap-2 bg-white/10 p-2 rounded-xl border border-white/20">
+                  <div className="flex items-center gap-2 bg-white/10 p-2 rounded-xl border border-white/25">
                     <img
                       src={product.image}
                       alt={product.name}
                       className="w-10 h-10 object-contain rounded-lg bg-white p-1"
                     />
-                    <span className="text-xs font-bold text-white truncate max-w-[120px]">
+                    <span className="text-xs font-bold text-white truncate max-w-[140px]">
                       {product.name}
                     </span>
                   </div>
                   {related.map((item) => (
                     <Fragment key={item.id}>
-                      <span className="text-lg font-black text-yellow-300">
+                      <span className="text-lg font-black text-[#ffd426]">
                         +
                       </span>
-                      <div className="flex items-center gap-2 bg-white/10 p-2 rounded-xl border border-white/20">
+                      <div className="flex items-center gap-2 bg-white/10 p-2 rounded-xl border border-white/25">
                         <img
                           src={item.image}
                           alt={item.name}
                           className="w-10 h-10 object-contain rounded-lg bg-white p-1"
                         />
-                        <span className="text-xs font-bold text-white truncate max-w-[120px]">
+                        <span className="text-xs font-bold text-white truncate max-w-[140px]">
                           {item.name}
                         </span>
                       </div>
@@ -897,9 +972,11 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                   ))}
                 </div>
               </div>
-              <div className="flex flex-col items-center md:items-end gap-2 shrink-0 bg-white/10 p-4 rounded-2xl border border-white/20">
-                <div className="text-xs text-purple-200">Combined Total:</div>
-                <div className="text-2xl font-black text-yellow-300">
+              <div className="flex flex-col items-center md:items-end gap-2 shrink-0 bg-white/10 p-4 rounded-2xl border border-white/25">
+                <div className="zoff-font-mono text-xs text-[#ffd426]">
+                  Combined Total:
+                </div>
+                <div className="zoff-font-display text-3xl font-extrabold text-[#ffd426]">
                   ₹{bundleTotal}
                 </div>
                 <button
@@ -909,7 +986,7 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                     related.forEach((item) => addToCart(item, item.weight));
                     setIsCartOpen(true);
                   }}
-                  className="px-6 py-3 bg-[#EA580C] hover:bg-orange-600 text-white text-xs font-black rounded-xl shadow-lg transition-all cursor-pointer active:scale-95 flex items-center gap-2"
+                  className="store-button cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Add Bundle to Cart</span>
@@ -920,12 +997,10 @@ function ProductDetailInner({ product }: { product: Product | null }) {
         )}
 
         {faqs.length > 0 && (
-          <div className="mt-14 pt-10 border-t border-slate-100 text-left">
+          <div className="pt-2 text-left">
             <div className="mb-6">
-              <span className="text-[11px] font-black text-[#7C3AED] uppercase tracking-widest">
-                Got Questions?
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
+              <span className="store-eyebrow mb-2">Got Questions?</span>
+              <h2 className="zoff-heading-warm text-3xl sm:text-4xl mt-2">
                 Frequently Asked Questions
               </h2>
             </div>
@@ -935,23 +1010,23 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                 return (
                   <div
                     key={faq.question}
-                    className="border border-slate-200/80 rounded-2xl overflow-hidden bg-white shadow-2xs"
+                    className="border-[1.5px] border-[#111111] rounded-2xl overflow-hidden bg-white shadow-[2px_2px_0_#111111]"
                   >
                     <button
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="w-full p-4 text-left flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+                      className="w-full p-4 text-left flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-[#111111] hover:bg-[#faf5eb] transition-colors cursor-pointer"
                     >
                       <span>{faq.question}</span>
                       {isOpen ? (
-                        <ChevronUp className="w-4 h-4 text-[#7C3AED] shrink-0" />
+                        <ChevronUp className="w-4 h-4 text-[#4f1891] shrink-0" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                        <ChevronDown className="w-4 h-4 text-[#65594e] shrink-0" />
                       )}
                     </button>
                     {isOpen && (
-                      <div className="px-4 pb-4 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                      <div className="px-4 pb-4 text-xs sm:text-sm text-[#4a4037] leading-relaxed border-t border-dashed border-[#111111]/15 pt-3">
                         {faq.answer}
                       </div>
                     )}
@@ -965,12 +1040,10 @@ function ProductDetailInner({ product }: { product: Product | null }) {
         <ReviewMarquee reviews={product.reviewsList} />
 
         {recentProducts.length > 0 && (
-          <div className="mt-14 pt-10 border-t border-slate-100 text-left">
+          <div className="pt-6 border-t border-[#111111]/15 text-left">
             <div className="mb-6">
-              <span className="text-[11px] font-black text-[#7C3AED] uppercase tracking-widest">
-                Browsing History
-              </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
+              <span className="store-eyebrow mb-2">Browsing History</span>
+              <h2 className="zoff-font-display text-2xl sm:text-3xl font-extrabold text-[#111111] mt-1">
                 Recently Viewed
               </h2>
             </div>
@@ -982,20 +1055,20 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                   onClick={() =>
                     router.push(`/product/${slugifyProduct(item.name)}`)
                   }
-                  className="bg-white rounded-2xl p-3 border border-slate-200/80 hover:border-purple-300 flex flex-col items-center gap-2 cursor-pointer transition-all duration-200 shadow-2xs hover:-translate-y-1"
+                  className="bg-white rounded-2xl p-3 border-[1.5px] border-[#1a0d2e] hover:border-[#4f1891] flex flex-col items-center gap-2 cursor-pointer shadow-[2px_2px_0_#1a0d2e] hover:-translate-y-0.5 transition-all"
                 >
-                  <div className="w-full aspect-square bg-white rounded-xl overflow-hidden p-2">
+                  <div className="w-full aspect-square bg-[#f3ece0] rounded-xl overflow-hidden p-2">
                     <img
                       src={item.image || getCategoryFallbackImage(item.category)}
                       alt={item.name}
                       className="w-full h-full object-contain"
                     />
                   </div>
-                  <div className="text-xs font-bold text-slate-800 text-center line-clamp-1 w-full">
+                  <div className="text-xs font-bold text-[#1a0d2e] text-center line-clamp-1 w-full">
                     {item.name}
                   </div>
                   {item.price > 0 && (
-                    <div className="text-xs font-black text-[#7C3AED]">
+                    <div className="text-xs font-black text-[#4f1891]">
                       ₹{item.price}
                     </div>
                   )}

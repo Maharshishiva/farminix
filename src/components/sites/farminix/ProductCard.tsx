@@ -120,52 +120,54 @@ export function ProductCard({
           </p>
         )}
 
-        {available ? (
-          qtyInCart === 0 ? (
-            <button
-              type="button"
-              className="store-button store-product-add"
-              onClick={() => {
-                addToCart(product);
-                setIsCartOpen(true);
-              }}
-            >
-              <ShoppingBag size={17} />
-              Add to cart
-              <Plus size={18} />
-            </button>
-          ) : (
-            <div
-              className="store-product-stepper"
-              aria-label={`Quantity for ${product.name}`}
-            >
+        <div className="mt-auto pt-3">
+          {available ? (
+            qtyInCart === 0 ? (
               <button
                 type="button"
-                aria-label={`Decrease ${product.name} quantity`}
-                onClick={() => updateQuantity(product.id, -1)}
+                className="store-button store-product-add"
+                onClick={() => {
+                  addToCart(product);
+                  setIsCartOpen(true);
+                }}
               >
-                <Minus size={18} />
-              </button>
-              <span aria-live="polite">{qtyInCart} in cart</span>
-              <button
-                type="button"
-                aria-label={`Increase ${product.name} quantity`}
-                disabled={qtyInCart >= product.stockCount}
-                onClick={() => updateQuantity(product.id, 1)}
-              >
+                <ShoppingBag size={17} />
+                Add to cart
                 <Plus size={18} />
               </button>
-            </div>
-          )
-        ) : (
-          <button
-            type="button"
-            className="store-button store-product-add store-product-out-of-stock"
-            disabled
-          >
-            Out of stock
-          </button>
-        )}
+            ) : (
+              <div
+                className="store-product-stepper"
+                aria-label={`Quantity for ${product.name}`}
+              >
+                <button
+                  type="button"
+                  aria-label={`Decrease ${product.name} quantity`}
+                  onClick={() => updateQuantity(product.id, -1)}
+                >
+                  <Minus size={18} />
+                </button>
+                <span aria-live="polite">{qtyInCart} in cart</span>
+                <button
+                  type="button"
+                  aria-label={`Increase ${product.name} quantity`}
+                  disabled={qtyInCart >= product.stockCount}
+                  onClick={() => updateQuantity(product.id, 1)}
+                >
+                  <Plus size={18} />
+                </button>
+              </div>
+            )
+          ) : (
+            <button
+              type="button"
+              className="store-button store-product-add store-product-out-of-stock"
+              disabled
+            >
+              Out of stock
+            </button>
+          )}
+        </div>
       </div>
     </article>
   );
