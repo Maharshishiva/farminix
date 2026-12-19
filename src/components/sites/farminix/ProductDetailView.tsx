@@ -421,7 +421,7 @@ function ProductDetailInner({ product }: { product: Product | null }) {
   ).toFixed(2);
 
   return (
-    <div className="store-product-detail w-full text-[#141210] pb-20">
+    <div className="store-product-detail w-full text-[#141210] pb-24 lg:pb-20">
       <div className="border-b border-[#141210]/12 bg-[#f5efe4] py-3">
         <div className="store-container flex items-center gap-3 text-xs">
           <button
@@ -543,7 +543,7 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                   </span>
                 )}
               </div>
-              <h1 className="zoff-heading-yellow text-3xl sm:text-5xl">
+              <h1 className="zoff-heading-yellow text-[28px] sm:text-5xl">
                 {product.name}.
               </h1>
             </div>
@@ -985,7 +985,7 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                   ))}
                 </div>
               </div>
-              <div className="flex flex-col items-center md:items-end gap-2 shrink-0 bg-white/10 p-4 rounded-2xl border border-white/25">
+              <div className="flex flex-col items-center md:items-end gap-2 shrink-0 w-full md:w-auto bg-white/10 p-4 rounded-2xl border border-white/25">
                 <div className="zoff-font-mono text-xs text-[#ffdf23]">
                   Combined Total:
                 </div>
@@ -999,7 +999,7 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                     related.forEach((item) => addToCart(item, item.weight));
                     setIsCartOpen(true);
                   }}
-                  className="store-button cursor-pointer"
+                  className="store-button w-full sm:w-auto cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>Add Bundle to Cart</span>
@@ -1094,6 +1094,67 @@ function ProductDetailInner({ product }: { product: Product | null }) {
           </div>
         )}
       </div>
+
+      {product.inStock && (
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-[#e4dcc9] bg-[#fbf7ee]/95 backdrop-blur-md px-3.5 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] shadow-[0_-10px_28px_-14px_rgba(20,18,16,0.22)]">
+          <div className="flex items-center justify-between gap-2.5 max-w-lg mx-auto">
+            <div className="min-w-0">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-[#4a4640] truncate">
+                {weight}
+              </div>
+              <div className="text-lg font-extrabold text-[#4f1891] leading-tight">
+                ₹{price.toLocaleString("en-IN")}
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {qty === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => addToCart(product, weight)}
+                  className="h-11 px-4 rounded-xl bg-[#4f1891] text-[#fff9dc] border-2 border-[#141210] shadow-[2px_3px_0_#141210] text-xs font-bold inline-flex items-center gap-1.5"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>Add</span>
+                </button>
+              ) : (
+                <div className="h-11 px-2.5 rounded-xl bg-[#4f1891] text-white border-2 border-[#141210] flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`Decrease ${product.name} quantity`}
+                    onClick={() => updateQuantity(product.id, -1, weight)}
+                    className="w-7 h-7 rounded-md bg-white/15 flex items-center justify-center"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="font-bold text-sm min-w-[1.2rem] text-center">
+                    {qty}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Increase ${product.name} quantity`}
+                    disabled={qty >= product.stockCount}
+                    onClick={() => updateQuantity(product.id, 1, weight)}
+                    className="w-7 h-7 rounded-md bg-white/15 flex items-center justify-center"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (qty === 0) addToCart(product, weight);
+                  beginCheckout();
+                }}
+                className="h-11 px-4 rounded-xl bg-[#ffdf23] text-[#141210] border-2 border-[#141210] shadow-[2px_3px_0_#141210] text-xs font-extrabold inline-flex items-center gap-1"
+              >
+                <Zap className="w-3.5 h-3.5" />
+                <span>Buy Now</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

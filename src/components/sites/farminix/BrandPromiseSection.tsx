@@ -14,7 +14,7 @@ export function BrandPromiseSection() {
         <div className="grid lg:grid-cols-[0.88fr_1.12fr] gap-8 lg:gap-12 items-start">
           {/* Left Tilted Photo Cards + Handwritten Note + Grounded Mill Strip */}
           <div className="flex flex-col items-center lg:items-start gap-6">
-            <div className="relative w-full max-w-[420px] pt-2 pb-4">
+            <div className="relative w-full max-w-[380px] sm:max-w-[420px] pt-5 sm:pt-2 pb-4">
               <div className="w-[74%] aspect-[4/5] rounded-[22px] overflow-hidden border border-[#e4dcc9] bg-[#ffd819] -rotate-3 shadow-[0_22px_44px_-22px_rgba(20,18,16,0.3)]">
                 <Image
                   src="/sites/farminix/promise-ambassador.webp"

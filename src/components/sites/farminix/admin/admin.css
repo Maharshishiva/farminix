@@ -864,9 +864,44 @@
     display: none;
   }
   .admin-main {
-    padding: 0 16px 28px;
+    padding: 0 14px 28px;
   }
   .admin-topbar {
     padding: 10px 14px;
+  }
+}
+
+@media (max-width: 767px) {
+  .admin-input,
+  .admin-auth-field input,
+  .admin-search input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 639px) {
+  .admin-profile {
+    display: none;
+  }
+  .admin-topbar {
+    min-height: 54px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .admin-topbar-actions {
+    gap: 6px;
+  }
+  .admin-view-store {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .admin-save-btn {
+    padding: 0 10px;
+  }
+  .admin-main {
+    padding: 0 12px 24px;
+  }
+  .admin-card {
+    padding: 14px;
   }
 }

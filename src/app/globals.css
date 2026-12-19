@@ -67,8 +67,13 @@
     @apply border-border outline-ring/50;
   }
   html {
-    scroll-padding-top: 74px;
+    scroll-padding-top: 120px;
     background: #fbf7ee;
+  }
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 84px;
+    }
   }
   body {
     @apply bg-background text-foreground;

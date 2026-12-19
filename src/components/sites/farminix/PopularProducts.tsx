@@ -89,10 +89,11 @@ export function PopularProducts() {
           onScroll={() => {
             const el = railRef.current;
             if (!el) return;
-            const cardWidth = 290;
+            const first = el.firstElementChild as HTMLElement | null;
+            const cardStep = first ? first.offsetWidth + 12 : 184;
             const idx = Math.min(
               orderedProducts.length - 1,
-              Math.max(0, Math.round(el.scrollLeft / cardWidth))
+              Math.max(0, Math.round(el.scrollLeft / cardStep))
             );
             setActiveIndex(idx);
           }}
@@ -103,7 +104,7 @@ export function PopularProducts() {
           {orderedProducts.map((product) => (
             <div
               key={product.id}
-              className="w-[168px] sm:w-[200px] lg:w-[222px] shrink-0 snap-start flex flex-col"
+              className="w-[172px] sm:w-[200px] lg:w-[222px] shrink-0 snap-start flex flex-col"
             >
               <ProductCard product={product} />
             </div>

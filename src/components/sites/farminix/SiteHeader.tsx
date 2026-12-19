@@ -584,7 +584,7 @@ export function SiteHeader() {
               </div>
 
               {WHATSAPP_URL && (
-                <div className="px-5 py-4 border-t border-[#e4dcc9] bg-[#f5efe4]">
+                <div className="px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#e4dcc9] bg-[#f5efe4]">
                   <a
                     href={WHATSAPP_URL}
                     target="_blank"

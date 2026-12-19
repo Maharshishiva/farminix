@@ -529,7 +529,7 @@ export function HeroCarousel() {
                       </div>
 
                       {/* Mobile / Tablet Slide Visual */}
-                      <div className="lg:hidden relative flex items-center justify-center pt-1 h-[200px] sm:h-[245px]">
+                      <div className="lg:hidden relative flex items-center justify-center pt-0.5 h-[185px] sm:h-[235px]">
                         <Image
                           src={s.mobileImage}
                           alt={isClone ? "" : s.imageAlt}
@@ -539,7 +539,7 @@ export function HeroCarousel() {
                           decoding="sync"
                           draggable={false}
                           fetchPriority={realIndex === 0 ? "high" : "auto"}
-                          className={`w-full h-full max-w-[320px] sm:max-w-[390px] object-contain mx-auto${
+                          className={`w-full h-full max-w-[290px] sm:max-w-[380px] object-contain mx-auto${
                             s.blendEdges ? " hero-mobile-img--blend" : ""
                           }`}
                         />
@@ -554,8 +554,8 @@ export function HeroCarousel() {
 
         {/* Fixed Zoff Carousel Controls + Progress Counter Pill Overlaid Cleanly */}
         <div className="hero-controls-bar">
-          <div className="store-container pr-16 lg:pr-20 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2 pointer-events-auto">
+          <div className="store-container pr-1 sm:pr-4 lg:pr-20 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto min-w-0">
               {HERO_SLIDES.map((s, idx) => (
                 <button
                   key={s.id}
@@ -563,16 +563,16 @@ export function HeroCarousel() {
                   onClick={() => goToRealSlide(idx)}
                   aria-label={`Go to slide ${idx + 1}: ${s.title}`}
                   aria-current={idx === activeIdx ? "true" : undefined}
-                  className={`h-2.5 rounded-full transition-all border border-[#141210] ${
+                  className={`h-2.5 rounded-full transition-all border border-[#141210] shrink-0 ${
                     idx === activeIdx
                       ? activeSlide.isDarkBg
-                        ? "w-8 bg-[#ffd426]"
-                        : "w-8 bg-[#4f1891]"
+                        ? "w-6 sm:w-8 bg-[#ffd426]"
+                        : "w-6 sm:w-8 bg-[#4f1891]"
                       : "w-2.5 bg-[#fff9dc] hover:bg-[#fff9dc]/70"
                   }`}
                 />
               ))}
-              <span className="hero-counter ml-2">
+              <span className="hero-counter ml-1 sm:ml-2 shrink-0">
                 {String(activeIdx + 1).padStart(2, "0")} /{" "}
                 {String(totalSlides).padStart(2, "0")}
                 <span className="hero-progress" aria-hidden="true">
@@ -587,22 +587,22 @@ export function HeroCarousel() {
               </span>
             </div>
 
-            <div className="flex items-center gap-2 pointer-events-auto">
+            <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto shrink-0">
               <button
                 type="button"
                 onClick={() => stepBy(-1)}
-                className="zh-icon-btn bg-[#fff9dc] border-[#141210]"
+                className="zh-icon-btn hero-arrow-btn bg-[#fff9dc] border-[#141210]"
                 aria-label="Previous slide"
               >
-                <ArrowLeft size={18} />
+                <ArrowLeft size={17} />
               </button>
               <button
                 type="button"
                 onClick={() => stepBy(1)}
-                className="zh-icon-btn bg-[#fff9dc] border-[#141210]"
+                className="zh-icon-btn hero-arrow-btn bg-[#fff9dc] border-[#141210]"
                 aria-label="Next slide"
               >
-                <ArrowRight size={18} />
+                <ArrowRight size={17} />
               </button>
             </div>
           </div>

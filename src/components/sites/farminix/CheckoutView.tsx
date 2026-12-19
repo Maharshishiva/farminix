@@ -472,10 +472,10 @@ export function CheckoutView() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.8fr)] gap-6 items-start">
-          <div className="space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.8fr)] gap-5 sm:gap-6 items-start">
+          <div className="space-y-4 sm:space-y-5">
             <section
-              className="rounded-3xl bg-white border border-[#e4dcc9] p-6 shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]"
+              className="rounded-3xl bg-white border border-[#e4dcc9] p-4 sm:p-6 shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]"
               aria-labelledby="address-title"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -608,13 +608,13 @@ export function CheckoutView() {
                   {addresses.map((addr) => (
                     <div
                       key={addr.id}
-                      className={`p-4 rounded-2xl border-[1.5px] flex items-start justify-between gap-3 ${
+                      className={`p-3.5 sm:p-4 rounded-2xl border-[1.5px] flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3 ${
                         selectedAddress?.id === addr.id
                           ? "border-[#4f1891] bg-[#ffdf23]/20"
                           : "border-[#141210]/20"
                       }`}
                     >
-                      <label className="flex items-start gap-3 cursor-pointer flex-1">
+                      <label className="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
                         <input
                           type="radio"
                           name="delivery-address"
@@ -666,7 +666,7 @@ export function CheckoutView() {
             </section>
 
             <section
-              className="rounded-3xl bg-white border border-[#e4dcc9] p-6 shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]"
+              className="rounded-3xl bg-white border border-[#e4dcc9] p-4 sm:p-6 shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]"
               aria-labelledby="delivery-title"
             >
               <div className="flex items-center gap-3 mb-4">
@@ -696,7 +696,7 @@ export function CheckoutView() {
             </section>
 
             <section
-              className="rounded-3xl bg-white border border-[#e4dcc9] p-6 shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]"
+              className="rounded-3xl bg-white border border-[#e4dcc9] p-4 sm:p-6 shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]"
               aria-labelledby="payment-title"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -776,7 +776,7 @@ export function CheckoutView() {
             </section>
           </div>
 
-          <aside className="rounded-3xl bg-white border border-[#e4dcc9] p-6 shadow-[0_16px_36px_-26px_rgba(20,18,16,0.24)] space-y-5 sticky top-28">
+          <aside className="rounded-3xl bg-white border border-[#e4dcc9] p-4 sm:p-6 shadow-[0_16px_36px_-26px_rgba(20,18,16,0.24)] space-y-5 lg:sticky lg:top-28">
             <h2 className="zoff-font-display text-xl font-extrabold">
               Order Summary
             </h2>

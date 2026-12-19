@@ -625,7 +625,9 @@ export function AdminView() {
             </span>
 
             <Link href="/" className="admin-view-store">
-              View Store <ExternalLink size={14} />
+              <span className="hidden sm:inline">View Store</span>
+              <span className="sm:hidden">Store</span>
+              <ExternalLink size={14} />
             </Link>
 
             <button

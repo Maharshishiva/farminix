@@ -84,7 +84,7 @@ export function FarmProcessSection() {
                     alt="Farminix Family Choice Rice Pack"
                     width={460}
                     height={1024}
-                    className="h-32 sm:h-36 w-auto object-contain drop-shadow-[0_12px_16px_rgba(20,18,16,0.34)] transition-transform duration-300 group-hover:scale-105"
+                    className="h-28 sm:h-36 w-auto object-contain drop-shadow-[0_12px_16px_rgba(20,18,16,0.34)] transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
               </Link>
@@ -191,10 +191,10 @@ export function FarmProcessSection() {
                   />
                 </div>
                 <div>
-                  <h3 className="text-[17px] sm:text-[19px] font-semibold tracking-[-0.02em] text-[#fff9dc] flex items-center justify-between gap-2">
+                  <h3 className="text-[15.5px] sm:text-[19px] font-semibold tracking-[-0.02em] leading-snug text-[#fff9dc] flex items-center justify-between gap-1.5 sm:gap-2">
                     <span>{card.title}</span>
                     <ArrowRight
-                      size={17}
+                      size={16}
                       className="shrink-0 transition-transform duration-200 group-hover:translate-x-1"
                     />
                   </h3>
