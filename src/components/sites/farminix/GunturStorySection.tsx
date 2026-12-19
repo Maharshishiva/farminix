@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { MANUFACTURER_DATA } from "@/lib/farminix/data";
@@ -33,13 +34,15 @@ export function GunturStorySection() {
         </div>
       </div>
 
-      <div className="store-container py-16 sm:py-20 lg:py-24">
-        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 items-center">
+      <div className="store-container py-9 sm:py-10 lg:py-12">
+        <div className="grid lg:grid-cols-[0.95fr_1.05fr] gap-8 lg:gap-10 items-center">
           {/* Framed Photo Screen */}
-          <div className="rounded-[24px] overflow-hidden border-2 border-[#fff9dc]/25 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.55)] aspect-[16/10] bg-[#141210]">
-            <img
+          <div className="rounded-[20px] overflow-hidden border-2 border-[#fff9dc]/25 shadow-[0_24px_48px_-22px_rgba(0,0,0,0.55)] aspect-[16/10] max-w-[490px] w-full mx-auto lg:mx-0 bg-[#141210]">
+            <Image
               src="/sites/farminix/home-farm-hero.webp"
               alt="Farminix sourcing and Guntur heritage"
+              width={1676}
+              height={939}
               loading="lazy"
               className="w-full h-full object-cover"
             />

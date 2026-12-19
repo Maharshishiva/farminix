@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 interface IntroProductItem {
   id: string;
@@ -22,9 +23,9 @@ interface IntroProductItem {
 const INTRO_PRODUCTS: IntroProductItem[] = [
   {
     id: "rice-bag",
-    label: "Farminix 26 Kg Rice Bag",
+    label: "Farminix Family Choice Rice",
     image: "/sites/farminix/farminix_rice_front.webp",
-    sizeClass: "w-20 sm:w-28 md:w-36",
+    sizeClass: "w-24 sm:w-32 md:w-40",
     fx: "-27vw",
     fy: "-23vh",
     fxMd: "-25vw",
@@ -36,10 +37,10 @@ const INTRO_PRODUCTS: IntroProductItem[] = [
     delayMs: 180,
   },
   {
-    id: "chilly",
-    label: "Guntur Red Chilly Powder",
-    image: "/sites/farminix/intro-chilly.webp",
-    sizeClass: "w-28 sm:w-36 md:w-48",
+    id: "chilly-powder",
+    label: "Farminix Red Chilly Powder",
+    image: "/sites/farminix/pack-chilly-powder.webp",
+    sizeClass: "w-24 sm:w-32 md:w-40",
     fx: "26vw",
     fy: "-23vh",
     fxMd: "25vw",
@@ -51,10 +52,10 @@ const INTRO_PRODUCTS: IntroProductItem[] = [
     delayMs: 220,
   },
   {
-    id: "rice-bowl",
-    label: "Harvest Basmati & Sona Masoori Rice",
-    image: "/sites/farminix/intro-rice-bowl.webp",
-    sizeClass: "w-28 sm:w-36 md:w-44",
+    id: "turmeric-powder",
+    label: "Farminix Turmeric Powder",
+    image: "/sites/farminix/pack-turmeric-powder.webp",
+    sizeClass: "w-24 sm:w-32 md:w-40",
     fx: "-26vw",
     fy: "23vh",
     fxMd: "-24vw",
@@ -66,10 +67,10 @@ const INTRO_PRODUCTS: IntroProductItem[] = [
     delayMs: 260,
   },
   {
-    id: "masala-bowl",
-    label: "Spiced Chilli & Masala",
-    image: "/sites/farminix/intro-masala-bowl.webp",
-    sizeClass: "w-28 sm:w-36 md:w-44",
+    id: "cardamom-pod",
+    label: "Farminix Cardamom Pod",
+    image: "/sites/farminix/pack-cardamom-pod.webp",
+    sizeClass: "w-24 sm:w-32 md:w-40",
     fx: "26vw",
     fy: "23vh",
     fxMd: "24vw",
@@ -271,13 +272,17 @@ export function OpeningSplash() {
               style={itemVars}
             >
               <div className="farminix-intro-product-card">
-                <img
+                <Image
                   src={item.image}
                   alt={item.label}
+                  width={400}
+                  height={400}
                   loading="eager"
                   fetchPriority="high"
                   decoding="sync"
-                  className={`${item.sizeClass} farminix-intro-cutout-img h-auto object-contain`}
+                  className={`${item.sizeClass} farminix-intro-cutout-img aspect-square rounded-2xl border-2 border-[#141210] bg-[#f5efe4] shadow-[4px_5px_0_#141210] ${
+                    item.id === "rice-bag" ? "object-contain p-1.5" : "object-cover"
+                  }`}
                 />
               </div>
             </div>
@@ -291,10 +296,12 @@ export function OpeningSplash() {
         data-intro-logo="true"
       >
         <div className="farminix-intro-logo-reveal">
-          <img
+          <Image
             ref={logoImgRef}
             src="/sites/farminix/farminix_logo.webp"
             alt="Farminix"
+            width={1141}
+            height={325}
             loading="eager"
             fetchPriority="high"
             decoding="sync"

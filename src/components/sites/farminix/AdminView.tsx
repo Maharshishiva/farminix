@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Bell,
@@ -336,7 +337,12 @@ export function AdminView() {
     <>
       <div className="admin-brand">
         <div className="admin-brand-logo-wrap">
-          <img src={SITE_HEADER_CONFIG.logoUrl} alt="Farminix" />
+          <Image
+            src={SITE_HEADER_CONFIG.logoUrl}
+            alt="Farminix"
+            width={1141}
+            height={325}
+          />
         </div>
         <span className="admin-brand-tagline">From farms to your family</span>
         <button

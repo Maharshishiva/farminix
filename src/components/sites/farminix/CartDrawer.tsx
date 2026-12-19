@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Image from "next/image";
 import {
   ArrowRight,
   Minus,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { SITE_HEADER_CONFIG } from "@/lib/farminix/data";
 import { getCategoryFallbackImage } from "@/lib/farminix/utils";
+import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
 export function CartDrawer() {
@@ -70,9 +72,11 @@ export function CartDrawer() {
           {/* Zoff Drawer Header */}
           <div className="px-5 py-4 border-b border-[#e4dcc9] flex items-center justify-between bg-[#f5efe4]">
             <div className="flex items-center gap-3">
-              <img
+              <Image
                 src={SITE_HEADER_CONFIG.logoUrl}
                 alt="Farminix Logo"
+                width={1141}
+                height={325}
                 className="h-6 w-auto object-contain"
               />
               <span className="h-4 w-px bg-[#141210]/15" />
@@ -98,9 +102,11 @@ export function CartDrawer() {
             {cart.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6">
                 <div className="w-20 h-20 rounded-2xl bg-[#ede4d2] flex items-center justify-center p-3 mb-5">
-                  <img
+                  <Image
                     src={SITE_HEADER_CONFIG.logoUrl}
                     alt="Farminix"
+                    width={1141}
+                    height={325}
                     className="w-full h-full object-contain"
                   />
                 </div>
@@ -135,13 +141,13 @@ export function CartDrawer() {
                       className="flex items-start gap-4 py-4 first:pt-1"
                     >
                       <div className="w-[72px] h-[88px] bg-[#ede4d2] rounded-xl p-2 flex items-center justify-center shrink-0">
-                        <img
-                          src={
-                            item.product.image ||
-                            getCategoryFallbackImage(item.product.category)
-                          }
+                        <FallbackImage
+                          src={item.product.image}
+                          fallbackSrc={getCategoryFallbackImage(item.product.category)}
                           alt={item.product.name}
-                          className="max-h-full max-w-full object-contain"
+                          width={160}
+                          height={180}
+                          className="w-full h-full object-contain"
                         />
                       </div>
                       <div className="flex-1 min-w-0 text-left">

@@ -4,23 +4,16 @@ import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
-  Filter,
-  Search,
   ShoppingBag,
   Shuffle,
 } from "lucide-react";
-import {
-  SUBCATEGORY_FILTERS,
-  SUBCATEGORY_KEYWORDS,
-} from "@/lib/farminix/data";
 import {
   getCategoryFallbackImage,
   normalizeFilterKey,
   slugifyProduct,
 } from "@/lib/farminix/utils";
-import { PageHero } from "./PageHero";
-import { PriceFilter } from "./PriceFilter";
 import { ProductCard } from "./ProductCard";
+import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
 export function ProductsView() {
@@ -32,41 +25,11 @@ export function ProductsView() {
   const selectedCategory = searchParams.get("category") || "";
   const filterParam = searchParams.get("filter") || "";
 
-  const [subState, setSubState] = useState<{
-    category: string;
-    value: string;
-  }>({ category: "", value: "" });
-
   const enabledProducts = useMemo(
     () => allProducts.filter((p) => p.enabled),
     [allProducts]
   );
   const [spinIndex, setSpinIndex] = useState(0);
-
-  const selectedSubcategory =
-    subState.category === selectedCategory ? subState.value : "";
-
-  const minPrice = useMemo(
-    () =>
-      allProducts.length ? Math.min(...allProducts.map((p) => p.price)) : 0,
-    [allProducts]
-  );
-  const maxPrice = useMemo(() => {
-    const raw = allProducts.length
-      ? Math.max(...allProducts.map((p) => p.price))
-      : 0;
-    return Math.max(raw, minPrice + 1);
-  }, [allProducts, minPrice]);
-
-  const [priceRange, setPriceRange] = useState({
-    min: minPrice,
-    max: maxPrice,
-  });
-
-  const categoriesList = useMemo(
-    () => [...new Set(allProducts.map((p) => p.category))],
-    [allProducts]
-  );
 
   const filteredProducts = useMemo(() => {
     return allProducts.filter((product) => {
@@ -76,20 +39,6 @@ export function ProductsView() {
         normalizeFilterKey(selectedCategory) !==
           normalizeFilterKey(product.category)
       ) {
-        return false;
-      }
-      if (selectedSubcategory) {
-        const keywords = SUBCATEGORY_KEYWORDS[selectedSubcategory] || [
-          selectedSubcategory.toLowerCase(),
-        ];
-        const hay = normalizeFilterKey(
-          `${product.name} ${product.description || ""}`
-        );
-        if (!keywords.some((k) => hay.includes(normalizeFilterKey(k)))) {
-          return false;
-        }
-      }
-      if (product.price < priceRange.min || product.price > priceRange.max) {
         return false;
       }
       if (searchQuery) {
@@ -104,11 +53,7 @@ export function ProductsView() {
       }
       return true;
     });
-  }, [allProducts, searchQuery, selectedCategory, selectedSubcategory, priceRange]);
-
-  const subcategories = selectedCategory
-    ? SUBCATEGORY_FILTERS[selectedCategory] || []
-    : [];
+  }, [allProducts, searchQuery, selectedCategory]);
 
   const pageTitle = searchQuery
     ? `Results for “${searchQuery}”`
@@ -129,8 +74,6 @@ export function ProductsView() {
   };
 
   const resetAll = () => {
-    setSubState({ category: "", value: "" });
-    setPriceRange({ min: minPrice, max: maxPrice });
     router.push("/products");
   };
 
@@ -142,164 +85,21 @@ export function ProductsView() {
 
   return (
     <div className="store-catalog-page">
-      <PageHero
-        eyebrow="Our collection"
-        title={pageTitle}
-        description="Thoughtfully sourced pantry staples and everyday favourites. Find something wholesome for your family’s table."
-      >
-        <form
-          key={searchQuery}
-          className="store-search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const q = String(
-              new FormData(e.currentTarget).get("search") || ""
-            ).trim();
-            router.push(
-              q ? `/products?search=${encodeURIComponent(q)}` : "/products"
-            );
-          }}
-        >
-          <Search size={18} className="text-[#4a4640] shrink-0" />
-          <label className="sr-only" htmlFor="catalog-search">
-            Search products
-          </label>
-          <input
-            id="catalog-search"
-            name="search"
-            defaultValue={searchQuery}
-            placeholder="Search rice, grains and more…"
-          />
-          <button type="submit" className="cursor-pointer">
-            Search
-          </button>
-        </form>
-      </PageHero>
-
-      <div className="usp-marquee select-none" aria-hidden="true">
-        <div className="usp-marquee__track">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="usp-marquee__group">
-              {[
-                "100% genuine harvests",
-                "Zero synthetic polish",
-                "Direct from Guntur mill",
-                "Moisture-lock packaging",
-              ].map((t) => (
-                <span key={`${dup}-${t}`} className="inline-flex items-center gap-6">
-                  <span>{t}</span>
-                  <span className="text-[#ffdf23]/80" aria-hidden="true">·</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
       <div className="store-container store-section">
-        <div className="catalog-filter-panel">
-          <div className="catalog-filter-heading">
-            <span>
-              <Filter size={16} className="text-[#4f1891]" /> Shop by category
-            </span>
-            <span className="bg-[#ffdf23] border border-[#141210] px-2.5 py-0.5 rounded-full">
-              {filteredProducts.length}{" "}
-              {filteredProducts.length === 1 ? "product" : "products"}
-            </span>
-          </div>
-
-          <div
-            className="catalog-category-pills"
-            role="group"
-            aria-label="Filter by category"
-          >
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="zoff-font-display text-2xl sm:text-3xl text-[#141210] tracking-[0.01em]">
+            {pageTitle}
+          </h1>
+          {(searchQuery || selectedCategory) && (
             <button
               type="button"
-              className={selectedCategory ? "" : "is-active"}
-              onClick={() => {
-                setSubState({ category: "", value: "" });
-                router.push(
-                  searchQuery
-                    ? `/products?search=${encodeURIComponent(searchQuery)}`
-                    : "/products"
-                );
-              }}
+              className="store-clear-filter cursor-pointer"
+              onClick={resetAll}
             >
-              Everything <small>{allProducts.length}</small>
+              Clear filters and view all
             </button>
-
-            {categoriesList.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={selectedCategory === cat ? "is-active" : ""}
-                onClick={() => {
-                  setSubState({ category: cat, value: "" });
-                  router.push(
-                    `/products?category=${encodeURIComponent(cat)}${
-                      searchQuery
-                        ? `&search=${encodeURIComponent(searchQuery)}`
-                        : ""
-                    }`
-                  );
-                }}
-              >
-                {cat}{" "}
-                <small>
-                  {
-                    allProducts.filter((p) => p.category === cat && p.enabled)
-                      .length
-                  }
-                </small>
-              </button>
-            ))}
-          </div>
-
-          {subcategories.length > 0 && (
-            <div
-              className="catalog-subcategory-pills"
-              role="group"
-              aria-label={`${selectedCategory} subcategories`}
-            >
-              <span>Explore</span>
-              {subcategories.map((sub) => (
-                <button
-                  key={sub}
-                  type="button"
-                  className={selectedSubcategory === sub ? "is-active" : ""}
-                  onClick={() =>
-                    setSubState((prev) => ({
-                      category: selectedCategory,
-                      value: prev.value === sub ? "" : sub,
-                    }))
-                  }
-                >
-                  {sub}
-                </button>
-              ))}
-            </div>
           )}
-
-          <div className="catalog-price-filter">
-            <PriceFilter
-              absoluteMin={minPrice}
-              absoluteMax={maxPrice}
-              value={priceRange}
-              onChange={setPriceRange}
-              variant="sidebar"
-            />
-          </div>
         </div>
-
-        {(searchQuery || selectedCategory || selectedSubcategory) && (
-          <button
-            type="button"
-            className="store-clear-filter cursor-pointer"
-            onClick={resetAll}
-          >
-            Clear filters and view the full collection
-          </button>
-        )}
 
         {filteredProducts.length > 0 ? (
           <div className="store-product-grid">
@@ -316,7 +116,7 @@ export function ProductsView() {
             <ShoppingBag size={36} className="text-[#4f1891]" />
             <h2>No products found</h2>
             <p>
-              Try another search or adjust the category and price filters.
+              Try another search or browse all products.
             </p>
             <button type="button" className="store-button" onClick={resetAll}>
               Browse all products
@@ -377,12 +177,12 @@ export function ProductsView() {
 
             <div className="flex flex-col items-center text-center gap-3">
               <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-white/10 border-2 border-[#ffdf23]/60 p-4 flex items-center justify-center">
-                <img
-                  src={
-                    spinPick.image ||
-                    getCategoryFallbackImage(spinPick.category)
-                  }
+                <FallbackImage
+                  src={spinPick.image}
+                  fallbackSrc={getCategoryFallbackImage(spinPick.category)}
                   alt={spinPick.name}
+                  width={420}
+                  height={420}
                   className="w-full h-full object-contain rounded-xl"
                 />
                 <span className="absolute -top-2 -right-2 bg-[#ffdf23] text-[#141210] border border-[#e4dcc9] rounded-full w-14 h-14 flex items-center justify-center text-center zoff-font-mono text-[9px] font-bold uppercase leading-tight rotate-12">

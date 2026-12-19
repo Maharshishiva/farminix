@@ -8,6 +8,7 @@ import { FeaturedOffer } from "./FeaturedOffer";
 import { GunturStorySection } from "./GunturStorySection";
 import { HeroCarousel } from "./HeroCarousel";
 import { KitchenNotesSection } from "./KitchenNotesSection";
+import { OpeningSplash } from "./OpeningSplash";
 import { PopularProducts } from "./PopularProducts";
 import { RiceReviews } from "./RiceReviews";
 import { SocialBlog } from "./SocialBlog";
@@ -32,6 +33,7 @@ export function HomePageView() {
 
   return (
     <>
+      <OpeningSplash />
       {order.map((section) => {
         if (!section.enabled) return null;
         const render = SECTION_RENDERERS[section.id];

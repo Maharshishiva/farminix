@@ -1,11 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Minus, Plus } from "lucide-react";
 import { ABOUT_PAGE_DATA } from "@/lib/farminix/data";
 
 const DISH_CARDS = [
+  {
+    title: "Family Choice Rice",
+    desc: "26 Kg Sortex-cleaned everyday harvest bags",
+    href: "/products?category=Rice",
+    image: "/sites/farminix/pack-rice-studio.webp",
+  },
   {
     title: "Spices & Masalas",
     desc: "Whole red chillies, cloves, cumin & cardamom pouches",
@@ -72,10 +79,12 @@ export function FarmProcessSection() {
                   </span>
                 </div>
                 <div className="relative z-10 flex items-center justify-center">
-                  <img
+                  <Image
                     src="/sites/farminix/farminix_rice_front.webp"
                     alt="Farminix Family Choice Rice Pack"
-                    className="h-40 w-auto object-contain drop-shadow-[0_14px_18px_rgba(20,18,16,0.34)] transition-transform duration-300 group-hover:scale-105"
+                    width={460}
+                    height={1024}
+                    className="h-32 sm:h-36 w-auto object-contain drop-shadow-[0_12px_16px_rgba(20,18,16,0.34)] transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
               </Link>
@@ -150,7 +159,7 @@ export function FarmProcessSection() {
                 What are you{" "}
                 <span className="zh-underlined">cooking today?</span>
               </h2>
-              <p className="mt-3 text-[17px] text-[#fff9dc]/85 max-w-[46ch] leading-[1.5]">
+              <p className="mt-2.5 text-[15px] sm:text-[16px] text-[#fff9dc]/85 max-w-[46ch] leading-[1.5]">
                 From comforting everyday dals to aromatic biryanis, start with
                 pantry staples chosen for real flavour.
               </p>
@@ -165,7 +174,7 @@ export function FarmProcessSection() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 lg:gap-6 mt-10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5 mt-6">
             {DISH_CARDS.map((card) => (
               <Link
                 key={card.title}
@@ -173,21 +182,23 @@ export function FarmProcessSection() {
                 className="dish-link group"
               >
                 <div className="dish-photo">
-                  <img
+                  <Image
                     src={card.image}
                     alt={card.title}
+                    width={880}
+                    height={660}
                     loading="lazy"
                   />
                 </div>
                 <div>
-                  <h3 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[#fff9dc] flex items-center justify-between gap-2">
+                  <h3 className="text-[17px] sm:text-[19px] font-semibold tracking-[-0.02em] text-[#fff9dc] flex items-center justify-between gap-2">
                     <span>{card.title}</span>
                     <ArrowRight
-                      size={20}
+                      size={17}
                       className="shrink-0 transition-transform duration-200 group-hover:translate-x-1"
                     />
                   </h3>
-                  <p className="text-sm text-[#fff9dc]/80 mt-1">{card.desc}</p>
+                  <p className="text-xs sm:text-[13px] text-[#fff9dc]/80 mt-1 leading-[1.45]">{card.desc}</p>
                 </div>
               </Link>
             ))}
@@ -195,16 +206,16 @@ export function FarmProcessSection() {
 
           {/* Exact Zoff .rtc-banner spotlight inside the purple band */}
           <div className="rtc-banner">
-            <div className="space-y-4 text-left">
+            <div className="space-y-3 text-left">
               <span className="zh-eyebrow zh-eyebrow--warm">
                 Kitchen spotlight
               </span>
-              <h3 className="zoff-font-display text-[clamp(30px,3.8vw,48px)] leading-[1.02] text-[#141210]">
+              <h3 className="zoff-font-display text-[clamp(24px,2.9vw,36px)] leading-[1.04] text-[#141210]">
                 Less middlemen. More{" "}
                 <span className="text-[#4f1891]">real flavour.</span>
               </h3>
-              <p className="text-[16px] text-[#3d3833] leading-[1.55] max-w-[46ch]">
-                Discover our upcoming range of Guntur chilly powder, golden
+              <p className="text-[14.5px] sm:text-[15px] text-[#3d3833] leading-[1.55] max-w-[46ch]">
+                Discover our upcoming range of Guntur Red Chilly Powder, golden
                 turmeric, groundnut oil, and handpicked dry fruits — all tracked
                 under the Farminix promise.
               </p>
@@ -223,19 +234,23 @@ export function FarmProcessSection() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3.5">
-              <div className="rounded-2xl overflow-hidden bg-[#92e1c7] aspect-square">
-                <img
+            <div className="grid grid-cols-2 gap-3 max-w-[320px] w-full mx-auto md:ml-auto">
+              <div className="rounded-xl overflow-hidden bg-[#92e1c7] aspect-square">
+                <Image
                   src="/sites/farminix/chef-spotlight.webp"
-                  alt="Indian home chef presenting Farminix Whole Spices"
+                  alt="Indian home chef holding Farminix Cardamom Pod pouch"
+                  width={760}
+                  height={895}
                   loading="lazy"
                   className="w-full h-full object-cover object-top"
                 />
               </div>
-              <div className="rounded-2xl overflow-hidden bg-[#e4d5ff] aspect-square mt-4">
-                <img
+              <div className="rounded-xl overflow-hidden bg-[#e4d5ff] aspect-square mt-2">
+                <Image
                   src="/sites/farminix/pack-chilly-powder.webp"
                   alt="Farminix Red Chilly Powder Pouch"
+                  width={880}
+                  height={660}
                   loading="lazy"
                   className="w-full h-full object-cover object-center"
                 />

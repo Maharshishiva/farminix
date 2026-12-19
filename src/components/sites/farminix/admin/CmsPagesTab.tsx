@@ -18,6 +18,7 @@ import {
   buildDefaultSiteConfig,
   type SiteConfigState,
 } from "@/lib/farminix/siteConfigTypes";
+import { FallbackImage } from "../FallbackImage";
 import type { SocialPlatformKey } from "@/types/farminix";
 import {
   SOCIAL_CHANNELS,
@@ -250,9 +251,12 @@ export function HeroBannerEditor({
 
         {hero.bannerImage && (
           <div className="rounded-2xl overflow-hidden border border-[#e4dcc9] bg-[#fbf7ee] max-h-64">
-            <img
+            <FallbackImage
               src={hero.bannerImage}
+              fallbackSrc="/sites/farminix/banner-hero-ambassador.webp"
               alt={hero.altText}
+              width={1200}
+              height={675}
               className="w-full h-56 object-cover"
             />
           </div>

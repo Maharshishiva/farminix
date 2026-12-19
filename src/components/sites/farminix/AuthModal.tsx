@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, LogOut, X } from "lucide-react";
 import { CustomerApiError } from "@/lib/farminix/customerApi";
@@ -113,7 +114,12 @@ function AuthDialogContent({ reason }: { reason: AuthPromptReason }) {
       }}
     >
       <div className="customer-auth-heading">
-        <img src={SITE_HEADER_CONFIG.logoUrl} alt="Farminix" />
+        <Image
+          src={SITE_HEADER_CONFIG.logoUrl}
+          alt="Farminix"
+          width={1141}
+          height={325}
+        />
         <button
           type="button"
           aria-label="Close account modal"

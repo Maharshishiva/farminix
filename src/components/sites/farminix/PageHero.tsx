@@ -1,8 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Leaf } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 export function PageHero({
   eyebrow,
@@ -21,10 +22,12 @@ export function PageHero({
 
   return (
     <header className="store-page-hero">
-      <img
+      <Image
         className="store-page-hero-image"
         src={image}
         alt=""
+        width={1676}
+        height={939}
         aria-hidden="true"
       />
       <div className="store-container store-page-hero-inner">
@@ -35,10 +38,6 @@ export function PageHero({
           <ChevronRight size={13} />
           <span>{eyebrow}</span>
         </nav>
-        <span className="store-eyebrow">
-          <Leaf size={15} />
-          {eyebrow}
-        </span>
         <h1>{title}</h1>
         <p>{description}</p>
         {children}

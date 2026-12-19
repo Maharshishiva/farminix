@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Eye, EyeOff, Plus, Save, Trash2 } from "lucide-react";
 import type { SiteConfigState } from "@/lib/farminix/siteConfigTypes";
 import type { CategoryItem } from "@/types/farminix";
+import { FallbackImage } from "../FallbackImage";
 
 interface CategoriesTabProps {
   config: SiteConfigState;
@@ -201,9 +202,11 @@ export function CategoriesTab({
               className="rounded-2xl border border-[#e4dcc9] bg-[#fbf7ee] p-4 space-y-3 text-xs"
             >
               <div className="flex items-start gap-3">
-                <img
+                <FallbackImage
                   src={cat.image}
                   alt={cat.name}
+                  width={128}
+                  height={128}
                   className="w-16 h-16 rounded-xl border border-[#e4dcc9] bg-white object-contain p-1 shrink-0"
                 />
                 <div className="flex-1 min-w-0 space-y-2">

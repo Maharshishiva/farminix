@@ -1,135 +1,199 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { PRODUCTS } from "@/lib/farminix/data";
-import { parseHowToUseStep } from "@/lib/farminix/utils";
+import { ArrowRight } from "lucide-react";
 
-/* Mirrors Zoff's iconic #1F3A2E green chalkboard "ZOFF Academy" banner */
+interface AcademyLesson {
+  num: string;
+  tag: string;
+  title: string;
+  href: string;
+}
+
+const ACADEMY_LESSONS: AcademyLesson[] = [
+  {
+    num: "01",
+    tag: "Know Your Grain",
+    title: "Family Choice Rice: soaking time, water ratio & open-pot fluffing",
+    href: "/product/farminix-family-choice-rice",
+  },
+  {
+    num: "02",
+    tag: "Know Your Spice",
+    title: "Guntur Red Chilly Powder: sun-dried colour & balanced pungency",
+    href: "/product/red-chilly-powder",
+  },
+  {
+    num: "03",
+    tag: "Know Your Spice",
+    title: "Turmeric powder: benefits, daily uses and why grinding purity matters",
+    href: "/product/turmeric-powder",
+  },
+  {
+    num: "04",
+    tag: "Storage Guide",
+    title: "Moisture-lock storage: keeping 26 Kg rice & whole spices fragrant longer",
+    href: "/product/farminix-family-choice-rice",
+  },
+];
+
+/* Mirrors Zoff's iconic #1F3A2E green chalkboard Academy banner with Farminix Royal Purple accents */
 export function KitchenNotesSection() {
-  const rice = PRODUCTS.find((p) => p.id === "r1");
-  const lessons = [
-    ...(rice?.howToUse || []).map((step, i) => {
-      const parsed = parseHowToUseStep(step, i);
-      return {
-        num: `0${i + 1}`,
-        tag: "Cooking Method",
-        title: parsed.title,
-        body: parsed.desc,
-      };
-    }),
-    {
-      num: "04",
-      tag: "Storage Tip",
-      title: "Keep grains fresh longer",
-      body:
-        rice?.storageInstructions ||
-        "Store bags off the ground in a hygienic, cool, dry place away from sunlight and moisture.",
-    },
-  ];
+  const primaryHref = "/product/farminix-family-choice-rice";
 
   const [idx, setIdx] = useState(0);
-  const current = lessons[idx] || lessons[0];
+  const [leavingIdx, setLeavingIdx] = useState<number | null>(null);
+  const [paused, setPaused] = useState(false);
 
-  const prev = () => setIdx((p) => (p - 1 + lessons.length) % lessons.length);
-  const next = () => setIdx((p) => (p + 1) % lessons.length);
+  const selectLesson = (nextIndex: number) => {
+    const normalized =
+      ((nextIndex % ACADEMY_LESSONS.length) + ACADEMY_LESSONS.length) %
+      ACADEMY_LESSONS.length;
+    if (normalized === idx) return;
+    setLeavingIdx(idx);
+    setIdx(normalized);
+  };
+
+  const advanceNext = () => {
+    setLeavingIdx(idx);
+    setIdx((current) => (current + 1) % ACADEMY_LESSONS.length);
+  };
+
+  const totalText = `0${ACADEMY_LESSONS.length}`;
+
+  useEffect(() => {
+    if (leavingIdx === null) return;
+    const clear = window.setTimeout(() => setLeavingIdx(null), 450);
+    return () => window.clearTimeout(clear);
+  }, [leavingIdx]);
 
   return (
     <section className="academy-section" aria-labelledby="kitchen-notes-heading">
       <div className="store-container">
-        <div className="acad-banner">
-          {/* Left Chalk Heading */}
-          <div className="space-y-4 text-left">
-            <p className="zh-eyebrow text-[#f3df8a]">Farminix Kitchen Notes</p>
-            <h2
-              id="kitchen-notes-heading"
-              className="zoff-font-display text-[clamp(36px,4.5vw,56px)] leading-[1.03] text-[#f4efe2]"
-            >
-              A little know-how.{" "}
-              <span className="text-[#f3df8a] zh-underlined block">
-                A lot of flavour.
-              </span>
-            </h2>
-            <p className="zoff-font-serif italic text-[22px] text-[#f4efe2]/85 leading-[1.35] max-w-[36ch]">
-              Simple prep guides straight from our Family Choice Rice pack so
-              every pot turns out fluffy and fragrant.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/product/farminix-family-choice-rice"
-                className="zh-btn--paper"
-              >
-                <span>View full pack guide</span>
-                <ArrowRight size={17} />
-              </Link>
+        <div
+          className={`acad-banner is-auto ${paused ? "is-paused" : ""}`}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setPaused(false);
+            }
+          }}
+        >
+          {/* Left Chalkboard Heading + CTA */}
+          <div className="acad-left">
+            <div className="acad-head text-left">
+              <p className="acad-eyebrow">Farminix Academy</p>
+              <h2 id="kitchen-notes-heading">
+                A little know-how.
+                <br />
+                <span className="acad-highlight">A lot of flavour.</span>
+              </h2>
+              <p className="acad-sub">
+                Quick, no-fuss guides on rice, spices, swaps and the dishes you
+                actually cook.
+              </p>
             </div>
+
+            <Link href={primaryHref} className="acad-cta">
+              <span>Read the pack guide</span>
+              <ArrowRight size={17} />
+            </Link>
           </div>
 
-          {/* Right Interactive Lesson Card */}
-          <div className="rounded-[20px] border border-[#f4efe2]/20 bg-white/8 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col justify-between min-h-[250px] text-left">
-            <div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="zoff-font-mono text-[11px] uppercase tracking-[0.16em] text-[#f3df8a]">
-                  {current.tag}
-                </span>
-                <span className="zoff-font-mono text-xs text-[#f4efe2]/70">
-                  {current.num} / 0{lessons.length}
-                </span>
-              </div>
-
-              <div className="mt-4 flex items-start gap-4">
-                <span className="zoff-font-display text-5xl leading-none text-[#f3df8a]/90 shrink-0">
-                  {current.num}
-                </span>
-                <div>
-                  <h3 className="text-[22px] font-semibold text-[#f4efe2] tracking-[-0.015em]">
-                    {current.title}
-                  </h3>
-                  <p className="mt-2.5 text-[15px] text-[#f4efe2]/85 leading-[1.6]">
-                    {current.body}
-                  </p>
-                </div>
-              </div>
+          {/* Right Ruled Index Note Card + Progress Bars */}
+          <div className="acad-ticker">
+            <div className="acad-ticker__stage">
+              {ACADEMY_LESSONS.map((lesson, i) => {
+                const isActive = i === idx;
+                const isLeaving = i === leavingIdx && !isActive;
+                return (
+                  <Link
+                    key={lesson.num}
+                    href={lesson.href}
+                    tabIndex={isActive ? 0 : -1}
+                    aria-hidden={!isActive}
+                    className={`acad-lesson ${isActive ? "is-active" : ""} ${
+                      isLeaving ? "is-leaving" : ""
+                    }`}
+                  >
+                    <div className="acad-lesson__meta">
+                      <span>
+                        LESSON {lesson.num} &middot; {lesson.tag.toUpperCase()}
+                      </span>
+                      <b>
+                        {lesson.num}/{totalText}
+                      </b>
+                    </div>
+                    <h3 className="acad-lesson__title">{lesson.title}</h3>
+                    <span className="acad-lesson__go">
+                      <span>Read the guide</span>
+                      <ArrowRight size={14} className="acad-lesson__arrow" />
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
 
-            <div className="mt-6 pt-5 border-t border-[#f4efe2]/15 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                {lessons.map((lesson, i) => (
+            <div className="acad-dots" role="tablist" aria-label="Academy lessons">
+              {ACADEMY_LESSONS.map((lesson, i) => {
+                const isActive = i === idx;
+                const isDone = i < idx;
+                return (
                   <button
                     key={lesson.num}
                     type="button"
-                    aria-label={`Show guide ${i + 1}: ${lesson.title}`}
-                    aria-current={i === idx ? "true" : undefined}
-                    onClick={() => setIdx(i)}
-                    className={`h-2 rounded-full transition-all ${
-                      i === idx
-                        ? "w-8 bg-[#f3df8a]"
-                        : "w-2 bg-[#f4efe2]/30 hover:bg-[#f4efe2]/60"
-                    }`}
-                  />
-                ))}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={prev}
-                  className="w-10 h-10 rounded-full border border-[#f4efe2]/30 text-[#f4efe2] hover:bg-[#f3df8a] hover:text-[#141210] hover:border-[#f3df8a] grid place-items-center transition-colors"
-                  aria-label="Previous note"
-                >
-                  <ArrowLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={next}
-                  className="w-10 h-10 rounded-full border border-[#f4efe2]/30 text-[#f4efe2] hover:bg-[#f3df8a] hover:text-[#141210] hover:border-[#f3df8a] grid place-items-center transition-colors"
-                  aria-label="Next note"
-                >
-                  <ArrowRight size={16} />
-                </button>
-              </div>
+                    role="tab"
+                    aria-label={`Lesson ${lesson.num}: ${lesson.title}`}
+                    aria-selected={isActive}
+                    aria-current={isActive ? "true" : undefined}
+                    className={isDone ? "is-done" : undefined}
+                    onClick={() => selectLesson(i)}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="acad-dot__fill"
+                      onAnimationEnd={isActive ? advanceNext : undefined}
+                    />
+                  </button>
+                );
+              })}
             </div>
+          </div>
+
+          {/* Rotating Circular Chalk Stamp on Right */}
+          <div className="acad-seal" aria-hidden="true">
+            <svg viewBox="0 0 100 100" className="acad-seal__ring">
+              <defs>
+                <path
+                  id="acad-seal-path"
+                  d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"
+                />
+              </defs>
+              <text>
+                <textPath href="#acad-seal-path" startOffset="0%">
+                  COOK &bull; CLASS IS OPEN &bull; LEARN &bull;
+                </textPath>
+              </text>
+            </svg>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="acad-seal__icon"
+            >
+              <path d="M5 12h14" />
+              <path d="M6.5 12a5.5 5.5 0 0 0 11 0" />
+              <path d="M9 19h6" />
+              <path d="M12 17.5V19" />
+              <path d="m14.5 12 3.5-6" />
+              <circle cx="18.3" cy="5.5" r="1" />
+            </svg>
           </div>
         </div>
       </div>

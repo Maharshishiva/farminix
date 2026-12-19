@@ -103,7 +103,7 @@ export function PopularProducts() {
           {orderedProducts.map((product) => (
             <div
               key={product.id}
-              className="w-[228px] sm:w-[264px] lg:w-[292px] shrink-0 snap-start flex flex-col"
+              className="w-[168px] sm:w-[200px] lg:w-[222px] shrink-0 snap-start flex flex-col"
             >
               <ProductCard product={product} />
             </div>

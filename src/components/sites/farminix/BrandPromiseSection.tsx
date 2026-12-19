@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { ABOUT_PAGE_DATA } from "@/lib/farminix/data";
@@ -6,80 +7,111 @@ import { ABOUT_PAGE_DATA } from "@/lib/farminix/data";
 export function BrandPromiseSection() {
   return (
     <section
-      className="bg-[#fbf7ee] store-section"
+      className="bg-[#fbf7ee] py-9 sm:py-11 lg:py-12 border-b border-[#e4dcc9]/80"
       aria-labelledby="brand-promise-heading"
     >
       <div className="store-container">
-        <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-16 items-center">
-          {/* Left Tilted Photo Cards + Handwritten Caveat Note */}
-          <div className="relative flex items-center justify-center py-6">
-            <div className="relative w-full max-w-[440px]">
-              <div className="w-[74%] aspect-[4/5] rounded-[22px] overflow-hidden border border-[#e4dcc9] bg-[#feda20] -rotate-3 shadow-[0_24px_50px_-24px_rgba(20,18,16,0.32)]">
-                <img
+        <div className="grid lg:grid-cols-[0.88fr_1.12fr] gap-8 lg:gap-12 items-start">
+          {/* Left Tilted Photo Cards + Handwritten Note + Grounded Mill Strip */}
+          <div className="flex flex-col items-center lg:items-start gap-6">
+            <div className="relative w-full max-w-[420px] pt-2 pb-4">
+              <div className="w-[74%] aspect-[4/5] rounded-[22px] overflow-hidden border border-[#e4dcc9] bg-[#ffd819] -rotate-3 shadow-[0_22px_44px_-22px_rgba(20,18,16,0.3)]">
+                <Image
                   src="/sites/farminix/promise-ambassador.webp"
-                  alt="Everyday Indian home cook holding Farminix Spices and Family Choice Rice"
+                  alt="Everyday Indian home cook holding Farminix Family Choice Rice 26 Kg bag"
+                  width={760}
+                  height={895}
                   loading="lazy"
                   className="w-full h-full object-cover object-top"
                 />
               </div>
 
-              <div className="absolute -bottom-4 right-0 w-[56%] aspect-square rounded-[20px] overflow-hidden border-4 border-[#fbf7ee] rotate-3 shadow-[0_22px_44px_-22px_rgba(20,18,16,0.38)] bg-[#e4d5ff]">
-                <img
+              <div className="absolute bottom-0 right-0 w-[54%] aspect-square rounded-[20px] overflow-hidden border-4 border-[#fbf7ee] rotate-3 shadow-[0_20px_40px_-20px_rgba(20,18,16,0.36)] bg-[#e4d5ff]">
+                <Image
                   src="/sites/farminix/pack-powders-duo.webp"
                   alt="Farminix Turmeric Powder and Red Chilly Powder pouches"
+                  width={880}
+                  height={660}
                   loading="lazy"
                   className="w-full h-full object-cover object-center"
                 />
               </div>
 
-              <p className="zoff-font-hand absolute -top-2 right-2 sm:right-6 text-[28px] sm:text-[32px] leading-none text-[#4f1891] rotate-6">
+              <p className="zoff-font-hand absolute -top-1 right-2 sm:right-6 text-[26px] sm:text-[30px] leading-none text-[#4f1891] rotate-6">
                 Pure Guntur harvest!
               </p>
             </div>
+
+            <div className="w-full max-w-[420px] grid grid-cols-3 gap-2 rounded-2xl bg-[#f5efe4] border border-[#e4dcc9] p-3 text-center">
+              <div>
+                <strong className="zoff-font-display text-lg text-[#4f1891] block leading-tight">
+                  100%
+                </strong>
+                <span className="zoff-font-mono text-[10px] uppercase tracking-wider text-[#4a4640]">
+                  Sortex Clean
+                </span>
+              </div>
+              <div className="border-x border-[#e4dcc9] px-1">
+                <strong className="zoff-font-display text-lg text-[#138a44] block leading-tight">
+                  0%
+                </strong>
+                <span className="zoff-font-mono text-[10px] uppercase tracking-wider text-[#4a4640]">
+                  Synthetic Polish
+                </span>
+              </div>
+              <div>
+                <strong className="zoff-font-display text-lg text-[#141210] block leading-tight">
+                  26 Kg
+                </strong>
+                <span className="zoff-font-mono text-[10px] uppercase tracking-wider text-[#4a4640]">
+                  Direct Bag
+                </span>
+              </div>
+            </div>
           </div>
 
-          {/* Right Philosophy Copy + 4 Clean Soft-Bordered Pillars */}
-          <div className="space-y-6 text-left">
+          {/* Right Philosophy Copy + Compact 2x2 Pillars */}
+          <div className="space-y-4 text-left">
             <div>
-              <p className="zh-eyebrow zh-eyebrow--warm mb-3">
+              <p className="zh-eyebrow zh-eyebrow--warm mb-2">
                 <ShieldCheck size={15} />
                 {ABOUT_PAGE_DATA.philosophyTitle}
               </p>
               <h2 id="brand-promise-heading" className="zh-retro">
                 Lift the lid. <em>Smell home.</em>
               </h2>
-              <p className="mt-3 text-[17px] text-[#3d3833] leading-[1.55] max-w-[48ch]">
+              <p className="mt-2.5 text-[15.5px] sm:text-[16.5px] text-[#3d3833] leading-[1.5] max-w-[48ch]">
                 {ABOUT_PAGE_DATA.philosophySubtitle}. Zero middlemen inflating
                 prices, zero harsh chemical bleaches — honest nutrition sealed
                 at the source.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {ABOUT_PAGE_DATA.philosophyPillars.map((pillar) => (
                 <article
                   key={pillar.title}
-                  className="rounded-2xl bg-[#f5efe4] border border-[#e4dcc9] p-5 flex flex-col justify-between gap-3"
+                  className="rounded-2xl bg-[#f5efe4] border border-[#e4dcc9] p-4 flex flex-col justify-between gap-2"
                 >
                   <div>
-                    <span className="zoff-font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#4f1891]">
+                    <span className="zoff-font-mono text-[10px] uppercase tracking-[0.14em] text-[#4f1891]">
                       {pillar.tag}
                     </span>
-                    <h3 className="text-[18px] font-semibold tracking-[-0.015em] text-[#141210] mt-1">
+                    <h3 className="text-[16.5px] font-semibold tracking-[-0.015em] text-[#141210] mt-0.5">
                       {pillar.title}
                     </h3>
-                    <p className="text-[14px] text-[#4a4640] leading-[1.55] mt-1.5">
+                    <p className="text-[13.5px] text-[#4a4640] leading-[1.5] mt-1">
                       {pillar.desc}
                     </p>
                   </div>
-                  <span className="zoff-font-mono text-[11px] font-medium text-[#1e8a4c]">
+                  <span className="zoff-font-mono text-[10.5px] font-medium text-[#1e8a4c]">
                     {pillar.guarantee}
                   </span>
                 </article>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-4 pt-1">
               <Link href="/products" className="zh-btn">
                 <span>Shop the pantry</span>
                 <ArrowRight size={17} />

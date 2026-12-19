@@ -4,16 +4,17 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getCategoryWheelImage } from "@/lib/farminix/utils";
+import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
-/* Exact Zoff .range-card pastel rainbow aligned to Farminix studio pack backdrops */
+/* Exact Zoff 6-card pastel rainbow aligned to Farminix studio pack backdrops */
 const RANGE_COLORS = [
-  { cardBg: "#d6edff", edge: "#233f8f" },
+  { cardBg: "#d6edff", edge: "#1e40af" },
+  { cardBg: "#ffe8b6", edge: "#925204" },
   { cardBg: "#e4d5ff", edge: "#4f1891" },
-  { cardBg: "#d2f5df", edge: "#138a44" },
-  { cardBg: "#dcd0fa", edge: "#4f1891" },
-  { cardBg: "#c9f4e4", edge: "#124227" },
-  { cardBg: "#ffd0cf", edge: "#853932" },
+  { cardBg: "#d2f5df", edge: "#136f3a" },
+  { cardBg: "#ffd6dc", edge: "#991b1b" },
+  { cardBg: "#fef3b2", edge: "#785600" },
 ];
 
 export function CategoryWheel() {
@@ -25,7 +26,6 @@ export function CategoryWheel() {
       id: cat.id,
       name: cat.name,
       image: getCategoryWheelImage(cat.id, cat.image),
-      items: cat.items || [],
     }));
 
   if (!sectionCfg.enabled || shelfCategories.length === 0) {
@@ -39,32 +39,25 @@ export function CategoryWheel() {
       aria-labelledby="category-section-title"
     >
       <div className="store-container">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="zh-eyebrow zh-eyebrow--warm mb-3">
-              Browse the pantry
-            </p>
-            <h2
-              id="category-section-title"
-              className="zh-retro"
-            >
+            <h2 id="category-section-title" className="zh-retro">
               Find your <em>staple.</em>
             </h2>
-            <p className="mt-3 text-[17px] text-[#3d3833] max-w-xl leading-[1.5]">
-              {sectionCfg.subtitle}
-            </p>
+            {sectionCfg.subtitle && (
+              <p className="mt-1.5 text-[15px] text-[#3d3833] max-w-xl leading-[1.45]">
+                {sectionCfg.subtitle}
+              </p>
+            )}
           </div>
 
-          <Link
-            href={sectionCfg.seeAllUrl}
-            className="zh-textlink self-start md:self-auto"
-          >
+          <Link href={sectionCfg.seeAllUrl} className="zh-textlink">
             <span>{sectionCfg.seeAllText}</span>
             <ArrowRight size={15} />
           </Link>
         </div>
 
-        {/* Exact Zoff 2x3 pastel range grid */}
+        {/* Exact Zoff 6-column horizontal category strip */}
         <div className="range-grid">
           {shelfCategories.map((cat, idx) => {
             const palette = RANGE_COLORS[idx % RANGE_COLORS.length];
@@ -82,22 +75,19 @@ export function CategoryWheel() {
                 aria-label={`Explore ${cat.name}`}
               >
                 <div className="range-card__media">
-                  <img
+                  <FallbackImage
                     src={cat.image}
                     alt={cat.name}
+                    width={880}
+                    height={880}
                     loading="lazy"
                     draggable={false}
                   />
                 </div>
                 <div className="range-label">
-                  <div>
-                    <span className="block">{cat.name}</span>
-                    <span className="hidden sm:block text-[12px] font-medium opacity-75 mt-0.5 truncate">
-                      {cat.items.slice(0, 2).join(" · ") || "Everyday staples"}
-                    </span>
-                  </div>
+                  <span className="truncate">{cat.name}</span>
                   <ArrowRight
-                    size={18}
+                    size={16}
                     className="shrink-0 transition-transform duration-200 group-hover:translate-x-1"
                   />
                 </div>

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { SiteConfigState } from "@/lib/farminix/siteConfigTypes";
 import type { OrderItem, SupportRequest } from "@/types/farminix";
+import { FallbackImage } from "../FallbackImage";
 import {
   formatMoney,
   getStatusTone,
@@ -87,13 +88,22 @@ export function DashboardTab({
   const [chartWindow, setChartWindow] = useState<7 | 14>(7);
 
   const products = useMemo(() => config.products || [], [config.products]);
-  const lowStockProducts = useMemo(
-    () => products.filter((p) => p.stockCount > 0 && p.stockCount <= 10),
+  const upcomingProducts = useMemo(
+    () => products.filter((p) => Boolean(p.catalogOnly)),
     [products]
   );
-  const outOfStockProducts = useMemo(
-    () => products.filter((p) => p.stockCount <= 0),
+  const activeProducts = useMemo(
+    () => products.filter((p) => !p.catalogOnly),
     [products]
+  );
+  const lowStockProducts = useMemo(
+    () =>
+      activeProducts.filter((p) => p.stockCount > 0 && p.stockCount <= 10),
+    [activeProducts]
+  );
+  const outOfStockProducts = useMemo(
+    () => activeProducts.filter((p) => p.stockCount <= 0),
+    [activeProducts]
   );
   const stockAlertCount = lowStockProducts.length + outOfStockProducts.length;
 
@@ -415,8 +425,8 @@ export function DashboardTab({
               {stockAlertCount.toLocaleString("en-IN")}
             </strong>
             <p className="text-[11px] text-[#4a4640] mt-1">
-              {outOfStockProducts.length} out · {lowStockProducts.length} low of{" "}
-              {products.length} products
+              {outOfStockProducts.length} out · {lowStockProducts.length} low ·{" "}
+              {upcomingProducts.length} upcoming
             </p>
           </div>
         </button>
@@ -687,7 +697,11 @@ export function DashboardTab({
                 <Package size={16} className="inline mr-1.5 text-[#138a44]" />
                 {searchTerm
                   ? "No stock alerts match your search."
-                  : "All products are well stocked."}
+                  : upcomingProducts.length > 0
+                    ? `Active stock is healthy. ${upcomingProducts.length} upcoming ${
+                        upcomingProducts.length === 1 ? "item is" : "items are"
+                      } listed as Upcoming.`
+                    : "All products are well stocked."}
               </div>
             ) : (
               <div className="space-y-2">
@@ -697,9 +711,11 @@ export function DashboardTab({
                     className="flex items-center justify-between gap-2.5 rounded-xl border border-[#e4dcc9] bg-[#fbf7ee] px-3 py-2.5"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <img
+                      <FallbackImage
                         src={product.image}
                         alt=""
+                        width={72}
+                        height={72}
                         className="w-9 h-9 rounded-lg border border-[#e4dcc9] bg-white object-contain p-0.5 shrink-0"
                       />
                       <div className="min-w-0">

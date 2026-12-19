@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { slugifyProduct } from "@/lib/farminix/utils";
+import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
 export function FeaturedOffer() {
@@ -58,28 +59,30 @@ export function FeaturedOffer() {
           >
             <div className="zdl__sun" aria-hidden="true" />
             <div className="zdl__ring" aria-hidden="true" />
-            <img
+            <FallbackImage
               src={imageSrc}
               alt={product.name}
-              className="relative z-10 max-h-[340px] sm:max-h-[400px] w-auto object-contain drop-shadow-[0_22px_28px_rgba(20,18,16,0.36)]"
+              width={460}
+              height={1024}
+              className="relative z-10 max-h-[230px] sm:max-h-[270px] lg:max-h-[290px] w-auto h-auto object-contain drop-shadow-[0_18px_22px_rgba(20,18,16,0.34)]"
             />
             <span className="zdl__sticker">
-              <strong className="zoff-font-display text-2xl leading-none">
+              <strong className="zoff-font-display text-xl leading-none">
                 {percent > 0 ? `${percent}%` : "TOP"}
               </strong>
-              <span className="zoff-font-mono text-[10px] font-semibold uppercase tracking-wider mt-0.5">
+              <span className="zoff-font-mono text-[9px] font-semibold uppercase tracking-wider mt-0.5">
                 {percent > 0 ? "off" : "deal"}
               </span>
             </span>
           </Link>
 
           {/* Copy side */}
-          <div className="p-7 sm:p-10 lg:p-12 flex flex-col justify-center gap-5 text-left">
+          <div className="p-5 sm:p-7 lg:p-8 flex flex-col justify-center gap-3.5 text-left">
             <span className="zh-eyebrow zh-eyebrow--sun">
               {offerCfg.eyebrow}
             </span>
 
-            <h2 className="zh-retro zh-retro--cream text-[clamp(36px,4.5vw,58px)]">
+            <h2 className="zh-retro zh-retro--cream text-[clamp(26px,3.2vw,40px)]">
               {product.name}
               {percent > 0 && (
                 <span className="text-[#ffdf23] block">
@@ -88,7 +91,7 @@ export function FeaturedOffer() {
               )}
             </h2>
 
-            <p className="text-[16px] sm:text-[17px] text-[#fff9dc]/90 leading-[1.55] max-w-[46ch]">
+            <p className="text-[14px] sm:text-[15px] text-[#fff9dc]/90 leading-[1.5] max-w-[44ch]">
               {offerCfg.description || product.description}
             </p>
 
@@ -103,10 +106,10 @@ export function FeaturedOffer() {
                 { val: secs, label: "SEC" },
               ].map((tile) => (
                 <div key={tile.label} className="zdl__countdown-box">
-                  <div className="zoff-font-display text-2xl sm:text-3xl leading-none text-[#fff9dc]">
+                  <div className="zoff-font-display text-xl sm:text-2xl leading-none text-[#fff9dc]">
                     {tile.val}
                   </div>
-                  <div className="zoff-font-mono text-[10px] tracking-[0.14em] text-[#ffdf23] mt-1">
+                  <div className="zoff-font-mono text-[9.5px] tracking-[0.12em] text-[#ffdf23] mt-1">
                     {tile.label}
                   </div>
                 </div>
@@ -123,9 +126,9 @@ export function FeaturedOffer() {
                 <ArrowRight size={18} />
               </Link>
 
-              <div className="flex items-baseline gap-3 flex-wrap">
+              <div className="flex items-baseline gap-2.5 flex-wrap">
                 {price > 0 && (
-                  <strong className="zoff-font-display text-3xl sm:text-4xl text-[#fff9dc]">
+                  <strong className="zoff-font-display text-2xl sm:text-3xl text-[#fff9dc]">
                     ₹{price.toLocaleString("en-IN")}
                   </strong>
                 )}

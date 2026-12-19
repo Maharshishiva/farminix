@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import {
   Banknote,
   CheckCircle2,
@@ -20,6 +21,7 @@ import type { OrderItem } from "@/types/farminix";
 import { customerApi } from "@/lib/farminix/customerApi";
 import { CHECKOUT_CONFIG } from "@/lib/farminix/data";
 import { formatInr } from "@/lib/farminix/utils";
+import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
 function createOrderRequestId() {
@@ -452,10 +454,12 @@ export function CheckoutView() {
               your family table.
             </p>
           </div>
-          <img
+          <Image
             className="hidden sm:block h-24 w-24 object-contain rounded-2xl bg-[#fbf7ee]/10 p-2 shrink-0"
             src="/sites/farminix/pack-rice-studio.webp"
             alt=""
+            width={192}
+            height={192}
             aria-hidden="true"
           />
         </div>
@@ -782,9 +786,11 @@ export function CheckoutView() {
                   key={`${item.product.id}-${item.selectedWeight}`}
                   className="flex items-center gap-3 text-xs"
                 >
-                  <img
+                  <FallbackImage
                     src={item.product.image}
                     alt={item.product.name}
+                    width={96}
+                    height={112}
                     className="w-12 h-14 object-contain rounded-lg border border-[#141210]/15 bg-[#f5efe4] p-1"
                   />
                   <div className="flex-1 min-w-0">

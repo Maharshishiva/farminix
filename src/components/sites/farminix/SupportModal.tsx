@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { CheckCircle2, Loader2, Mail, Phone, RefreshCw, X } from "lucide-react";
 import {
   MANUFACTURER_DATA,
@@ -133,7 +134,12 @@ export function SupportModal() {
       }}
     >
       <header className="support-heading">
-        <img src={SITE_HEADER_CONFIG.logoUrl} alt="Farminix" />
+        <Image
+          src={SITE_HEADER_CONFIG.logoUrl}
+          alt="Farminix"
+          width={1141}
+          height={325}
+        />
         <button
           aria-label="Close support"
           type="button"

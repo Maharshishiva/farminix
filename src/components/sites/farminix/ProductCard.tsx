@@ -8,6 +8,7 @@ import {
   getCategoryFallbackImage,
   slugifyProduct,
 } from "@/lib/farminix/utils";
+import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
 export function ProductCard({
@@ -56,9 +57,11 @@ export function ProductCard({
   return (
     <article className="store-product-card">
       <div className="store-product-visual">
-        {discountPct > 0 && (
+        {discountPct > 0 ? (
           <span className="store-product-discount">{discountPct}% off</span>
-        )}
+        ) : product.catalogOnly ? (
+          <span className="store-product-discount is-upcoming">Upcoming</span>
+        ) : null}
         <button
           type="button"
           className="store-product-wishlist"
@@ -68,7 +71,7 @@ export function ProductCard({
           aria-pressed={isWishlisted}
           onClick={() => toggleWishlist(product.id)}
         >
-          <Heart size={16} fill={isWishlisted ? "currentColor" : "none"} />
+          <Heart size={14} fill={isWishlisted ? "currentColor" : "none"} />
         </button>
 
         <button
@@ -78,15 +81,14 @@ export function ProductCard({
           aria-label={`View ${product.name}`}
         >
           {product.image ? (
-            <img
+            <FallbackImage
               src={product.image}
+              fallbackSrc={getCategoryFallbackImage(product.category)}
               alt={product.name}
+              width={800}
+              height={800}
               loading="lazy"
               className={isPackCutout ? "is-cutout" : undefined}
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = getCategoryFallbackImage(product.category);
-              }}
             />
           ) : (
             <span
@@ -140,7 +142,7 @@ export function ProductCard({
             </div>
           ) : (
             <span className="store-product-catalog-tag">
-              Coming soon
+              Upcoming
             </span>
           )}
 
@@ -156,7 +158,7 @@ export function ProductCard({
                   }}
                 >
                   <span>Add</span>
-                  <Plus size={16} />
+                  <Plus size={14} />
                 </button>
               ) : (
                 <div
@@ -168,7 +170,7 @@ export function ProductCard({
                     aria-label={`Decrease ${product.name} quantity`}
                     onClick={() => updateQuantity(product.id, -1)}
                   >
-                    <Minus size={15} />
+                    <Minus size={14} />
                   </button>
                   <span aria-live="polite">{qtyInCart}</span>
                   <button
@@ -177,7 +179,7 @@ export function ProductCard({
                     disabled={qtyInCart >= product.stockCount}
                     onClick={() => updateQuantity(product.id, 1)}
                   >
-                    <Plus size={15} />
+                    <Plus size={14} />
                   </button>
                 </div>
               )

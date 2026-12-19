@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -49,9 +50,11 @@ export function AdminAuthScreen({
         </Link>
 
         <div className="admin-auth-card">
-          <img
+          <Image
             src={SITE_HEADER_CONFIG.logoUrl}
             alt="Farminix"
+            width={1141}
+            height={325}
             className="admin-auth-logo"
           />
           <p className="admin-eyebrow">

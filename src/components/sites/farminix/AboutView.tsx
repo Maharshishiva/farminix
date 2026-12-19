@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Leaf } from "lucide-react";
 import { ABOUT_PAGE_DATA } from "@/lib/farminix/data";
@@ -68,9 +69,11 @@ export function AboutView() {
 
           <div className="lg:col-span-5 flex items-center justify-center">
             <div className="w-full max-w-md aspect-square rounded-3xl bg-[#ffdf23] border border-[#e4dcc9] shadow-[0_18px_40px_-28px_rgba(20,18,16,0.25)] p-6 flex items-center justify-center">
-              <img
+              <Image
                 src={data.heroImage}
                 alt="Farminix Family Choice Rice 26 Kg"
+                width={800}
+                height={800}
                 className="w-full h-full object-contain drop-shadow-xl"
               />
             </div>

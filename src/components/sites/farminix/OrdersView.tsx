@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Package, RefreshCw } from "lucide-react";
 import { formatInr } from "@/lib/farminix/utils";
 import { PageHero } from "./PageHero";
+import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
 const ORDER_STAGES = [
@@ -161,9 +162,11 @@ export function OrdersView() {
                             key={`${item.product.id}-${item.selectedWeight}`}
                             className="flex items-center gap-4 py-4 text-xs"
                           >
-                            <img
+                            <FallbackImage
                               src={item.product.image}
                               alt={item.product.name}
+                              width={120}
+                              height={140}
                               className="h-16 w-14 rounded-xl border border-[#e4dcc9] bg-[#fbf7ee] object-contain p-1 shrink-0"
                             />
                             <div className="flex-1 min-w-0">

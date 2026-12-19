@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FooterLink } from "@/types/farminix";
@@ -86,9 +87,11 @@ export function SiteFooter() {
           className="inline-flex items-center bg-[#fbf7ee] px-3.5 py-2 rounded-xl"
           aria-label="Farminix home"
         >
-          <img
+          <Image
             src={FOOTER_CONFIG.logoUrl}
             alt="Farminix Logo"
+            width={1141}
+            height={325}
             className="h-9 sm:h-10 w-auto object-contain"
           />
         </Link>

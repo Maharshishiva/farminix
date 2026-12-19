@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { SiteConfigState } from "@/lib/farminix/siteConfigTypes";
 import type { Product } from "@/types/farminix";
+import { FallbackImage } from "../FallbackImage";
 import { downloadCsv, formatMoney } from "./adminUtils";
 
 interface ProductsTabProps {
@@ -453,10 +454,12 @@ export function ProductsTab({
                 </label>
                 <div className="rounded-2xl border border-[#e4dcc9] bg-[#fbf7ee] p-4 flex items-center justify-center h-52">
                   {editing.image ? (
-                    <img
+                    <FallbackImage
                       src={editing.image}
                       alt={editing.name}
-                      className="max-h-full max-w-full object-contain"
+                      width={400}
+                      height={400}
+                      className="max-h-full max-w-full w-auto h-auto object-contain"
                     />
                   ) : (
                     <Package size={32} className="text-[#6b645c]" />
@@ -672,9 +675,11 @@ export function ProductsTab({
                 <tr key={p.id}>
                   <td>
                     <div className="flex items-center gap-3 min-w-[190px]">
-                      <img
+                      <FallbackImage
                         src={p.image}
                         alt=""
+                        width={88}
+                        height={88}
                         className="w-11 h-11 rounded-lg border border-[#e4dcc9] bg-[#fbf7ee] object-contain p-1 shrink-0"
                       />
                       <div>
@@ -725,18 +730,22 @@ export function ProductsTab({
                   <td>
                     <span
                       className={`admin-badge ${
-                        p.stockCount <= 0
-                          ? "tone-slate"
-                          : p.stockCount <= 10
-                            ? "tone-amber"
-                            : "tone-green"
+                        p.catalogOnly
+                          ? "tone-purple"
+                          : p.stockCount <= 0
+                            ? "tone-rose"
+                            : p.stockCount <= 10
+                              ? "tone-amber"
+                              : "tone-green"
                       }`}
                     >
-                      {p.stockCount <= 0
-                        ? "Needs stock"
-                        : p.stockCount <= 10
-                          ? "Low stock"
-                          : "In stock"}
+                      {p.catalogOnly
+                        ? "Upcoming"
+                        : p.stockCount <= 0
+                          ? "Out of stock"
+                          : p.stockCount <= 10
+                            ? "Low stock"
+                            : "In stock"}
                     </span>
                   </td>
                   <td>

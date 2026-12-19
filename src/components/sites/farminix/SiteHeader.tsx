@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -22,6 +23,7 @@ import {
   getCategoryWheelImage,
   slugifyProduct,
 } from "@/lib/farminix/utils";
+import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
 const ANNOUNCEMENTS = [
@@ -34,7 +36,7 @@ const ANNOUNCEMENTS = [
 
 const SEARCH_PLACEHOLDERS = [
   'Search "Family Choice Rice"',
-  'Search "Chilly Powder"',
+  'Search "Red Chilly Powder"',
   'Search "Groundnut Oil"',
   'Search "Dry Fruits"',
   'Search "Spices"',
@@ -195,11 +197,12 @@ export function SiteHeader() {
                 className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[#f5efe4] text-left transition-colors"
               >
                 <div className="w-10 h-12 rounded-lg bg-[#ede4d2] p-1 shrink-0 flex items-center justify-center overflow-hidden">
-                  <img
-                    src={
-                      product.image || getCategoryFallbackImage(product.category)
-                    }
+                  <FallbackImage
+                    src={product.image}
+                    fallbackSrc={getCategoryFallbackImage(product.category)}
                     alt={product.name}
+                    width={80}
+                    height={96}
                     className="w-full h-full object-contain"
                   />
                 </div>
@@ -290,9 +293,12 @@ export function SiteHeader() {
               }}
               className="fsih__logo justify-self-center lg:justify-self-start"
             >
-              <img
+              <FallbackImage
                 src={siteConfig.header.logoUrl || SITE_HEADER_CONFIG.logoUrl}
+                fallbackSrc={SITE_HEADER_CONFIG.logoUrl}
                 alt={siteConfig.header.logoAlt || SITE_HEADER_CONFIG.logoAlt}
+                width={1141}
+                height={325}
                 data-header-logo="true"
               />
             </Link>
@@ -464,9 +470,11 @@ export function SiteHeader() {
                       className="group text-left rounded-2xl border border-[#e4dcc9] bg-[#f5efe4] hover:border-[#4f1891] p-2.5 transition-colors"
                     >
                       <div className="aspect-square rounded-xl overflow-hidden bg-white mb-2.5">
-                        <img
+                        <FallbackImage
                           src={cat.image}
                           alt={cat.name}
+                          width={320}
+                          height={320}
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       </div>
@@ -497,9 +505,11 @@ export function SiteHeader() {
               className="relative h-full w-[min(360px,86vw)] bg-[#fbf7ee] flex flex-col shadow-2xl overflow-y-auto"
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-[#e4dcc9] bg-[#f5efe4]">
-                <img
+                <Image
                   src={SITE_HEADER_CONFIG.logoUrl}
                   alt={SITE_HEADER_CONFIG.logoAlt}
+                  width={1141}
+                  height={325}
                   className="h-8 w-auto object-contain"
                 />
                 <button

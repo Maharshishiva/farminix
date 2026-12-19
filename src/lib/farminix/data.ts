@@ -75,7 +75,7 @@ export const CATEGORIES: CategoryItem[] = [
     id: "powders",
     name: "Powders",
     image: "/sites/farminix/pack-powders-duo.webp",
-    items: ["Chilly Powder", "Turmeric Powder", "Coriander Powder"],
+    items: ["Red Chilly Powder", "Turmeric Powder", "Coriander Powder"],
     enabled: true,
     itemCount: 0,
   },
@@ -83,7 +83,7 @@ export const CATEGORIES: CategoryItem[] = [
     id: "spices",
     name: "Spices",
     image: "/sites/farminix/pack-whole-spices.webp",
-    items: ["Red Chilly", "Cloves", "Cumin", "Cardamom pod"],
+    items: ["Cloves", "Cumin", "Cardamom pod"],
     enabled: true,
     itemCount: 0,
   },
@@ -98,8 +98,8 @@ export const CATEGORIES: CategoryItem[] = [
 ];
 
 export const SUBCATEGORY_FILTERS: Record<string, string[]> = {
-  Powders: ["Chilly Powder", "Turmeric Powder", "Coriander Powder"],
-  Spices: ["Red Chilly", "Cloves", "Cumin", "Cardamom pod"],
+  Powders: ["Red Chilly Powder", "Turmeric Powder", "Coriander Powder"],
+  Spices: ["Cloves", "Cumin", "Cardamom pod"],
   "Dry Fruits": ["Cashew Nuts", "Almonds", "Kishmish", "Pistachios", "Peanuts"],
   Grocery: ["Dal", "Sugar"],
   Oils: ["Groundnut Oil"],
@@ -107,10 +107,9 @@ export const SUBCATEGORY_FILTERS: Record<string, string[]> = {
 };
 
 export const SUBCATEGORY_KEYWORDS: Record<string, string[]> = {
-  "Chilly Powder": ["chilly powder"],
+  "Red Chilly Powder": ["red chilly powder", "chilly powder", "red chilly", "chilli"],
   "Turmeric Powder": ["turmeric"],
   "Coriander Powder": ["coriander"],
-  "Red Chilly": ["red chilly", "chilli"],
   Cloves: ["cloves"],
   Cumin: ["cumin"],
   "Cardamom pod": ["cardamom"],
@@ -385,7 +384,7 @@ export const PRODUCTS: Product[] = [
   },
   createCatalogItem({
     id: "prod-chilly-powder",
-    name: "Chilly Powder",
+    name: "Red Chilly Powder",
     category: "Powders",
     image: "/sites/farminix/pack-chilly-powder.webp",
     description:
@@ -397,7 +396,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-turmeric-powder",
     name: "Turmeric Powder",
     category: "Powders",
-    image: "/sites/farminix/pack-powders-duo.webp",
+    image: "/sites/farminix/pack-turmeric-powder.webp",
     description:
       "A golden everyday spice with an earthy aroma, made for dals, curries, rice dishes, and comforting home cooking.",
     inspiration:
@@ -407,27 +406,17 @@ export const PRODUCTS: Product[] = [
     id: "prod-coriander-powder",
     name: "Coriander Powder",
     category: "Powders",
-    image: "/sites/farminix/pack-whole-spices.webp",
+    image: "/sites/farminix/pack-coriander-powder.webp",
     description:
       "A fragrant, mellow spice with gentle citrus notes, ideal for building flavour in curries, gravies, and vegetable dishes.",
     inspiration:
       "Add to curries, gravies, vegetable dishes, and spice blends for a rounded coriander flavour.",
   }),
   createCatalogItem({
-    id: "prod-red-chilly",
-    name: "Red Chilly",
-    category: "Spices",
-    image: "/sites/farminix/pack-chilly-powder.webp",
-    description:
-      "Whole red chillies add an aromatic, slow-building heat to tadka, pickles, chutneys, and freshly ground masalas.",
-    inspiration:
-      "Use whole in tempering, pickle masala, and slow-cooked curries, or crush to add heat to a dish.",
-  }),
-  createCatalogItem({
     id: "prod-cloves",
     name: "Cloves",
     category: "Spices",
-    image: "/sites/farminix/pack-whole-spices.webp",
+    image: "/sites/farminix/pack-cloves.webp",
     description:
       "Warm, aromatic whole cloves bring a deep, gently sweet spice to biryani, chai, marinades, and festive recipes.",
     inspiration:
@@ -437,7 +426,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cumin",
     name: "Cumin",
     category: "Spices",
-    image: "/sites/farminix/pack-whole-spices.webp",
+    image: "/sites/farminix/pack-cumin.webp",
     description:
       "Earthy, toasted cumin seeds add a familiar savoury aroma to tadka, dals, rice, and freshly blended spice mixes.",
     inspiration:
@@ -447,7 +436,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cardamom-pod",
     name: "Cardamom pod",
     category: "Spices",
-    image: "/sites/farminix/pack-whole-spices.webp",
+    image: "/sites/farminix/pack-cardamom-pod.webp",
     description:
       "Fragrant green cardamom pods bring a bright, sweet aroma to chai, desserts, biryani, and special occasion cooking.",
     inspiration:
@@ -457,7 +446,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cashew-nuts",
     name: "Cashew Nuts",
     category: "Dry Fruits",
-    image: "/sites/farminix/pack-dry-fruits.webp",
+    image: "/sites/farminix/pack-cashew-nuts.webp",
     description:
       "Naturally rich, creamy cashews are a versatile pantry favourite for snacking, festive sweets, gravies, and desserts.",
     inspiration:
@@ -467,7 +456,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-almonds",
     name: "Almonds",
     category: "Dry Fruits",
-    image: "/sites/farminix/pack-dry-fruits.webp",
+    image: "/sites/farminix/pack-almonds.webp",
     description:
       "Crunchy almonds bring a delicate nutty flavour to breakfast bowls, sweets, baking, and everyday snacking.",
     inspiration:
@@ -477,7 +466,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-kishmish",
     name: "Kishmish",
     category: "Dry Fruits",
-    image: "/sites/farminix/pack-dry-fruits.webp",
+    image: "/sites/farminix/pack-kishmish.webp",
     description:
       "Sweet, chewy raisins add natural fruity notes to pulao, desserts, breakfast bowls, and baked favourites.",
     inspiration:
@@ -487,7 +476,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-pistachios",
     name: "Pistachios",
     category: "Dry Fruits",
-    image: "/sites/farminix/pack-dry-fruits.webp",
+    image: "/sites/farminix/pack-pistachios.webp",
     description:
       "Distinctive pistachios bring a mellow, buttery crunch to desserts, sweets, garnishes, and mindful snacking.",
     inspiration:
@@ -497,7 +486,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-peanuts",
     name: "Peanuts",
     category: "Dry Fruits",
-    image: "/sites/farminix/pack-dry-fruits.webp",
+    image: "/sites/farminix/pack-peanuts.webp",
     description:
       "A familiar, satisfying pantry staple for chutneys, snacks, curries, and adding a roasted crunch to meals.",
     inspiration:
@@ -517,7 +506,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-sugar",
     name: "Sugar",
     category: "Grocery",
-    image: "/sites/farminix/pack-grocery-dal.webp",
+    image: "/sites/farminix/pack-sugar.webp",
     description:
       "A dependable everyday sweetener for tea, coffee, home baking, and favourite Indian desserts.",
     inspiration:

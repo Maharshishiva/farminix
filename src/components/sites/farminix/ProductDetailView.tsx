@@ -31,6 +31,7 @@ import {
   slugifyProduct,
 } from "@/lib/farminix/utils";
 import { ReviewMarquee } from "./RiceReviews";
+import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
 function HighlightIcon({
@@ -113,13 +114,12 @@ function CatalogOnlyDetail({ product }: { product: Product }) {
 
       <header className="store-catalog-detail-hero">
         <div className="store-catalog-detail-image-wrap">
-          <img
-            src={product.image || fallback}
+          <FallbackImage
+            src={product.image}
+            fallbackSrc={fallback}
             alt={product.name}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = fallback;
-            }}
+            width={800}
+            height={800}
           />
           <span>{product.category}</span>
         </div>
@@ -130,7 +130,7 @@ function CatalogOnlyDetail({ product }: { product: Product }) {
           </p>
           <h1>{product.name}</h1>
           <span className="store-catalog-detail-status">
-            Product information
+            Upcoming
           </span>
           <p className="store-catalog-detail-copy">
             {product.description ||
@@ -152,7 +152,7 @@ function CatalogOnlyDetail({ product }: { product: Product }) {
             </span>
             <span>
               <small>Availability</small>
-              <strong>{product.inStock ? "In stock" : "To be confirmed"}</strong>
+              <strong>{product.inStock ? "In stock" : "Upcoming"}</strong>
             </span>
           </div>
           <p className="store-catalog-detail-note">
@@ -475,9 +475,12 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                       : "border-[#141210]/25 opacity-75 hover:opacity-100"
                   }`}
                 >
-                  <img
+                  <FallbackImage
                     src={imgUrl}
+                    fallbackSrc={getCategoryFallbackImage(product.category)}
                     alt={`${product.name} ${idx + 1}`}
+                    width={160}
+                    height={160}
                     className="w-full h-full object-contain"
                   />
                 </button>
@@ -516,9 +519,12 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                 />
               </button>
 
-              <img
+              <FallbackImage
                 src={activeImage || product.image}
+                fallbackSrc={getCategoryFallbackImage(product.category)}
                 alt={product.name}
+                width={1024}
+                height={1024}
                 className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
               />
             </div>
@@ -945,9 +951,12 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                 </p>
                 <div className="flex items-center gap-3 mt-4 flex-wrap">
                   <div className="flex items-center gap-2 bg-white/10 p-2 rounded-xl border border-white/25">
-                    <img
+                    <FallbackImage
                       src={product.image}
+                      fallbackSrc={getCategoryFallbackImage(product.category)}
                       alt={product.name}
+                      width={80}
+                      height={80}
                       className="w-10 h-10 object-contain rounded-lg bg-white p-1"
                     />
                     <span className="text-xs font-bold text-white truncate max-w-[140px]">
@@ -960,9 +969,12 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                         +
                       </span>
                       <div className="flex items-center gap-2 bg-white/10 p-2 rounded-xl border border-white/25">
-                        <img
+                        <FallbackImage
                           src={item.image}
+                          fallbackSrc={getCategoryFallbackImage(item.category)}
                           alt={item.name}
+                          width={80}
+                          height={80}
                           className="w-10 h-10 object-contain rounded-lg bg-white p-1"
                         />
                         <span className="text-xs font-bold text-white truncate max-w-[140px]">
@@ -1059,9 +1071,12 @@ function ProductDetailInner({ product }: { product: Product | null }) {
                   className="bg-white rounded-2xl p-3 border border-[#e4dcc9] hover:border-[#4f1891] flex flex-col items-center gap-2 cursor-pointer border-[#e4dcc9] hover:-translate-y-0.5 transition-all"
                 >
                   <div className="w-full aspect-square bg-[#f5efe4] rounded-xl overflow-hidden p-2">
-                    <img
-                      src={item.image || getCategoryFallbackImage(item.category)}
+                    <FallbackImage
+                      src={item.image}
+                      fallbackSrc={getCategoryFallbackImage(item.category)}
                       alt={item.name}
+                      width={300}
+                      height={300}
                       className="w-full h-full object-contain"
                     />
                   </div>
