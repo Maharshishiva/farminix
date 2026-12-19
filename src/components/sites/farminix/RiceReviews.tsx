@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { ProductReview } from "@/types/farminix";
-import { PRODUCTS } from "@/lib/farminix/data";
+import { useStore } from "./StoreContext";
 
 export function ReviewMarquee({
   reviews,
@@ -126,12 +126,20 @@ export function ReviewMarquee({
 }
 
 export function RiceReviews() {
-  const rice = PRODUCTS.find((p) => p.id === "r1");
-  const hasReviews = rice?.reviewsList?.some(
-    (r) => r.enabled !== false && r.userName.trim() && r.comment.trim()
-  );
+  const { siteConfig } = useStore();
+  const reviews: ProductReview[] = siteConfig.riceReviews
+    .filter((r) => r.enabled !== false && r.author.trim() && r.text.trim())
+    .map((r) => ({
+      id: r.id,
+      userName: r.author,
+      rating: r.rating,
+      comment: r.text,
+      date: r.date,
+      source: "admin",
+      enabled: r.enabled,
+    }));
 
-  if (!rice || !hasReviews) return null;
+  if (reviews.length === 0) return null;
 
   return (
     <section
@@ -143,7 +151,7 @@ export function RiceReviews() {
           Farminix Family Choice Rice
         </p>
         <ReviewMarquee
-          reviews={rice.reviewsList}
+          reviews={reviews}
           title="Word from the kitchen."
           compact
         />

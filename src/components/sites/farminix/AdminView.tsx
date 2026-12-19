@@ -1,290 +1,716 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
-  ArrowUpRight,
-  CheckCircle2,
-  RotateCcw,
+  Bell,
+  BriefcaseBusiness,
+  Camera,
+  ChevronDown,
+  CreditCard,
+  ExternalLink,
+  Factory,
+  Heart,
+  Home,
+  Image as ImageIcon,
+  Layers,
+  LayoutDashboard,
+  Leaf,
+  Loader2,
+  LogOut,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Package,
   Save,
-  Trash2,
+  Search,
+  Settings,
+  ShoppingCart,
+  Tag,
+  Users,
+  X,
 } from "lucide-react";
-import type { SocialFeedUrls, SocialPlatformKey } from "@/types/farminix";
-import { SOCIAL_PLATFORM_ICONS } from "./FarminixIcons";
-import { PageHero } from "./PageHero";
+import { customerApi } from "@/lib/farminix/customerApi";
+import { SITE_HEADER_CONFIG } from "@/lib/farminix/data";
 import {
-  SOCIAL_CHANNELS,
-  SocialChannelCard,
-  resolveChannelEmbed,
-} from "./SocialChannelCard";
+  mergeSiteConfig,
+  type SiteConfigState,
+} from "@/lib/farminix/siteConfigTypes";
+import type { OrderItem, OrderStatus, SupportRequest } from "@/types/farminix";
 import { useStore } from "./StoreContext";
+import { AdminAuthScreen } from "./admin/AdminAuthScreen";
+import { DashboardTab, type AdminPageId } from "./admin/DashboardTab";
+import { OrdersTab } from "./admin/OrdersTab";
+import { UsersTab, type AdminUserRow } from "./admin/UsersTab";
+import { EnquiriesTab } from "./admin/EnquiriesTab";
+import { ProductsTab } from "./admin/ProductsTab";
+import { CategoriesTab } from "./admin/CategoriesTab";
+import {
+  CartCouponsTab,
+  PaymentsDeliveryTab,
+} from "./admin/CommerceSettingsTab";
+import {
+  ContentSectionEditor,
+  GeneralSettingsEditor,
+  HeroBannerEditor,
+  HomePageTab,
+  OffersPageEditor,
+  SocialFeedsEditor,
+} from "./admin/CmsPagesTab";
+import { isPendingOrderStatus } from "./admin/adminUtils";
+import "./admin/admin.css";
+
+interface NavItem {
+  id: AdminPageId;
+  label: string;
+  icon: typeof LayoutDashboard;
+}
+
+const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
+  {
+    label: "Store Management",
+    items: [
+      { id: "home", label: "Home Page", icon: Home },
+      { id: "products", label: "Products", icon: Package },
+      { id: "categories", label: "Categories", icon: Layers },
+      { id: "offers", label: "Offers & Banners", icon: Tag },
+      { id: "orders", label: "Orders", icon: ShoppingCart },
+      { id: "users", label: "Users", icon: Users },
+    ],
+  },
+  {
+    label: "Content Management",
+    items: [
+      { id: "about", label: "About Farminix", icon: Heart },
+      { id: "reach-out", label: "Reach Out Page", icon: MapPin },
+      { id: "queries", label: "Support & Enquiries", icon: MessageCircle },
+      { id: "careers", label: "Careers Page", icon: BriefcaseBusiness },
+      { id: "manufacturer", label: "Manufacturer", icon: Factory },
+      { id: "social", label: "Blog / Instagram", icon: Camera },
+      { id: "footer", label: "Store Footer", icon: Layers },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      { id: "settings", label: "General Settings", icon: Settings },
+      { id: "checkout", label: "Payments & Delivery", icon: CreditCard },
+      { id: "cart", label: "Cart & Coupons", icon: ShoppingCart },
+      { id: "hero", label: "Homepage Banners", icon: ImageIcon },
+    ],
+  },
+];
 
 export function AdminView() {
-  const { socialUrls, updateSocialUrl, resetSocialUrls } = useStore();
-  const [draftEdits, setDraftEdits] = useState<Partial<SocialFeedUrls> | null>(
-    null
+  const { refreshSiteConfig } = useStore();
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+
+  const [activePage, setActivePage] = useState<AdminPageId>("dashboard");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [globalSearch, setGlobalSearch] = useState("");
+  const [navOptions, setNavOptions] = useState<{
+    productId?: string;
+    orderId?: string;
+    orderStatus?: string;
+    startAdding?: boolean;
+  }>({});
+
+  const [serverConfig, setServerConfig] = useState<SiteConfigState>(() =>
+    mergeSiteConfig(null)
   );
-  const [savedNotice, setSavedNotice] = useState(false);
-
-  const draftUrls: SocialFeedUrls = {
-    ...socialUrls,
-    ...(draftEdits ?? {}),
-  };
-
-  const updateDraftField = (key: SocialPlatformKey, value: string) => {
-    setDraftEdits((prev) => ({ ...(prev ?? {}), [key]: value }));
-    setSavedNotice(false);
-  };
-
-  const handleSave = (e: FormEvent) => {
-    e.preventDefault();
-    (Object.keys(draftUrls) as SocialPlatformKey[]).forEach((key) => {
-      updateSocialUrl(key, draftUrls[key] || "");
-    });
-    setDraftEdits(null);
-    setSavedNotice(true);
-  };
-
-  const handleClearOne = (key: SocialPlatformKey) => {
-    updateSocialUrl(key, "");
-    setDraftEdits((prev) => {
-      if (!prev) return null;
-      const next = { ...prev };
-      delete next[key];
-      return Object.keys(next).length > 0 ? next : null;
-    });
-    setSavedNotice(true);
-  };
-
-  const handleResetAll = () => {
-    resetSocialUrls();
-    setDraftEdits(null);
-    setSavedNotice(true);
-  };
-
-  const liveChannels = SOCIAL_CHANNELS.filter((channel) =>
-    resolveChannelEmbed(channel, socialUrls[channel.key] || "").isRenderable
+  const [draftConfig, setDraftConfig] = useState<SiteConfigState>(() =>
+    mergeSiteConfig(null)
   );
+  const [hasChanges, setHasChanges] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
-  return (
-    <div className="bg-[#fbf7ee] min-h-[75vh]">
-      <PageHero
-        eyebrow="Farminix Admin"
-        title="Social Feeds Manager"
-        description="Configure which live posts appear on the public Farminix homepage and footer across Facebook, Instagram, Twitter / X, and YouTube. Channels left blank stay hidden from visitors."
-      >
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Link href="/" className="store-text-link">
-            <ArrowLeft size={14} />
-            <span>Back to homepage</span>
-          </Link>
-          <Link href="/#farminix-social-feeds" className="zoff-btn-yellow">
-            <span>View live section</span>
-            <ArrowUpRight size={15} />
-          </Link>
+  const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [users, setUsers] = useState<AdminUserRow[]>([]);
+  const [userSummary, setUserSummary] = useState({
+    totalUsers: 0,
+    usersWithOrders: 0,
+    totalOrders: 0,
+  });
+  const [enquiries, setEnquiries] = useState<SupportRequest[]>([]);
+  const [razorpayConfigured, setRazorpayConfigured] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [syncError, setSyncError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+
+  useEffect(() => {
+    customerApi<{ authenticated: boolean }>("/api/site-config?session=1")
+      .then((res) => setAuthenticated(res.authenticated))
+      .catch(() => setAuthenticated(false))
+      .finally(() => setCheckingAuth(false));
+  }, []);
+
+  const fetchAllAdminData = useCallback(async (syncDraftIfClean: boolean) => {
+    const [cfgRes, ordRes, usrRes, enqRes, healthRes] = await Promise.all([
+      customerApi<{ config: Partial<SiteConfigState> }>("/api/site-config"),
+      customerApi<{ orders: OrderItem[] }>("/api/site-config/orders"),
+      customerApi<{
+        users: AdminUserRow[];
+        totalUsers: number;
+        usersWithOrders: number;
+        totalOrders: number;
+      }>("/api/site-config/users"),
+      customerApi<{ enquiries: SupportRequest[] }>(
+        "/api/site-config/queries?page=0&trash=0"
+      ),
+      customerApi<{ razorpayConfigured: boolean }>("/api/health"),
+    ]);
+
+    const merged = mergeSiteConfig(cfgRes.config);
+    setServerConfig(merged);
+    if (syncDraftIfClean) {
+      setDraftConfig(merged);
+    }
+    setOrders(ordRes.orders || []);
+    setUsers(usrRes.users || []);
+    setUserSummary({
+      totalUsers: usrRes.totalUsers || 0,
+      usersWithOrders: usrRes.usersWithOrders || 0,
+      totalOrders: usrRes.totalOrders || 0,
+    });
+    setEnquiries(enqRes.enquiries || []);
+    setRazorpayConfigured(Boolean(healthRes.razorpayConfigured));
+    setLastUpdated(new Date());
+    setSyncError("");
+  }, []);
+
+  const manualRefresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      await fetchAllAdminData(!hasChanges);
+    } catch (err) {
+      setSyncError(
+        err instanceof Error ? err.message : "Unable to refresh store data."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchAllAdminData, hasChanges]);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    let active = true;
+    const poll = () => {
+      fetchAllAdminData(!hasChanges)
+        .catch((err) => {
+          if (active) {
+            setSyncError(
+              err instanceof Error
+                ? err.message
+                : "Connection needs attention."
+            );
+          }
+        });
+    };
+    poll();
+    const timer = window.setInterval(poll, 15000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [authenticated, hasChanges, fetchAllAdminData]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      } else if (e.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const handleLogin = async (email: string, password: string) => {
+    await customerApi("/api/site-config", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    setAuthenticated(true);
+  };
+
+  const handleLogout = async () => {
+    await customerApi("/api/site-config", { method: "DELETE" }).catch(() => {});
+    setAuthenticated(false);
+    setOrders([]);
+    setUsers([]);
+    setEnquiries([]);
+    setHasChanges(false);
+  };
+
+  const updateDraft = (patch: Partial<SiteConfigState>) => {
+    setDraftConfig((prev) => ({ ...prev, ...patch }));
+    setHasChanges(true);
+    setSaveSuccess(false);
+    setSaveError("");
+  };
+
+  const publishDraft = async () => {
+    setIsSaving(true);
+    setSaveError("");
+    setSaveSuccess(false);
+    try {
+      const res = await customerApi<{ config: Partial<SiteConfigState> }>(
+        "/api/site-config",
+        {
+          method: "PUT",
+          body: JSON.stringify({ config: draftConfig }),
+        }
+      );
+      const saved = mergeSiteConfig(res.config);
+      setServerConfig(saved);
+      setDraftConfig(saved);
+      setHasChanges(false);
+      setSaveSuccess(true);
+      await refreshSiteConfig();
+    } catch (err) {
+      setSaveError(
+        err instanceof Error ? err.message : "Failed to save store changes."
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const discardDraft = () => {
+    setDraftConfig(serverConfig);
+    setHasChanges(false);
+    setSaveError("");
+  };
+
+  const handleUpdateOrderStatus = async (
+    orderId: string,
+    status: OrderStatus
+  ) => {
+    await customerApi("/api/site-config/orders", {
+      method: "PATCH",
+      body: JSON.stringify({ id: orderId, status }),
+    });
+    await fetchAllAdminData(!hasChanges);
+  };
+
+  const go = (
+    page: AdminPageId,
+    opts?: {
+      productId?: string;
+      orderId?: string;
+      orderStatus?: string;
+      startAdding?: boolean;
+    }
+  ) => {
+    setActivePage(page);
+    setNavOptions(opts || {});
+    setMobileOpen(false);
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  };
+
+  const pendingCount = orders.filter((o) =>
+    isPendingOrderStatus(o.status)
+  ).length;
+  const newEnquiriesCount = enquiries.filter((e) => e.status === "new").length;
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#fbf7ee]">
+        <Loader2 className="animate-spin text-[#4f1891]" size={32} />
+      </div>
+    );
+  }
+
+  if (!authenticated) {
+    return <AdminAuthScreen onLogin={handleLogin} />;
+  }
+
+  const sidebarContent = (
+    <>
+      <div className="admin-brand">
+        <div className="admin-brand-logo-wrap">
+          <img src={SITE_HEADER_CONFIG.logoUrl} alt="Farminix" />
         </div>
-      </PageHero>
-
-      <div className="store-container store-section space-y-12">
-        <form
-          onSubmit={handleSave}
-          className="rounded-3xl border border-[#e4dcc9] bg-white p-6 sm:p-8 shadow-[0_16px_36px_-26px_rgba(20,18,16,0.24)] space-y-6"
+        <span className="admin-brand-tagline">From farms to your family</span>
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={() => setMobileOpen(false)}
+          className="admin-mobile-only absolute right-4 top-4 text-white bg-transparent border-0"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#141210]/12 pb-5">
-            <div>
-              <span className="zoff-font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#4f1891]">
-                4 Ordered Layers · Admin Only
-              </span>
-              <h2 className="zoff-font-display text-2xl sm:text-3xl font-extrabold text-[#141210] mt-1">
-                Set Live Post URLs
-              </h2>
-              <p className="text-xs sm:text-sm text-[#4a4640] mt-1">
-                Add or update any public post, reel, tweet, or video link below
-                to publish it side-by-side on the storefront.
-              </p>
-            </div>
+          <X size={20} />
+        </button>
+      </div>
 
-            <button
-              type="button"
-              onClick={handleResetAll}
-              className="zoff-btn-outline h-10 px-4 text-xs self-start sm:self-auto cursor-pointer"
-            >
-              <RotateCcw size={14} />
-              <span>Reset defaults</span>
-            </button>
-          </div>
+      <nav aria-label="Admin navigation">
+        <button
+          type="button"
+          className={`admin-nav-item ${activePage === "dashboard" ? "active" : ""}`}
+          onClick={() => go("dashboard")}
+        >
+          <LayoutDashboard size={18} />
+          <span>Dashboard</span>
+        </button>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {SOCIAL_CHANNELS.map((channel) => {
-              const rawDraft = draftUrls[channel.key] || "";
-              const trimmedDraft = rawDraft.trim();
-              const resolvedDraft = resolveChannelEmbed(channel, rawDraft);
-              const platformIcon = SOCIAL_PLATFORM_ICONS.find(
-                (p) => p.key === channel.key
-              );
-
-              const statusLabel = !trimmedDraft
-                ? "Hidden (no URL set)"
-                : resolvedDraft.isRenderable
-                  ? "Ready to display live"
-                  : "Unsupported link format";
-
-              const statusClass = !trimmedDraft
-                ? "bg-[#f5efe4] text-[#4a4640] border-[#141210]/20"
-                : resolvedDraft.isRenderable
-                  ? "bg-[#dcfce7] text-[#14532d] border-[#1e8a4c]"
-                  : "bg-[#fef08a] text-[#713f12] border-[#b45309]";
-
+        {NAV_GROUPS.map((group) => (
+          <div className="admin-nav-section" key={group.label}>
+            <p>{group.label}</p>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const badge =
+                item.id === "orders"
+                  ? pendingCount
+                  : item.id === "queries"
+                    ? newEnquiriesCount
+                    : 0;
               return (
-                <div
-                  key={channel.key}
-                  className="rounded-2xl border border-[#e4dcc9] bg-[#fbf7ee] p-4 sm:p-5 space-y-3"
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`admin-nav-item ${activePage === item.id ? "active" : ""}`}
+                  onClick={() => go(item.id)}
                 >
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="w-8 h-8 rounded-lg border border-[#141210] flex items-center justify-center shrink-0"
-                        style={{
-                          backgroundColor: channel.badgeBg,
-                          color: channel.badgeText,
-                        }}
-                      >
-                        {platformIcon && (
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="w-4 h-4"
-                            aria-hidden="true"
-                          >
-                            {platformIcon.renderPath()}
-                          </svg>
-                        )}
-                      </span>
-                      <div>
-                        <span className="zoff-font-mono text-[10px] font-bold uppercase text-[#4f1891] block">
-                          Layer {channel.orderLabel}
-                        </span>
-                        <strong className="zoff-font-display text-base font-extrabold text-[#141210]">
-                          {channel.name}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <span
-                      className={`zoff-font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-full border ${statusClass}`}
-                    >
-                      {statusLabel}
-                    </span>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor={`admin-social-${channel.key}`}
-                      className="block text-xs font-bold text-[#141210]"
-                    >
-                      Live {channel.name} URL
-                    </label>
-                    <div className="mt-1.5 flex items-center gap-2">
-                      <input
-                        id={`admin-social-${channel.key}`}
-                        type="url"
-                        value={rawDraft}
-                        onChange={(e) =>
-                          updateDraftField(channel.key, e.target.value)
-                        }
-                        placeholder={channel.placeholder}
-                        className="flex-1 min-w-0 rounded-xl border border-[#e4dcc9] bg-white px-3 py-2.5 text-xs text-[#141210] placeholder:text-[#7c7166] outline-none"
-                      />
-                      {trimmedDraft && (
-                        <button
-                          type="button"
-                          onClick={() => handleClearOne(channel.key)}
-                          className="w-10 h-10 rounded-xl border border-[#e4dcc9] bg-white text-[#141210] hover:bg-[#ffe4e6] flex items-center justify-center shrink-0 cursor-pointer"
-                          aria-label={`Clear ${channel.name} URL`}
-                          title={`Clear ${channel.name} URL`}
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      )}
-                    </div>
-                    <p className="mt-1.5 text-[11px] text-[#4a4640]">
-                      {channel.helperText}
-                    </p>
-                  </div>
-                </div>
+                  <Icon size={17} />
+                  <span>{item.label}</span>
+                  {badge > 0 && <span className="admin-nav-badge">{badge}</span>}
+                </button>
               );
             })}
           </div>
+        ))}
+      </nav>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#141210]/12">
-            <div className="min-h-[24px] flex items-center">
-              {savedNotice && (
-                <p
-                  role="status"
-                  className="inline-flex items-center gap-2 text-xs font-bold text-[#1e8a4c]"
+      <div className="admin-sidebar-bottom">
+        <span>
+          <Leaf size={13} /> From farms to your family
+        </span>
+        <button type="button" onClick={() => void handleLogout()}>
+          <LogOut size={16} /> Logout
+        </button>
+      </div>
+    </>
+  );
+
+  const renderPage = () => {
+    switch (activePage) {
+      case "dashboard":
+        return (
+          <DashboardTab
+            config={draftConfig}
+            orders={orders}
+            enquiries={enquiries}
+            totalRegisteredUsers={userSummary.totalUsers}
+            usersWithOrders={userSummary.usersWithOrders}
+            globalSearch={globalSearch}
+            loading={loading}
+            lastUpdated={lastUpdated}
+            onRefresh={() => void manualRefresh()}
+            onNavigate={go}
+          />
+        );
+      case "orders":
+        return (
+          <OrdersTab
+            key={`${navOptions.orderStatus || "all"}-${navOptions.orderId || ""}`}
+            orders={orders}
+            loading={loading}
+            globalSearch={globalSearch}
+            initialStatusFilter={navOptions.orderStatus || "all"}
+            initialOrderId={navOptions.orderId}
+            onRefresh={() => void manualRefresh()}
+            onUpdateStatus={handleUpdateOrderStatus}
+          />
+        );
+      case "users":
+        return (
+          <UsersTab
+            users={users}
+            summary={userSummary}
+            loading={loading}
+            globalSearch={globalSearch}
+            onRefresh={() => void manualRefresh()}
+          />
+        );
+      case "products":
+        return (
+          <ProductsTab
+            key={`${navOptions.productId || ""}-${navOptions.startAdding ? "new" : "list"}`}
+            config={draftConfig}
+            initialProductId={navOptions.productId}
+            startAdding={navOptions.startAdding}
+            isSaving={isSaving}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+          />
+        );
+      case "categories":
+        return (
+          <CategoriesTab
+            config={draftConfig}
+            isSaving={isSaving}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+          />
+        );
+      case "cart":
+        return (
+          <CartCouponsTab
+            config={draftConfig}
+            isSaving={isSaving}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+          />
+        );
+      case "checkout":
+        return (
+          <PaymentsDeliveryTab
+            config={draftConfig}
+            razorpayConfigured={razorpayConfigured}
+            isSaving={isSaving}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+          />
+        );
+      case "queries":
+        return (
+          <EnquiriesTab
+            config={draftConfig}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+            isSaving={isSaving}
+            onSummaryRefresh={() => void manualRefresh()}
+          />
+        );
+      case "social":
+        return (
+          <SocialFeedsEditor
+            config={draftConfig}
+            isSaving={isSaving}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+          />
+        );
+      case "hero":
+        return (
+          <HeroBannerEditor
+            config={draftConfig}
+            isSaving={isSaving}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+          />
+        );
+      case "home":
+        return (
+          <HomePageTab
+            config={draftConfig}
+            isSaving={isSaving}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+          />
+        );
+      case "offers":
+        return (
+          <OffersPageEditor
+            config={draftConfig}
+            isSaving={isSaving}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+          />
+        );
+      case "settings":
+        return (
+          <GeneralSettingsEditor
+            config={draftConfig}
+            isSaving={isSaving}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+          />
+        );
+      case "about":
+      case "reach-out":
+      case "careers":
+      case "manufacturer":
+      case "footer":
+        return (
+          <ContentSectionEditor
+            section={activePage}
+            config={draftConfig}
+            isSaving={isSaving}
+            onConfigChange={updateDraft}
+            onPublish={publishDraft}
+          />
+        );
+    }
+  };
+
+  return (
+    <div className="admin-shell">
+      <aside className="admin-sidebar admin-desktop-sidebar">
+        {sidebarContent}
+      </aside>
+
+      {mobileOpen && (
+        <>
+          <div
+            className="admin-backdrop"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="admin-sidebar admin-drawer">{sidebarContent}</aside>
+        </>
+      )}
+
+      <div className="admin-workspace">
+        <header className="admin-topbar">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <button
+              type="button"
+              aria-label="Open navigation"
+              onClick={() => setMobileOpen(true)}
+              className="admin-mobile-only rounded-xl border border-[#e4dcc9] bg-white p-2 text-[#3d3833]"
+            >
+              <Menu size={20} />
+            </button>
+
+            <label className="admin-search admin-global-search">
+              <Search size={16} />
+              <input
+                ref={searchRef}
+                aria-label="Search products, orders and users"
+                placeholder="Search products, orders, users…"
+                value={globalSearch}
+                onChange={(e) => setGlobalSearch(e.target.value)}
+              />
+              {globalSearch ? (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setGlobalSearch("")}
+                  className="bg-transparent border-0 text-[#4a4640]"
                 >
-                  <CheckCircle2 size={15} />
-                  <span>
-                    Saved! Public homepage social section and footer links are
-                    updated.
-                  </span>
-                </p>
+                  <X size={14} />
+                </button>
+              ) : (
+                <kbd>Ctrl + K</kbd>
               )}
-            </div>
+            </label>
+          </div>
+
+          <div className="admin-topbar-actions">
+            <span
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold border ${
+                syncError
+                  ? "bg-[#fef3c7] text-[#92400e] border-[#fde68a]"
+                  : "bg-[#edf7f0] text-[#166534] border-[#cce7d4]"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  syncError ? "bg-[#d97706]" : "bg-[#16a34a]"
+                }`}
+              />
+              {syncError ? "Reconnecting…" : "Live Sync"}
+            </span>
+
+            <Link href="/" className="admin-view-store">
+              View Store <ExternalLink size={14} />
+            </Link>
 
             <button
-              type="submit"
-              className="store-button h-11 px-6 text-sm cursor-pointer self-start sm:self-auto"
+              type="button"
+              className="admin-save-btn"
+              onClick={() => void publishDraft()}
+              disabled={isSaving || !hasChanges}
             >
-              <Save size={16} />
-              <span>Save Live Feeds</span>
+              <Save size={15} />
+              <span className="hidden md:inline">
+                {isSaving ? "Saving…" : "Save Changes"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="admin-notifications"
+              aria-label="View pending orders"
+              onClick={() => go("orders", { orderStatus: "pending" })}
+            >
+              <Bell size={17} />
+              {pendingCount > 0 && (
+                <span>{pendingCount > 99 ? "99+" : pendingCount}</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="admin-profile hidden sm:flex"
+              onClick={() => go("settings")}
+            >
+              <span className="admin-avatar">A</span>
+              <div className="hidden lg:block">
+                <strong className="block text-xs text-[#141210]">
+                  Farminix Admin
+                </strong>
+                <small className="block text-[10px] text-[#4a4640]">
+                  Store administrator
+                </small>
+              </div>
+              <ChevronDown size={14} className="text-[#4a4640]" />
             </button>
           </div>
-        </form>
+        </header>
 
-        <section aria-labelledby="admin-live-preview-title" className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <span className="store-eyebrow mb-2">PUBLIC STOREFRONT PREVIEW</span>
-              <h2
-                id="admin-live-preview-title"
-                className="zoff-heading-warm text-2xl sm:text-4xl"
-              >
-                Currently Published ({liveChannels.length}/4)
-              </h2>
-            </div>
-            <Link href="/#farminix-social-feeds" className="store-text-link">
-              <span>Open on Homepage</span>
-              <ArrowUpRight size={14} />
-            </Link>
+        {hasChanges && (
+          <div className="admin-draft-notice">
+            <span>You have unpublished changes to your store.</span>
+            <button
+              type="button"
+              onClick={discardDraft}
+              disabled={isSaving}
+              className="font-bold underline bg-transparent border-0 text-[#141210]"
+            >
+              Discard draft
+            </button>
           </div>
+        )}
 
-          {liveChannels.length > 0 ? (
-            <div className="flex flex-wrap justify-center gap-5 items-stretch">
-              {liveChannels.map((channel) => {
-                const url = socialUrls[channel.key] || "";
-                return (
-                  <SocialChannelCard
-                    key={`${channel.key}-${url}`}
-                    channel={channel}
-                    url={url}
-                    className="w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)]"
-                  />
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-2xl border-[1.5px] border-dashed border-[#141210]/35 bg-white p-8 text-center text-sm text-[#4a4640]">
-              No social feed URLs are currently published. Add a URL above and
-              click Save Live Feeds to display it on the website.
+        <main className="admin-main">
+          {saveError && (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-[#c0261a] bg-[#fef2f2] px-4 py-3 text-xs font-medium text-[#c0261a]"
+            >
+              {saveError}
             </div>
           )}
-        </section>
+          {saveSuccess && (
+            <div
+              role="status"
+              className="mt-4 rounded-lg border border-[#cce7d4] bg-[#edf7f0] px-4 py-2.5 text-xs font-medium text-[#166534]"
+            >
+              Changes saved and published to the live store.
+            </div>
+          )}
+          {syncError && (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-[#141210] bg-[#fff9dc] px-4 py-3 text-xs font-medium text-[#8a4b08]"
+            >
+              {syncError}
+            </div>
+          )}
+          {renderPage()}
+        </main>
+
+        <footer className="admin-page-footer">
+          <span>© {new Date().getFullYear()} Farminix</span>
+          <span>Grown with care. Managed with purpose.</span>
+        </footer>
       </div>
     </div>
   );

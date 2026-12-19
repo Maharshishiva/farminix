@@ -8,12 +8,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/sites/farminix/StoreContext";
-import { SiteHeader } from "@/components/sites/farminix/SiteHeader";
-import { SiteFooter } from "@/components/sites/farminix/SiteFooter";
-import { CartDrawer } from "@/components/sites/farminix/CartDrawer";
-import { AuthModal } from "@/components/sites/farminix/AuthModal";
-import { SupportModal } from "@/components/sites/farminix/SupportModal";
-import { WhatsAppFab } from "@/components/sites/farminix/WhatsAppFab";
+import { StorefrontShell } from "@/components/sites/farminix/StorefrontShell";
 
 const lilitaOne = Lilita_One({
   subsets: ["latin"],
@@ -72,15 +67,7 @@ export default function RootLayout({
     >
       <body className="bg-[#fbf7ee] font-sans text-[#141210] antialiased selection:bg-[#ffdf23] selection:text-[#141210]">
         <StoreProvider>
-          <div className="premium-storefront w-full min-h-screen flex flex-col relative">
-            <SiteHeader />
-            <main className="storefront-main flex-1">{children}</main>
-            <SiteFooter />
-            <CartDrawer />
-            <AuthModal />
-            <SupportModal />
-            <WhatsAppFab />
-          </div>
+          <StorefrontShell>{children}</StorefrontShell>
         </StoreProvider>
       </body>
     </html>

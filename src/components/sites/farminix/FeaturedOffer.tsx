@@ -3,16 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import {
-  FEATURED_OFFER_CONFIG,
-  OFFERS_PAGE_DATA,
-  PRODUCTS,
-} from "@/lib/farminix/data";
 import { slugifyProduct } from "@/lib/farminix/utils";
+import { useStore } from "./StoreContext";
 
 export function FeaturedOffer() {
+  const { allProducts, siteConfig } = useStore();
+  const offerCfg = siteConfig.featuredOffer;
   const [secondsLeft, setSecondsLeft] = useState(
-    OFFERS_PAGE_DATA.countdownHours * 3600
+    siteConfig.offersPage.countdownHours * 3600
   );
 
   useEffect(() => {
@@ -22,18 +20,18 @@ export function FeaturedOffer() {
     return () => window.clearInterval(id);
   }, []);
 
-  if (!FEATURED_OFFER_CONFIG.enabled) return null;
+  if (!offerCfg.enabled) return null;
 
   const product =
-    PRODUCTS.find((p) => p.id === FEATURED_OFFER_CONFIG.productId) ||
-    PRODUCTS[0];
+    allProducts.find((p) => p.id === offerCfg.productId) ||
+    allProducts[0];
   if (!product) return null;
 
   const price = product.price;
   const oldPrice = product.oldPrice > price ? product.oldPrice : 0;
   const savings = oldPrice ? oldPrice - price : 0;
   const percent = oldPrice ? Math.round((savings / oldPrice) * 100) : 0;
-  const imageSrc = FEATURED_OFFER_CONFIG.image || product.image;
+  const imageSrc = offerCfg.image || product.image;
 
   const hrs = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
   const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
@@ -42,7 +40,16 @@ export function FeaturedOffer() {
   return (
     <section className="zh-deal" aria-label="Deal of the day">
       <div className="store-container">
-        <div className="zdl__card">
+        <div
+          className="zdl__card"
+          style={
+            offerCfg.backgroundStart && offerCfg.backgroundEnd
+              ? {
+                  background: `linear-gradient(135deg, ${offerCfg.backgroundStart}, ${offerCfg.backgroundEnd})`,
+                }
+              : undefined
+          }
+        >
           {/* Art side: sun + dashed ring + pack + sticker */}
           <Link
             href={`/product/${slugifyProduct(product.name)}`}
@@ -69,7 +76,7 @@ export function FeaturedOffer() {
           {/* Copy side */}
           <div className="p-7 sm:p-10 lg:p-12 flex flex-col justify-center gap-5 text-left">
             <span className="zh-eyebrow zh-eyebrow--sun">
-              {FEATURED_OFFER_CONFIG.eyebrow}
+              {offerCfg.eyebrow}
             </span>
 
             <h2 className="zh-retro zh-retro--cream text-[clamp(36px,4.5vw,58px)]">
@@ -82,7 +89,7 @@ export function FeaturedOffer() {
             </h2>
 
             <p className="text-[16px] sm:text-[17px] text-[#fff9dc]/90 leading-[1.55] max-w-[46ch]">
-              {FEATURED_OFFER_CONFIG.description || product.description}
+              {offerCfg.description || product.description}
             </p>
 
             {/* Countdown */}

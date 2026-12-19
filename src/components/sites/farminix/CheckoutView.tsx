@@ -1,12 +1,13 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Banknote,
   CheckCircle2,
   CreditCard,
   Landmark,
+  Loader2,
   Lock,
   MapPin,
   Plus,
@@ -16,16 +17,54 @@ import {
   Truck,
 } from "lucide-react";
 import type { OrderItem } from "@/types/farminix";
-import { CART_CONFIG, CHECKOUT_CONFIG } from "@/lib/farminix/data";
+import { customerApi } from "@/lib/farminix/customerApi";
+import { CHECKOUT_CONFIG } from "@/lib/farminix/data";
 import { formatInr } from "@/lib/farminix/utils";
 import { useStore } from "./StoreContext";
+
+function createOrderRequestId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+interface RazorpayWindow extends Window {
+  Razorpay?: new (options: Record<string, unknown>) => {
+    open: () => void;
+    on: (event: string, cb: (res: { error?: { description?: string } }) => void) => void;
+  };
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined") {
+      resolve(false);
+      return;
+    }
+    if ((window as RazorpayWindow).Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 export function CheckoutView() {
   const router = useRouter();
   const {
     user,
+    authReady,
     openAuthModal,
     cart,
+    cartConfig,
+    siteConfig,
+    appliedCoupon,
     cartSubtotal,
     cartDiscount,
     addresses,
@@ -45,8 +84,31 @@ export function CheckoutView() {
     state: "Andhra Pradesh",
     pincode: "522034",
   });
-  const [paymentMethod, setPaymentMethod] = useState("UPI");
+  const [paymentMethod, setPaymentMethod] = useState("COD");
   const [confirmedOrder, setConfirmedOrder] = useState<OrderItem | null>(null);
+  const [orderRequestId, setOrderRequestId] = useState(() =>
+    createOrderRequestId()
+  );
+  const [busy, setBusy] = useState(false);
+  const [addressBusy, setAddressBusy] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [razorpayConfigured, setRazorpayConfigured] = useState<boolean | null>(
+    null
+  );
+
+  useEffect(() => {
+    let active = true;
+    customerApi<{ isConfigured: boolean }>("/api/payment/razorpay-key")
+      .then((res) => {
+        if (active) setRazorpayConfigured(res.isConfigured);
+      })
+      .catch(() => {
+        if (active) setRazorpayConfigured(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (confirmedOrder) {
     return (
@@ -117,6 +179,15 @@ export function CheckoutView() {
     );
   }
 
+  if (!authReady) {
+    return (
+      <div className="store-container py-20 text-center space-y-3">
+        <Loader2 className="mx-auto animate-spin text-[#4f1891]" size={30} />
+        <p className="text-sm text-[#4a4640]">Checking your account session…</p>
+      </div>
+    );
+  }
+
   if (!user) {
     return (
       <div className="store-container py-16 text-center space-y-5">
@@ -167,52 +238,204 @@ export function CheckoutView() {
     addresses.find((a) => a.isDefault) ||
     addresses[0] ||
     null;
-  const deliveryFee = cartSubtotal >= CART_CONFIG.freeDeliveryThreshold ? 0 : 40;
-  const handlingFee = CART_CONFIG.handlingFee;
+  const deliveryFee =
+    cartSubtotal >= cartConfig.freeDeliveryThreshold
+      ? 0
+      : cartConfig.deliveryFee;
+  const handlingFee = cartConfig.handlingFee;
   const finalTotal = Math.max(
     0,
     cartSubtotal - cartDiscount + deliveryFee + handlingFee
   );
 
-  const handleSaveAddress = (e: FormEvent) => {
+  const handleSaveAddress = async (e: FormEvent) => {
     e.preventDefault();
-    const created = saveAddress(addressDraft);
-    setSelectedAddressId(created.id);
-    setShowNewAddressForm(false);
-    setAddressDraft({
-      name: "",
-      phone: "",
-      street: "",
-      city: "Guntur",
-      state: "Andhra Pradesh",
-      pincode: "522034",
-    });
+    setErrorMsg("");
+    setAddressBusy(true);
+    try {
+      const created = await saveAddress(addressDraft);
+      setSelectedAddressId(created.id);
+      setShowNewAddressForm(false);
+      setAddressDraft({
+        name: "",
+        phone: "",
+        street: "",
+        city: "Guntur",
+        state: "Andhra Pradesh",
+        pincode: "522034",
+      });
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Unable to save your delivery address."
+      );
+    } finally {
+      setAddressBusy(false);
+    }
   };
 
-  const handlePlaceOrder = () => {
+  const handleDeleteAddress = async (id: string) => {
+    setErrorMsg("");
+    setAddressBusy(true);
+    try {
+      await deleteAddress(id);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Unable to remove address."
+      );
+    } finally {
+      setAddressBusy(false);
+    }
+  };
+
+  const handleSetDefault = async (id: string) => {
+    setErrorMsg("");
+    setAddressBusy(true);
+    try {
+      await setDefaultAddress(id);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Unable to update default address."
+      );
+    } finally {
+      setAddressBusy(false);
+    }
+  };
+
+  const handlePlaceOrder = async () => {
+    setErrorMsg("");
     if (!selectedAddress) {
       setShowNewAddressForm(true);
       return;
     }
-    const labelMap: Record<string, string> = {
-      UPI: "UPI / QR Payment",
-      CARD: "Credit / Debit Card",
-      NETBANKING: "Net Banking",
-      COD: "Cash on Delivery (COD)",
-    };
-    const order = placeOrder({
-      address: selectedAddress,
-      paymentMethod: labelMap[paymentMethod] || paymentMethod,
-      deliverySlot: CHECKOUT_CONFIG.scheduledSlotLabel,
-      deliveryFee,
-    });
-    setConfirmedOrder(order);
+
+    if (paymentMethod !== "COD") {
+      if (!razorpayConfigured) {
+        setErrorMsg(
+          "Online payments (Razorpay) are not configured on this server yet. Please select Cash on Delivery (COD) or configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET."
+        );
+        return;
+      }
+
+      setBusy(true);
+      try {
+        const loaded = await loadRazorpayScript();
+        if (!loaded || !(window as RazorpayWindow).Razorpay) {
+          throw new Error(
+            "Unable to load Razorpay checkout. Please try again or choose COD."
+          );
+        }
+
+        const rzpOrder = await customerApi<{
+          order: { id: string; amount: number; currency: string };
+          keyId: string;
+        }>("/api/payment/create-order", {
+          method: "POST",
+          body: JSON.stringify({
+            amount: finalTotal,
+            currency: "INR",
+            cart: cart.map((item) => ({
+              productId: item.product.id,
+              quantity: item.quantity,
+              selectedWeight: item.selectedWeight,
+            })),
+            couponCode: appliedCoupon || undefined,
+            address: selectedAddress,
+          }),
+        });
+
+        const RazorpayCtor = (window as RazorpayWindow).Razorpay!;
+        await new Promise<void>((resolve, reject) => {
+          const instance = new RazorpayCtor({
+            key: rzpOrder.keyId,
+            amount: rzpOrder.order.amount,
+            currency: rzpOrder.order.currency,
+            name: "Farminix",
+            description: "Farminix Grocery Order",
+            order_id: rzpOrder.order.id,
+            prefill: {
+              name: selectedAddress.name,
+              email: user.email,
+              contact: selectedAddress.phone,
+            },
+            theme: { color: "#4f1891" },
+            modal: {
+              ondismiss: () => reject(new Error("Payment cancelled.")),
+            },
+            handler: async (response: {
+              razorpay_order_id: string;
+              razorpay_payment_id: string;
+              razorpay_signature: string;
+            }) => {
+              try {
+                const confirmed = await placeOrder({
+                  requestId: orderRequestId,
+                  address: selectedAddress,
+                  payment: {
+                    method: "RAZORPAY",
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature,
+                  },
+                  deliverySlot: CHECKOUT_CONFIG.scheduledSlotLabel,
+                  expectedAmount: finalTotal,
+                });
+                setConfirmedOrder(confirmed);
+                setOrderRequestId(createOrderRequestId());
+                resolve();
+              } catch (err) {
+                reject(err);
+              }
+            },
+          });
+          instance.on("payment.failed", (failure) => {
+            reject(
+              new Error(
+                failure.error?.description || "Payment failed. Please retry."
+              )
+            );
+          });
+          instance.open();
+        });
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : "Online payment failed. Your cart has been kept."
+        );
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const order = await placeOrder({
+        requestId: orderRequestId,
+        address: selectedAddress,
+        payment: { method: "COD" },
+        deliverySlot: CHECKOUT_CONFIG.scheduledSlotLabel,
+        expectedAmount: finalTotal,
+      });
+      setConfirmedOrder(order);
+      setOrderRequestId(createOrderRequestId());
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Unable to place your order. Please retry."
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <div className="checkout-page">
-      <div className="checkout-shell">
-        <div className="checkout-hero">
+    <div className="checkout-page bg-[#fbf7ee] min-h-[75vh]">
+      <div className="checkout-hero">
+        <div className="store-container flex items-center justify-between gap-6">
           <div className="checkout-hero-copy">
             <nav className="checkout-breadcrumb">
               <button type="button" onClick={() => router.push("/")}>
@@ -224,18 +447,26 @@ export function CheckoutView() {
             <h1>
               Complete Your <span>Order</span>
             </h1>
-            <p className="text-sm text-[#3d3833] mt-1">
+            <p className="text-sm text-[#f5efe4]/85 mt-1 max-w-xl">
               Fresh farm staples delivered directly from our Guntur warehouse to
               your family table.
             </p>
           </div>
           <img
-            className="checkout-hero-rice hidden sm:block"
-            src="/sites/farminix/cat_rice.webp"
+            className="hidden sm:block h-24 w-24 object-contain rounded-2xl bg-[#fbf7ee]/10 p-2 shrink-0"
+            src="/sites/farminix/pack-rice-studio.webp"
             alt=""
             aria-hidden="true"
           />
         </div>
+      </div>
+
+      <div className="checkout-shell store-container">
+        {errorMsg && (
+          <div className="customer-auth-error mb-6" role="alert">
+            <p>{errorMsg}</p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.8fr)] gap-6 items-start">
           <div className="space-y-5">
@@ -279,17 +510,23 @@ export function CheckoutView() {
                     onChange={(e) =>
                       setAddressDraft((d) => ({ ...d, name: e.target.value }))
                     }
-                    className="rounded-xl border border-[#e4dcc9]/30 bg-white px-3 py-2.5 outline-none focus:border-[#141210]"
+                    className="rounded-xl border border-[#e4dcc9] bg-white px-3 py-2.5 outline-none focus:border-[#4f1891]"
                   />
                   <input
                     required
                     type="tel"
-                    placeholder="Mobile Number"
+                    inputMode="numeric"
+                    pattern="[0-9]{10}"
+                    maxLength={10}
+                    placeholder="10-digit Mobile Number"
                     value={addressDraft.phone}
                     onChange={(e) =>
-                      setAddressDraft((d) => ({ ...d, phone: e.target.value }))
+                      setAddressDraft((d) => ({
+                        ...d,
+                        phone: e.target.value.replace(/\D/g, ""),
+                      }))
                     }
-                    className="rounded-xl border border-[#e4dcc9]/30 bg-white px-3 py-2.5 outline-none focus:border-[#141210]"
+                    className="rounded-xl border border-[#e4dcc9] bg-white px-3 py-2.5 outline-none focus:border-[#4f1891]"
                   />
                   <input
                     required
@@ -298,7 +535,7 @@ export function CheckoutView() {
                     onChange={(e) =>
                       setAddressDraft((d) => ({ ...d, street: e.target.value }))
                     }
-                    className="sm:col-span-2 rounded-xl border border-[#e4dcc9]/30 bg-white px-3 py-2.5 outline-none focus:border-[#141210]"
+                    className="sm:col-span-2 rounded-xl border border-[#e4dcc9] bg-white px-3 py-2.5 outline-none focus:border-[#4f1891]"
                   />
                   <input
                     required
@@ -307,19 +544,31 @@ export function CheckoutView() {
                     onChange={(e) =>
                       setAddressDraft((d) => ({ ...d, city: e.target.value }))
                     }
-                    className="rounded-xl border border-[#e4dcc9]/30 bg-white px-3 py-2.5 outline-none focus:border-[#141210]"
+                    className="rounded-xl border border-[#e4dcc9] bg-white px-3 py-2.5 outline-none focus:border-[#4f1891]"
                   />
                   <input
                     required
-                    placeholder="Pincode"
+                    placeholder="State"
+                    value={addressDraft.state}
+                    onChange={(e) =>
+                      setAddressDraft((d) => ({ ...d, state: e.target.value }))
+                    }
+                    className="rounded-xl border border-[#e4dcc9] bg-white px-3 py-2.5 outline-none focus:border-[#4f1891]"
+                  />
+                  <input
+                    required
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    placeholder="6-digit Pincode"
                     value={addressDraft.pincode}
                     onChange={(e) =>
                       setAddressDraft((d) => ({
                         ...d,
-                        pincode: e.target.value,
+                        pincode: e.target.value.replace(/\D/g, ""),
                       }))
                     }
-                    className="rounded-xl border border-[#e4dcc9]/30 bg-white px-3 py-2.5 outline-none focus:border-[#141210]"
+                    className="sm:col-span-2 rounded-xl border border-[#e4dcc9] bg-white px-3 py-2.5 outline-none focus:border-[#4f1891]"
                   />
                   <div className="sm:col-span-2 flex justify-end gap-2">
                     <button
@@ -331,9 +580,10 @@ export function CheckoutView() {
                     </button>
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-xl bg-[#4f1891] border border-[#e4dcc9] text-white font-bold cursor-pointer"
+                      disabled={addressBusy}
+                      className="px-4 py-2 rounded-xl bg-[#4f1891] border border-[#141210] text-white font-bold cursor-pointer disabled:opacity-60"
                     >
-                      Save Address
+                      {addressBusy ? "Saving…" : "Save Address"}
                     </button>
                   </div>
                 </form>
@@ -356,7 +606,7 @@ export function CheckoutView() {
                       key={addr.id}
                       className={`p-4 rounded-2xl border-[1.5px] flex items-start justify-between gap-3 ${
                         selectedAddress?.id === addr.id
-                          ? "border-[#4f1891] bg-[#ffdf23]/20 border-[#e4dcc9]"
+                          ? "border-[#4f1891] bg-[#ffdf23]/20"
                           : "border-[#141210]/20"
                       }`}
                     >
@@ -388,17 +638,19 @@ export function CheckoutView() {
                         {!addr.isDefault && (
                           <button
                             type="button"
-                            onClick={() => setDefaultAddress(addr.id)}
-                            className="text-[#4f1891] font-bold underline"
+                            disabled={addressBusy}
+                            onClick={() => void handleSetDefault(addr.id)}
+                            className="text-[#4f1891] font-bold underline cursor-pointer"
                           >
                             Make default
                           </button>
                         )}
                         <button
                           type="button"
+                          disabled={addressBusy}
                           aria-label={`Delete address for ${addr.name}`}
-                          onClick={() => deleteAddress(addr.id)}
-                          className="text-[#4a4640] hover:text-red-600 p-1"
+                          onClick={() => void handleDeleteAddress(addr.id)}
+                          className="text-[#4a4640] hover:text-red-600 p-1 cursor-pointer"
                         >
                           <Trash2 size={15} />
                         </button>
@@ -430,10 +682,10 @@ export function CheckoutView() {
                 <Truck className="text-[#1e8a4c]" size={22} />
                 <div className="text-xs">
                   <strong className="block text-[#141210]">
-                    {CHECKOUT_CONFIG.scheduledSlotLabel}
+                    {siteConfig.checkoutPayment.scheduledSlotLabel}
                   </strong>
                   <span className="text-[#3d3833]">
-                    {CHECKOUT_CONFIG.scheduledSlotSublabel}
+                    {siteConfig.checkoutPayment.scheduledSlotSublabel}
                   </span>
                 </div>
               </div>
@@ -465,35 +717,41 @@ export function CheckoutView() {
               <div className="grid sm:grid-cols-2 gap-3" role="radiogroup">
                 {[
                   {
+                    id: "COD",
+                    title: "Cash on Delivery (COD)",
+                    desc: "Pay in cash or UPI when your bag arrives",
+                    Icon: Banknote,
+                  },
+                  {
                     id: "UPI",
                     title: "UPI / QR",
-                    desc: "Google Pay, PhonePe, Paytm & more",
+                    desc: razorpayConfigured
+                      ? "Google Pay, PhonePe, Paytm & more"
+                      : "Requires Razorpay keys in .env",
                     Icon: Smartphone,
                   },
                   {
                     id: "CARD",
                     title: "Credit / Debit Card",
-                    desc: "Visa, Mastercard, RuPay",
+                    desc: razorpayConfigured
+                      ? "Visa, Mastercard, RuPay"
+                      : "Requires Razorpay keys in .env",
                     Icon: CreditCard,
                   },
                   {
                     id: "NETBANKING",
                     title: "Net Banking",
-                    desc: "HDFC, SBI, ICICI, Axis & more",
+                    desc: razorpayConfigured
+                      ? "HDFC, SBI, ICICI, Axis & more"
+                      : "Requires Razorpay keys in .env",
                     Icon: Landmark,
-                  },
-                  {
-                    id: "COD",
-                    title: "Cash on Delivery (COD)",
-                    desc: "Pay in cash or UPI when your bag arrives",
-                    Icon: Banknote,
                   },
                 ].map(({ id, title, desc, Icon }) => (
                   <label
                     key={id}
                     className={`p-4 rounded-2xl border-[1.5px] flex items-center gap-3 cursor-pointer ${
                       paymentMethod === id
-                        ? "border-[#4f1891] bg-[#ffdf23]/25 border-[#e4dcc9]"
+                        ? "border-[#4f1891] bg-[#ffdf23]/25"
                         : "border-[#141210]/20"
                     }`}
                   >
@@ -571,13 +829,20 @@ export function CheckoutView() {
 
             <button
               type="button"
-              onClick={handlePlaceOrder}
-              disabled={!selectedAddress}
+              onClick={() => void handlePlaceOrder()}
+              disabled={!selectedAddress || busy}
               className="store-button w-full cursor-pointer"
             >
-              {selectedAddress
-                ? `Place Order • ${formatInr(finalTotal)}`
-                : "Add a delivery address to place order"}
+              {busy ? (
+                <>
+                  <Loader2 className="animate-spin" size={18} />
+                  Processing order…
+                </>
+              ) : selectedAddress ? (
+                `Place Order • ${formatInr(finalTotal)}`
+              ) : (
+                "Add a delivery address to place order"
+              )}
             </button>
           </aside>
         </div>

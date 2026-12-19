@@ -1,0 +1,141 @@
+import {
+  getSiteConfigEntry,
+  saveSiteConfigDocument,
+  type SiteConfigDocument,
+} from "@/lib/server/db";
+import { deliverySettingsError } from "@/lib/server/delivery-policy";
+import {
+  ADMIN_COOKIE,
+  ADMIN_SESSION_MS,
+  buildCookieHeader,
+  getAdminCredentials,
+  isSameOriginRequest,
+  jsonNoStore,
+  parseJsonBody,
+  safeEqual,
+  signAdminToken,
+  verifyAdminSession,
+} from "@/lib/server/http";
+
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  if (url.searchParams.get("session") === "1") {
+    return jsonNoStore({ authenticated: verifyAdminSession(req) });
+  }
+  try {
+    const { config } = await getSiteConfigEntry();
+    return jsonNoStore({ config });
+  } catch (err) {
+    console.error("[GET /api/site-config]", err);
+    return jsonNoStore(
+      { error: "Failed to retrieve site configuration." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return jsonNoStore(
+      { error: "Please use the Farminix website to sign in." },
+      { status: 403 }
+    );
+  }
+  const { password: adminPassword, sessionSecret } = getAdminCredentials();
+  if (!adminPassword || !sessionSecret) {
+    return jsonNoStore(
+      {
+        error:
+          "Admin login is not configured. Set ADMIN_PASSWORD and ADMIN_SESSION_SECRET.",
+      },
+      { status: 503 }
+    );
+  }
+  const body = await parseJsonBody(req);
+  const email = String(body?.email || "")
+    .trim()
+    .toLowerCase();
+  const password = String(body?.password || "");
+
+  const validEmails = ["admin", "admin@farminix.com", "admin@farminix.in"];
+  if (!validEmails.includes(email) || !safeEqual(password, adminPassword)) {
+    return jsonNoStore(
+      { error: "Invalid admin credentials." },
+      { status: 401 }
+    );
+  }
+
+  const expires = String(Date.now() + ADMIN_SESSION_MS);
+  const cookieValue = `${expires}.${signAdminToken(expires, sessionSecret)}`;
+  return jsonNoStore(
+    { authenticated: true },
+    {
+      headers: {
+        "Set-Cookie": buildCookieHeader(
+          req,
+          ADMIN_COOKIE,
+          cookieValue,
+          ADMIN_SESSION_MS / 1000
+        ),
+      },
+    }
+  );
+}
+
+export async function DELETE(req: Request) {
+  return jsonNoStore(
+    { authenticated: false },
+    {
+      headers: {
+        "Set-Cookie": buildCookieHeader(req, ADMIN_COOKIE, "", 0),
+      },
+    }
+  );
+}
+
+export async function PUT(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return jsonNoStore(
+      { error: "Please use the Farminix admin website." },
+      { status: 403 }
+    );
+  }
+  if (!verifyAdminSession(req)) {
+    return jsonNoStore(
+      { error: "Admin authentication required or session expired." },
+      { status: 401 }
+    );
+  }
+
+  const body = await parseJsonBody(req);
+  const incomingConfig = body?.config as SiteConfigDocument | undefined;
+  if (
+    !incomingConfig ||
+    typeof incomingConfig !== "object" ||
+    !Array.isArray(incomingConfig.products) ||
+    !incomingConfig.theme
+  ) {
+    return jsonNoStore(
+      { error: "Invalid store configuration payload." },
+      { status: 400 }
+    );
+  }
+
+  const deliveryError = deliverySettingsError(
+    incomingConfig.checkoutPayment?.deliveryArea
+  );
+  if (deliveryError) {
+    return jsonNoStore({ error: deliveryError }, { status: 400 });
+  }
+
+  try {
+    const saved = await saveSiteConfigDocument(incomingConfig);
+    return jsonNoStore({ config: saved });
+  } catch (err) {
+    console.error("[PUT /api/site-config]", err);
+    return jsonNoStore(
+      { error: "Failed to publish store configuration." },
+      { status: 500 }
+    );
+  }
+}

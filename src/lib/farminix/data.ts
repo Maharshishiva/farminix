@@ -19,7 +19,7 @@ export const SITE_HEADER_CONFIG = {
 export const HERO_CONFIG = {
   enabled: true,
   altText: "Farminix Fresh Groceries",
-  bannerImage: "/sites/farminix/hero_banner_original.webp",
+  bannerImage: "/sites/farminix/banner-hero-ambassador.webp",
   shopNowUrl: "/products",
   buttonText: "Shop now",
 };
@@ -50,7 +50,7 @@ export const CATEGORIES: CategoryItem[] = [
   {
     id: "rice",
     name: "Rice",
-    image: "/sites/farminix/cat_rice.webp",
+    image: "/sites/farminix/pack-rice-studio.webp",
     items: ["Family Choice Rice", "26 Kg Bag"],
     enabled: true,
     itemCount: 0,
@@ -58,7 +58,7 @@ export const CATEGORIES: CategoryItem[] = [
   {
     id: "oils",
     name: "Oils",
-    image: "",
+    image: "/sites/farminix/pack-groundnut-oil.webp",
     items: ["Groundnut Oil"],
     enabled: true,
     itemCount: 0,
@@ -66,7 +66,7 @@ export const CATEGORIES: CategoryItem[] = [
   {
     id: "grocery",
     name: "Grocery",
-    image: "",
+    image: "/sites/farminix/pack-grocery-dal.webp",
     items: ["Dal", "Sugar"],
     enabled: true,
     itemCount: 0,
@@ -74,7 +74,7 @@ export const CATEGORIES: CategoryItem[] = [
   {
     id: "powders",
     name: "Powders",
-    image: "",
+    image: "/sites/farminix/pack-powders-duo.webp",
     items: ["Chilly Powder", "Turmeric Powder", "Coriander Powder"],
     enabled: true,
     itemCount: 0,
@@ -82,7 +82,7 @@ export const CATEGORIES: CategoryItem[] = [
   {
     id: "spices",
     name: "Spices",
-    image: "",
+    image: "/sites/farminix/pack-whole-spices.webp",
     items: ["Red Chilly", "Cloves", "Cumin", "Cardamom pod"],
     enabled: true,
     itemCount: 0,
@@ -90,7 +90,7 @@ export const CATEGORIES: CategoryItem[] = [
   {
     id: "dry-fruits",
     name: "Dry Fruits",
-    image: "",
+    image: "/sites/farminix/pack-dry-fruits.webp",
     items: ["Cashew Nuts", "Almonds", "Kishmish", "Pistachios", "Peanuts"],
     enabled: true,
     itemCount: 0,
@@ -221,7 +221,10 @@ export const PRODUCTS: Product[] = [
     brand: "Farminix",
     category: "Rice",
     image: "/sites/farminix/farminix_rice_front.webp",
-    galleryImages: ["/sites/farminix/farminix_rice_back.webp"],
+    galleryImages: [
+      "/sites/farminix/farminix_rice_back.webp",
+      "/sites/farminix/pack-rice-studio.webp",
+    ],
     price: 2400,
     oldPrice: 3000,
     discountPercentage: 20,
@@ -384,7 +387,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-chilly-powder",
     name: "Chilly Powder",
     category: "Powders",
-    image: "/sites/farminix/chilly-powder.webp",
+    image: "/sites/farminix/pack-chilly-powder.webp",
     description:
       "A bold, vibrant kitchen staple that brings warmth, colour, and a lively chilli finish to everyday curries, marinades, and snacks.",
     inspiration:
@@ -394,7 +397,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-turmeric-powder",
     name: "Turmeric Powder",
     category: "Powders",
-    image: "",
+    image: "/sites/farminix/pack-powders-duo.webp",
     description:
       "A golden everyday spice with an earthy aroma, made for dals, curries, rice dishes, and comforting home cooking.",
     inspiration:
@@ -404,7 +407,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-coriander-powder",
     name: "Coriander Powder",
     category: "Powders",
-    image: "",
+    image: "/sites/farminix/pack-whole-spices.webp",
     description:
       "A fragrant, mellow spice with gentle citrus notes, ideal for building flavour in curries, gravies, and vegetable dishes.",
     inspiration:
@@ -414,7 +417,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-red-chilly",
     name: "Red Chilly",
     category: "Spices",
-    image: "/sites/farminix/spices-collection.webp",
+    image: "/sites/farminix/pack-chilly-powder.webp",
     description:
       "Whole red chillies add an aromatic, slow-building heat to tadka, pickles, chutneys, and freshly ground masalas.",
     inspiration:
@@ -424,7 +427,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cloves",
     name: "Cloves",
     category: "Spices",
-    image: "/sites/farminix/spices-collection.webp",
+    image: "/sites/farminix/pack-whole-spices.webp",
     description:
       "Warm, aromatic whole cloves bring a deep, gently sweet spice to biryani, chai, marinades, and festive recipes.",
     inspiration:
@@ -434,7 +437,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cumin",
     name: "Cumin",
     category: "Spices",
-    image: "/sites/farminix/spices-collection.webp",
+    image: "/sites/farminix/pack-whole-spices.webp",
     description:
       "Earthy, toasted cumin seeds add a familiar savoury aroma to tadka, dals, rice, and freshly blended spice mixes.",
     inspiration:
@@ -444,7 +447,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cardamom-pod",
     name: "Cardamom pod",
     category: "Spices",
-    image: "/sites/farminix/spices-collection.webp",
+    image: "/sites/farminix/pack-whole-spices.webp",
     description:
       "Fragrant green cardamom pods bring a bright, sweet aroma to chai, desserts, biryani, and special occasion cooking.",
     inspiration:
@@ -454,7 +457,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-cashew-nuts",
     name: "Cashew Nuts",
     category: "Dry Fruits",
-    image: "/sites/farminix/dry-fruits-collection.webp",
+    image: "/sites/farminix/pack-dry-fruits.webp",
     description:
       "Naturally rich, creamy cashews are a versatile pantry favourite for snacking, festive sweets, gravies, and desserts.",
     inspiration:
@@ -464,7 +467,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-almonds",
     name: "Almonds",
     category: "Dry Fruits",
-    image: "/sites/farminix/dry-fruits-collection.webp",
+    image: "/sites/farminix/pack-dry-fruits.webp",
     description:
       "Crunchy almonds bring a delicate nutty flavour to breakfast bowls, sweets, baking, and everyday snacking.",
     inspiration:
@@ -474,7 +477,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-kishmish",
     name: "Kishmish",
     category: "Dry Fruits",
-    image: "/sites/farminix/dry-fruits-collection.webp",
+    image: "/sites/farminix/pack-dry-fruits.webp",
     description:
       "Sweet, chewy raisins add natural fruity notes to pulao, desserts, breakfast bowls, and baked favourites.",
     inspiration:
@@ -484,7 +487,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-pistachios",
     name: "Pistachios",
     category: "Dry Fruits",
-    image: "/sites/farminix/dry-fruits-collection.webp",
+    image: "/sites/farminix/pack-dry-fruits.webp",
     description:
       "Distinctive pistachios bring a mellow, buttery crunch to desserts, sweets, garnishes, and mindful snacking.",
     inspiration:
@@ -494,7 +497,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-peanuts",
     name: "Peanuts",
     category: "Dry Fruits",
-    image: "/sites/farminix/dry-fruits-collection.webp",
+    image: "/sites/farminix/pack-dry-fruits.webp",
     description:
       "A familiar, satisfying pantry staple for chutneys, snacks, curries, and adding a roasted crunch to meals.",
     inspiration:
@@ -504,7 +507,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-dal",
     name: "Dal",
     category: "Grocery",
-    image: "/sites/farminix/pulses-collection.webp",
+    image: "/sites/farminix/pack-grocery-dal.webp",
     description:
       "A wholesome everyday pulse for comforting dals, hearty soups, and nourishing family meals. Choose your preferred variety in the product details.",
     inspiration:
@@ -514,7 +517,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-sugar",
     name: "Sugar",
     category: "Grocery",
-    image: "/sites/farminix/pulses-collection.webp",
+    image: "/sites/farminix/pack-grocery-dal.webp",
     description:
       "A dependable everyday sweetener for tea, coffee, home baking, and favourite Indian desserts.",
     inspiration:
@@ -524,7 +527,7 @@ export const PRODUCTS: Product[] = [
     id: "prod-groundnut-oil",
     name: "Groundnut Oil",
     category: "Oils",
-    image: "/sites/farminix/groundnut-oil.webp",
+    image: "/sites/farminix/pack-groundnut-oil.webp",
     description:
       "A versatile cooking oil with a warm, nutty character, suited to everyday sautéing, frying, and traditional recipes.",
     inspiration:
@@ -590,13 +593,6 @@ export const CART_CONFIG = {
       description: "10% OFF on orders over ₹500",
       minimumSpend: 500,
       discountPercentage: 10,
-    },
-    {
-      code: "FARM",
-      enabled: true,
-      description: "farm",
-      minimumSpend: 3,
-      discountPercentage: 99,
     },
   ] as CouponConfig[],
 };

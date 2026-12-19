@@ -10,7 +10,6 @@ import {
   Shuffle,
 } from "lucide-react";
 import {
-  PRODUCTS,
   SUBCATEGORY_FILTERS,
   SUBCATEGORY_KEYWORDS,
 } from "@/lib/farminix/data";
@@ -27,7 +26,7 @@ import { useStore } from "./StoreContext";
 export function ProductsView() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { addToCart, setIsCartOpen } = useStore();
+  const { allProducts, addToCart, setIsCartOpen } = useStore();
 
   const searchQuery = searchParams.get("search") || "";
   const selectedCategory = searchParams.get("category") || "";
@@ -39,8 +38,8 @@ export function ProductsView() {
   }>({ category: "", value: "" });
 
   const enabledProducts = useMemo(
-    () => PRODUCTS.filter((p) => p.enabled),
-    []
+    () => allProducts.filter((p) => p.enabled),
+    [allProducts]
   );
   const [spinIndex, setSpinIndex] = useState(0);
 
@@ -48,15 +47,16 @@ export function ProductsView() {
     subState.category === selectedCategory ? subState.value : "";
 
   const minPrice = useMemo(
-    () => (PRODUCTS.length ? Math.min(...PRODUCTS.map((p) => p.price)) : 0),
-    []
+    () =>
+      allProducts.length ? Math.min(...allProducts.map((p) => p.price)) : 0,
+    [allProducts]
   );
   const maxPrice = useMemo(() => {
-    const raw = PRODUCTS.length
-      ? Math.max(...PRODUCTS.map((p) => p.price))
+    const raw = allProducts.length
+      ? Math.max(...allProducts.map((p) => p.price))
       : 0;
     return Math.max(raw, minPrice + 1);
-  }, [minPrice]);
+  }, [allProducts, minPrice]);
 
   const [priceRange, setPriceRange] = useState({
     min: minPrice,
@@ -64,12 +64,12 @@ export function ProductsView() {
   });
 
   const categoriesList = useMemo(
-    () => [...new Set(PRODUCTS.map((p) => p.category))],
-    []
+    () => [...new Set(allProducts.map((p) => p.category))],
+    [allProducts]
   );
 
   const filteredProducts = useMemo(() => {
-    return PRODUCTS.filter((product) => {
+    return allProducts.filter((product) => {
       if (!product.enabled) return false;
       if (
         selectedCategory &&
@@ -104,7 +104,7 @@ export function ProductsView() {
       }
       return true;
     });
-  }, [searchQuery, selectedCategory, selectedSubcategory, priceRange]);
+  }, [allProducts, searchQuery, selectedCategory, selectedSubcategory, priceRange]);
 
   const subcategories = selectedCategory
     ? SUBCATEGORY_FILTERS[selectedCategory] || []
@@ -225,7 +225,7 @@ export function ProductsView() {
                 );
               }}
             >
-              Everything <small>{PRODUCTS.length}</small>
+              Everything <small>{allProducts.length}</small>
             </button>
 
             {categoriesList.map((cat) => (
@@ -247,7 +247,7 @@ export function ProductsView() {
                 {cat}{" "}
                 <small>
                   {
-                    PRODUCTS.filter((p) => p.category === cat && p.enabled)
+                    allProducts.filter((p) => p.category === cat && p.enabled)
                       .length
                   }
                 </small>
@@ -337,7 +337,7 @@ export function ProductsView() {
                 Let your <span className="text-[#ffdf23]">pantry decide.</span>
               </h2>
               <p className="text-sm sm:text-base text-white/85 max-w-md leading-relaxed">
-                {PRODUCTS.length} Farminix items on the shelf. One tap picks a
+                {allProducts.length} Farminix items on the shelf. One tap picks a
                 staple from our catalog to explore next.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">

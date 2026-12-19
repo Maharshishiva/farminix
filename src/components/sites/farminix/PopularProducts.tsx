@@ -3,22 +3,23 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { POPULAR_PRODUCTS_CONFIG, PRODUCTS } from "@/lib/farminix/data";
 import { ProductCard } from "./ProductCard";
+import { useStore } from "./StoreContext";
 
 export function PopularProducts() {
+  const { allProducts, siteConfig } = useStore();
+  const popCfg = siteConfig.popularProducts;
   const railRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  if (!POPULAR_PRODUCTS_CONFIG.enabled) return null;
+  if (!popCfg.enabled) return null;
 
-  const primaryFeatured = POPULAR_PRODUCTS_CONFIG.featuredProductIds
-    .map((id) => PRODUCTS.find((p) => p.id === id))
+  const primaryFeatured = popCfg.featuredProductIds
+    .map((id) => allProducts.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p && p.enabled));
 
-  const extraPantry = PRODUCTS.filter(
-    (p) =>
-      p.enabled && !POPULAR_PRODUCTS_CONFIG.featuredProductIds.includes(p.id)
+  const extraPantry = allProducts.filter(
+    (p) => p.enabled && !popCfg.featuredProductIds.includes(p.id)
   );
 
   // Put products with real photography first so the opening rail looks vibrant
@@ -48,13 +49,13 @@ export function PopularProducts() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <p className="zh-eyebrow zh-eyebrow--warm mb-3">
-              {POPULAR_PRODUCTS_CONFIG.eyebrow}
+              {popCfg.eyebrow}
             </p>
             <h2 id="bestsellers-heading" className="zh-retro">
-              {POPULAR_PRODUCTS_CONFIG.title}.
+              {popCfg.title}.
             </h2>
             <p className="mt-3 text-[17px] text-[#3d3833] max-w-xl leading-[1.5]">
-              {POPULAR_PRODUCTS_CONFIG.subtitle}
+              {popCfg.subtitle}
             </p>
           </div>
 
@@ -110,7 +111,7 @@ export function PopularProducts() {
         </div>
 
         <div className="mt-8 flex justify-center">
-          <Link href={POPULAR_PRODUCTS_CONFIG.viewAllUrl} className="zh-btn">
+          <Link href={popCfg.viewAllUrl} className="zh-btn">
             <span>Shop all products</span>
             <ArrowRight size={18} />
           </Link>

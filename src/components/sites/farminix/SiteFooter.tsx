@@ -4,13 +4,9 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FooterLink } from "@/types/farminix";
+import { FOOTER_CONFIG } from "@/lib/farminix/data";
 import {
-  CATEGORIES,
-  FOOTER_CONFIG,
-  MANUFACTURER_DATA,
-  WHATSAPP_URL,
-} from "@/lib/farminix/data";
-import {
+  buildWhatsappUrl,
   getInstagramEmbedUrl,
   normalizeSafeSocialHref,
 } from "@/lib/farminix/utils";
@@ -19,7 +15,11 @@ import { useStore } from "./StoreContext";
 
 export function SiteFooter() {
   const router = useRouter();
-  const { setIsCartOpen, setIsSupportOpen, socialUrls } = useStore();
+  const { allCategories, siteConfig, setIsCartOpen, setIsSupportOpen, socialUrls } = useStore();
+  const whatsappUrl = buildWhatsappUrl(
+    siteConfig.footer.whatsappNumber,
+    siteConfig.footer.whatsappMessage
+  );
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -33,7 +33,7 @@ export function SiteFooter() {
       return;
     }
     if (item.actionType === "whatsapp") {
-      window.open(WHATSAPP_URL, "_blank", "noopener,noreferrer");
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
       return;
     }
     const url = item.url.trim();
@@ -70,10 +70,12 @@ export function SiteFooter() {
 
   const shopLinks = [
     { label: "All products", url: "/products" },
-    ...CATEGORIES.filter((c) => c.enabled).map((c) => ({
-      label: c.name,
-      url: `/products?category=${encodeURIComponent(c.name)}`,
-    })),
+    ...allCategories
+      .filter((c) => c.enabled)
+      .map((c) => ({
+        label: c.name,
+        url: `/products?category=${encodeURIComponent(c.name)}`,
+      })),
   ];
 
   return (
@@ -102,7 +104,7 @@ export function SiteFooter() {
           <div className="zs-ft__news">
             <h2 className="zs-ft__h">The harvest note</h2>
             <p className="text-[15px] text-[#d9d0c2] leading-relaxed max-w-[36ch]">
-              {FOOTER_CONFIG.bioText}
+              {siteConfig.footer.bio}
             </p>
 
             {subscribed ? (
@@ -169,10 +171,10 @@ export function SiteFooter() {
                   <span>{item.label}</span>
                 </a>
               ))}
-              {WHATSAPP_URL && (
+              {whatsappUrl && (
                 <a
                   data-platform="whatsapp"
-                  href={WHATSAPP_URL}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp"
@@ -223,7 +225,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/admin" className="zs-ft__link">
-                  Social Manager
+                  Admin Panel
                 </Link>
               </li>
             </ul>
@@ -246,10 +248,10 @@ export function SiteFooter() {
               ))}
               <li>
                 <a
-                  href={`tel:${MANUFACTURER_DATA.contactPhone}`}
+                  href={`tel:${siteConfig.manufacturerPage.contactPhone}`}
                   className="zs-ft__link"
                 >
-                  {MANUFACTURER_DATA.contactPhone}
+                  {siteConfig.manufacturerPage.contactPhone}
                 </a>
               </li>
             </ul>
@@ -258,7 +260,7 @@ export function SiteFooter() {
 
         <div className="zs-ft__base store-footer-bottom">
           <span>
-            © 2026 Farminix Private Limited · Gorantla, Guntur, Andhra Pradesh
+            {siteConfig.footer.copyright}
           </span>
           <nav aria-label="Legal information">
             {FOOTER_CONFIG.legalLinks.map((link) => (

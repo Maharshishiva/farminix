@@ -99,6 +99,10 @@ export interface CustomerUser {
   name: string;
   email: string;
   phone: string;
+  addresses?: DeliveryAddress[];
+  rewardPoints?: number;
+  walletBalance?: number;
+  createdAt?: string | null;
 }
 
 export interface DeliveryAddress {
@@ -116,10 +120,21 @@ export interface DeliveryAddress {
   };
 }
 
+export type OrderStatus =
+  | "Order Received"
+  | "Confirmed"
+  | "Packed"
+  | "Shipped"
+  | "Out for Delivery"
+  | "Delivered"
+  | "Cancelled";
+
 export interface OrderItem {
   id: string;
+  customerId?: string | null;
   createdAt: string;
-  status: "Confirmed" | "Packed" | "Out for Delivery" | "Delivered" | "Cancelled";
+  date?: string;
+  status: OrderStatus;
   items: CartItem[];
   totalAmount: number;
   discount: number;
@@ -129,18 +144,24 @@ export interface OrderItem {
   paymentMethod: string;
   deliveryAddress: DeliveryAddress;
   deliverySlot?: string;
+  estimatedTime?: string;
+  couponCode?: string;
 }
 
 export interface SupportRequest {
   id: string;
-  name: string;
-  mobile: string;
-  email: string;
+  name?: string;
+  mobile?: string;
+  email?: string;
   kind: "complaint" | "query" | "compliance";
+  source?: "support" | "enquiry";
   orderId?: string;
   message: string;
   createdAt: string;
-  status: "Received";
+  status: "new" | "in-progress" | "resolved" | "Received";
+  publicReply?: string;
+  repliedAt?: string;
+  adminNotes?: string;
 }
 
 export interface PolicySection {

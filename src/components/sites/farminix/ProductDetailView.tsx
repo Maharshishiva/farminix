@@ -24,7 +24,6 @@ import {
   Zap,
 } from "lucide-react";
 import type { Product } from "@/types/farminix";
-import { PRODUCTS } from "@/lib/farminix/data";
 import {
   computePackPricing,
   getCategoryFallbackImage,
@@ -294,14 +293,15 @@ function CatalogOnlyDetail({ product }: { product: Product }) {
 }
 
 export function ProductDetailView({ slug }: { slug: string }) {
+  const { allProducts } = useStore();
   const product = useMemo(() => {
     const decoded = decodeURIComponent(slug || "");
     return (
-      PRODUCTS.find((p) => slugifyProduct(p.name) === decoded) ||
-      PRODUCTS.find((p) => p.id === decoded) ||
+      allProducts.find((p) => slugifyProduct(p.name) === decoded) ||
+      allProducts.find((p) => p.id === decoded) ||
       null
     );
-  }, [slug]);
+  }, [allProducts, slug]);
 
   return (
     <ProductDetailInner
@@ -314,6 +314,7 @@ export function ProductDetailView({ slug }: { slug: string }) {
 function ProductDetailInner({ product }: { product: Product | null }) {
   const router = useRouter();
   const {
+    allProducts,
     cart,
     addToCart,
     updateQuantity,
@@ -403,7 +404,7 @@ function ProductDetailInner({ product }: { product: Product | null }) {
   const faqs = product.faqs.filter(
     (f) => f.question.trim() && f.answer.trim()
   );
-  const related = PRODUCTS.filter(
+  const related = allProducts.filter(
     (p) => p.id !== product.id && p.category === product.category && p.price > 0
   ).slice(0, 2);
   const bundleTotal =
@@ -411,7 +412,7 @@ function ProductDetailInner({ product }: { product: Product | null }) {
   const recentProducts = recentIds
     .filter((id) => id !== product.id)
     .slice(0, 6)
-    .map((id) => PRODUCTS.find((p) => p.id === id))
+    .map((id) => allProducts.find((p) => p.id === id))
     .filter((p): p is Product => Boolean(p));
 
   const unitPrice = (

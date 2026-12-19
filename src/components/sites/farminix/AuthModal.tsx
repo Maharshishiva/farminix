@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, LogOut, X } from "lucide-react";
+import { CustomerApiError } from "@/lib/farminix/customerApi";
 import { SITE_HEADER_CONFIG } from "@/lib/farminix/data";
 import { type AuthPromptReason, useStore } from "./StoreContext";
 
@@ -41,6 +42,8 @@ function AuthDialogContent({ reason }: { reason: AuthPromptReason }) {
 
   const switchMode = (nextMode: "login" | "register") => {
     setMode(nextMode);
+    setPassword("");
+    setConfirmPassword("");
     setErrorMsg("");
     setNotFoundError(false);
   };
@@ -70,13 +73,14 @@ function AuthDialogContent({ reason }: { reason: AuthPromptReason }) {
         router.push("/checkout");
       }
     } catch (err) {
-      const eObj = err as Error & { code?: string };
       setErrorMsg(
-        eObj instanceof Error
-          ? eObj.message
+        err instanceof Error
+          ? err.message
           : "Unable to sign in. Please try again."
       );
-      setNotFoundError(eObj?.code === "ACCOUNT_NOT_FOUND");
+      setNotFoundError(
+        err instanceof CustomerApiError && err.code === "ACCOUNT_NOT_FOUND"
+      );
     } finally {
       setBusy(false);
     }
@@ -127,6 +131,12 @@ function AuthDialogContent({ reason }: { reason: AuthPromptReason }) {
             {user.email} • {user.phone}
           </p>
 
+          {errorMsg && (
+            <div className="customer-auth-error" role="alert">
+              <p>{errorMsg}</p>
+            </div>
+          )}
+
           <button
             type="button"
             className="store-button customer-auth-submit"
@@ -153,10 +163,25 @@ function AuthDialogContent({ reason }: { reason: AuthPromptReason }) {
           <button
             type="button"
             className="customer-auth-secondary"
-            onClick={logoutCustomer}
+            disabled={busy}
+            onClick={async () => {
+              setErrorMsg("");
+              setBusy(true);
+              try {
+                await logoutCustomer();
+              } catch (err) {
+                setErrorMsg(
+                  err instanceof Error
+                    ? err.message
+                    : "Unable to sign out. Please retry."
+                );
+              } finally {
+                setBusy(false);
+              }
+            }}
           >
             <LogOut size={17} />
-            Sign out
+            {busy ? "Signing out…" : "Sign out"}
           </button>
         </div>
       ) : (

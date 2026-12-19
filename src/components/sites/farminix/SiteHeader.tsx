@@ -13,9 +13,7 @@ import {
   X,
 } from "lucide-react";
 import {
-  CATEGORIES,
   MANUFACTURER_DATA,
-  PRODUCTS,
   SITE_HEADER_CONFIG,
   WHATSAPP_URL,
 } from "@/lib/farminix/data";
@@ -66,7 +64,7 @@ function isNavActive(pathname: string, itemPath: string): boolean {
 export function SiteHeader() {
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const { user, openAuthModal, setIsCartOpen, totalCartCount } = useStore();
+  const { allProducts, allCategories, siteConfig, user, openAuthModal, setIsCartOpen, totalCartCount } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -123,22 +121,24 @@ export function SiteHeader() {
 
   const enabledCategories = useMemo(
     () =>
-      CATEGORIES.filter((c) => c.enabled).map((c) => ({
-        ...c,
-        image: getCategoryWheelImage(c.id, c.image),
-      })),
-    []
+      allCategories
+        .filter((c) => c.enabled)
+        .map((c) => ({
+          ...c,
+          image: getCategoryWheelImage(c.id, c.image),
+        })),
+    [allCategories]
   );
 
   const searchResults = useMemo(() => {
     const q = searchValue.trim().toLowerCase();
     if (!q) return [];
-    return PRODUCTS.filter((p) => {
+    return allProducts.filter((p) => {
       if (!p.enabled) return false;
       const hay = `${p.name} ${p.category} ${p.brand} ${p.description}`.toLowerCase();
       return hay.includes(q);
     }).slice(0, 5);
-  }, [searchValue]);
+  }, [allProducts, searchValue]);
 
   const handleNavigate = (path: string) => {
     setMobileMenuOpen(false);
@@ -291,8 +291,8 @@ export function SiteHeader() {
               className="fsih__logo justify-self-center lg:justify-self-start"
             >
               <img
-                src={SITE_HEADER_CONFIG.logoUrl}
-                alt={SITE_HEADER_CONFIG.logoAlt}
+                src={siteConfig.header.logoUrl || SITE_HEADER_CONFIG.logoUrl}
+                alt={siteConfig.header.logoAlt || SITE_HEADER_CONFIG.logoAlt}
                 data-header-logo="true"
               />
             </Link>
@@ -394,7 +394,7 @@ export function SiteHeader() {
               >
                 <ShoppingBag size={17} />
                 <span className="hidden sm:inline">
-                  {SITE_HEADER_CONFIG.cartButtonText}
+                  {siteConfig.header.cartButtonText || SITE_HEADER_CONFIG.cartButtonText}
                 </span>
                 <span className="fsih__count">{totalCartCount}</span>
               </button>
@@ -447,7 +447,7 @@ export function SiteHeader() {
                     onClick={() => handleNavigate("/products")}
                     className="zh-textlink"
                   >
-                    <span>Shop all ({PRODUCTS.length})</span>
+                    <span>Shop all ({allProducts.length})</span>
                     <ArrowRight size={14} />
                   </button>
                 </div>

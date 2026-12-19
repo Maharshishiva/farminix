@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { AdminView } from "@/components/sites/farminix/AdminView";
 
 export const metadata: Metadata = {
-  title: "Admin — Social Feeds Manager | Farminix",
+  title: "Farminix Admin — Store Management Console",
   description:
-    "Manage live Facebook, Instagram, Twitter / X, and YouTube social feed embeds for the Farminix storefront.",
+    "Manage Farminix orders, income, inventory, users, coupons, payments, delivery, enquiries, and storefront content.",
 };
 
 export default function AdminPage() {

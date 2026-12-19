@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Mail, Phone, X } from "lucide-react";
+import { CheckCircle2, Loader2, Mail, Phone, RefreshCw, X } from "lucide-react";
 import {
   MANUFACTURER_DATA,
   SITE_HEADER_CONFIG,
@@ -9,6 +9,16 @@ import {
 } from "@/lib/farminix/data";
 import { WhatsAppIcon } from "./FarminixIcons";
 import { useStore } from "./StoreContext";
+
+function createRequestUuid() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
 
 export function SupportModal() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -18,19 +28,36 @@ export function SupportModal() {
     setIsSupportOpen,
     openAuthModal,
     supportRequests,
+    supportLoading,
+    supportError,
+    refreshSupportRequests,
     submitSupportRequest,
   } = useStore();
 
   const [tab, setTab] = useState<"new" | "requests">("new");
   const [submittedRef, setSubmittedRef] = useState("");
-  const [form, setForm] = useState({
-    name: user?.name || "",
-    mobile: user?.phone || "",
-    email: user?.email || "",
-    kind: "complaint" as "complaint" | "query" | "compliance",
+  const [requestId, setRequestId] = useState(() => createRequestUuid());
+  const [busy, setBusy] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [form, setForm] = useState<{
+    name: string | null;
+    mobile: string | null;
+    email: string | null;
+    kind: "complaint" | "query" | "compliance";
+    orderId: string;
+    message: string;
+  }>({
+    name: null,
+    mobile: null,
+    email: null,
+    kind: "complaint",
     orderId: "",
     message: "",
   });
+
+  const effectiveName = form.name ?? user?.name ?? "";
+  const effectiveMobile = form.mobile ?? user?.phone ?? "";
+  const effectiveEmail = form.email ?? user?.email ?? "";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -41,6 +68,11 @@ export function SupportModal() {
       dialog.close();
     }
   }, [isSupportOpen]);
+
+  useEffect(() => {
+    if (!isSupportOpen || tab !== "requests" || !user) return;
+    void refreshSupportRequests();
+  }, [isSupportOpen, tab, user, refreshSupportRequests]);
 
   if (!isSupportOpen) return null;
 
@@ -61,11 +93,30 @@ export function SupportModal() {
       ?.focus();
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const created = submitSupportRequest(form);
-    setSubmittedRef(created.id);
-    setForm((prev) => ({ ...prev, message: "", orderId: "" }));
+    setSubmitError("");
+    setBusy(true);
+    try {
+      const created = await submitSupportRequest({
+        ...form,
+        name: effectiveName,
+        mobile: effectiveMobile,
+        email: effectiveEmail,
+        requestId,
+      });
+      setSubmittedRef(created.id);
+      setRequestId(createRequestUuid());
+      setForm((prev) => ({ ...prev, message: "", orderId: "" }));
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Unable to submit your request. Please retry."
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -163,32 +214,74 @@ export function SupportModal() {
             aria-labelledby="support-history-tab"
           >
             {user ? (
-              supportRequests.length > 0 ? (
-                <div className="space-y-3">
-                  {supportRequests.map((req) => (
-                    <div
-                      key={req.id}
-                      className="rounded-xl border-[1.5px] border-[#111111] bg-white p-4 text-xs space-y-1 shadow-[2px_2px_0_#111111]"
-                    >
-                      <div className="flex justify-between items-center font-bold text-[#111111]">
-                        <span className="zoff-font-mono">{req.id}</span>
-                        <span className="text-[#166534] bg-[#dff1dc] border border-[#111111] px-2.5 py-0.5 rounded-full">
-                          {req.status}
-                        </span>
+              <div className="mt-4 space-y-3">
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4f1891] hover:underline cursor-pointer"
+                    onClick={() => void refreshSupportRequests()}
+                    disabled={supportLoading}
+                  >
+                    <RefreshCw
+                      size={13}
+                      className={supportLoading ? "animate-spin" : ""}
+                    />
+                    Refresh
+                  </button>
+                </div>
+
+                {supportError && (
+                  <div className="customer-auth-error" role="alert">
+                    <p>{supportError}</p>
+                  </div>
+                )}
+
+                {supportLoading && supportRequests.length === 0 ? (
+                  <div className="support-empty">
+                    <Loader2 className="animate-spin text-[#4f1891]" size={24} />
+                    <p>Loading your support requests…</p>
+                  </div>
+                ) : supportRequests.length > 0 ? (
+                  <div className="space-y-3">
+                    {supportRequests.map((req) => (
+                      <div
+                        key={req.id}
+                        className="rounded-xl border border-[#e4dcc9] bg-white p-4 text-xs space-y-2"
+                      >
+                        <div className="flex justify-between items-center gap-2 font-bold text-[#141210]">
+                          <span className="zoff-font-mono truncate">
+                            {req.id}
+                          </span>
+                          <span className="text-[#166534] bg-[#dff1dc] border border-[#138a44]/30 px-2.5 py-0.5 rounded-full shrink-0 capitalize">
+                            {req.status}
+                          </span>
+                        </div>
+                        <p className="text-[#4a4640] whitespace-pre-wrap">
+                          {req.message}
+                        </p>
+                        {req.publicReply && (
+                          <div className="rounded-lg bg-[#f5efe4] border border-[#e4dcc9] p-3 text-[#141210]">
+                            <strong className="block text-[11px] uppercase tracking-wider text-[#4f1891] mb-1">
+                              Farminix Team Reply
+                            </strong>
+                            <p className="whitespace-pre-wrap">
+                              {req.publicReply}
+                            </p>
+                          </div>
+                        )}
                       </div>
-                      <p className="text-[#4a4037]">{req.message}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="support-empty">
-                  <h3>No requests yet</h3>
-                  <p>
-                    Submit a request in the New request tab whenever you need
-                    assistance.
-                  </p>
-                </div>
-              )
+                    ))}
+                  </div>
+                ) : (
+                  <div className="support-empty">
+                    <h3>No requests yet</h3>
+                    <p>
+                      Submit a request in the New request tab whenever you need
+                      assistance.
+                    </p>
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="support-empty">
                 <h3>Keep track of your requests</h3>
@@ -239,7 +332,12 @@ export function SupportModal() {
               </div>
             ) : (
               <form onSubmit={handleSubmit}>
-                <fieldset className="support-form">
+                {submitError && (
+                  <div className="customer-auth-error" role="alert">
+                    <p>{submitError}</p>
+                  </div>
+                )}
+                <fieldset className="support-form" disabled={busy}>
                   <div className="support-fields-row">
                     <label>
                       Your name
@@ -248,7 +346,7 @@ export function SupportModal() {
                         required
                         minLength={2}
                         maxLength={120}
-                        value={form.name}
+                        value={effectiveName}
                         onChange={(e) =>
                           setForm((f) => ({ ...f, name: e.target.value }))
                         }
@@ -262,7 +360,7 @@ export function SupportModal() {
                         required
                         minLength={10}
                         maxLength={24}
-                        value={form.mobile}
+                        value={effectiveMobile}
                         onChange={(e) =>
                           setForm((f) => ({ ...f, mobile: e.target.value }))
                         }
@@ -276,7 +374,7 @@ export function SupportModal() {
                       type="email"
                       autoComplete="email"
                       maxLength={254}
-                      value={form.email}
+                      value={effectiveEmail}
                       onChange={(e) =>
                         setForm((f) => ({ ...f, email: e.target.value }))
                       }
@@ -332,7 +430,14 @@ export function SupportModal() {
                   </label>
 
                   <button type="submit" className="store-button support-submit">
-                    Submit request
+                    {busy ? (
+                      <>
+                        <Loader2 className="animate-spin" size={18} />
+                        Submitting…
+                      </>
+                    ) : (
+                      "Submit request"
+                    )}
                   </button>
                 </fieldset>
               </form>

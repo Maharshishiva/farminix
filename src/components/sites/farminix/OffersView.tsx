@@ -2,21 +2,28 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Filter, RotateCcw, Tag, Timer } from "lucide-react";
-import { OFFERS_PAGE_DATA, PRODUCTS } from "@/lib/farminix/data";
 import { PageHero } from "./PageHero";
 import { PriceFilter } from "./PriceFilter";
 import { ProductCard } from "./ProductCard";
+import { useStore } from "./StoreContext";
 
 export function OffersView() {
-  const data = OFFERS_PAGE_DATA;
+  const { allProducts, siteConfig } = useStore();
+  const data = {
+    heroBadge: siteConfig.offersPage.badge,
+    heroTitle: siteConfig.offersPage.title,
+    heroSubtitle: siteConfig.offersPage.subtitle,
+    promoCode: siteConfig.offersPage.couponCode,
+    countdownHours: siteConfig.offersPage.countdownHours,
+  };
   const offerProducts = useMemo(
     () =>
-      PRODUCTS.filter(
+      allProducts.filter(
         (p) =>
           p.enabled &&
           (p.discountPercentage > 0 || (p.oldPrice > 0 && p.oldPrice > p.price))
       ),
-    []
+    [allProducts]
   );
 
   const absMin = useMemo(

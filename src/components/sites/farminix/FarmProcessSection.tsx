@@ -8,21 +8,21 @@ import { ABOUT_PAGE_DATA } from "@/lib/farminix/data";
 const DISH_CARDS = [
   {
     title: "Spices & Masalas",
-    desc: "Whole red chillies, cloves, cumin & cardamom",
+    desc: "Whole red chillies, cloves, cumin & cardamom pouches",
     href: "/products?category=Spices",
-    image: "/sites/farminix/spices-collection.webp",
+    image: "/sites/farminix/pack-whole-spices.webp",
   },
   {
     title: "Dry Fruits & Nuts",
     desc: "Cashews, almonds, kishmish, pistachios & peanuts",
     href: "/products?category=Dry%20Fruits",
-    image: "/sites/farminix/dry-fruits-collection.webp",
+    image: "/sites/farminix/pack-dry-fruits.webp",
   },
   {
     title: "Dals & Grocery",
-    desc: "Everyday pulses, sugar & kitchen essentials",
+    desc: "Unpolished pulses, sugar & everyday kitchen staples",
     href: "/products?category=Grocery",
-    image: "/sites/farminix/pulses-collection.webp",
+    image: "/sites/farminix/pack-grocery-dal.webp",
   },
 ];
 
@@ -224,20 +224,20 @@ export function FarmProcessSection() {
             </div>
 
             <div className="grid grid-cols-2 gap-3.5">
-              <div className="rounded-2xl overflow-hidden bg-[#ede4d2] aspect-square">
+              <div className="rounded-2xl overflow-hidden bg-[#92e1c7] aspect-square">
                 <img
-                  src="/sites/farminix/chilly-powder.webp"
-                  alt="Farminix Chilly Powder"
+                  src="/sites/farminix/chef-spotlight.webp"
+                  alt="Indian home chef presenting Farminix Whole Spices"
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
-              <div className="rounded-2xl overflow-hidden bg-[#ede4d2] aspect-square mt-4">
+              <div className="rounded-2xl overflow-hidden bg-[#e4d5ff] aspect-square mt-4">
                 <img
-                  src="/sites/farminix/groundnut-oil.webp"
-                  alt="Farminix Groundnut Oil"
+                  src="/sites/farminix/pack-chilly-powder.webp"
+                  alt="Farminix Red Chilly Powder Pouch"
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-center"
                 />
               </div>
             </div>

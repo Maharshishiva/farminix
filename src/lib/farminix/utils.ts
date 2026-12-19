@@ -25,35 +25,37 @@ export function toWebpAssetPath(assetPath: string): string {
 export function getCategoryFallbackImage(category: string): string {
   switch (category) {
     case "Powders":
+      return "/sites/farminix/pack-powders-duo.webp";
     case "Spices":
-      return "/sites/farminix/cat_masala.webp";
+      return "/sites/farminix/pack-whole-spices.webp";
     case "Dry Fruits":
+      return "/sites/farminix/pack-dry-fruits.webp";
     case "Grocery":
-      return "/sites/farminix/cat_dals.webp";
+      return "/sites/farminix/pack-grocery-dal.webp";
     case "Oils":
-      return "/sites/farminix/cat_oils.webp";
+      return "/sites/farminix/pack-groundnut-oil.webp";
     default:
-      return "/sites/farminix/cat_household.webp";
+      return "/sites/farminix/pack-rice-studio.webp";
   }
 }
 
 export function getCategoryWheelImage(categoryId: string, explicitImage?: string): string {
   if (explicitImage) return toWebpAssetPath(explicitImage);
   const map: Record<string, string> = {
-    powders: "/sites/farminix/chilly-powder.webp",
-    spices: "/sites/farminix/spices-collection.webp",
-    "dry-fruits": "/sites/farminix/dry-fruits-collection.webp",
-    grocery: "/sites/farminix/pulses-collection.webp",
-    oils: "/sites/farminix/groundnut-oil.webp",
-    rice: "/sites/farminix/cat_rice.webp",
-    "rice-grains": "/sites/farminix/cat_rice.webp",
-    dals: "/sites/farminix/cat_dals.webp",
+    powders: "/sites/farminix/pack-powders-duo.webp",
+    spices: "/sites/farminix/pack-whole-spices.webp",
+    "dry-fruits": "/sites/farminix/pack-dry-fruits.webp",
+    grocery: "/sites/farminix/pack-grocery-dal.webp",
+    oils: "/sites/farminix/pack-groundnut-oil.webp",
+    rice: "/sites/farminix/pack-rice-studio.webp",
+    "rice-grains": "/sites/farminix/pack-rice-studio.webp",
+    dals: "/sites/farminix/pack-grocery-dal.webp",
     atta: "/sites/farminix/cat_atta.webp",
     household: "/sites/farminix/cat_household.webp",
     snacks: "/sites/farminix/cat_snacks.webp",
-    masala: "/sites/farminix/cat_masala.webp",
+    masala: "/sites/farminix/pack-chilly-powder.webp",
   };
-  return map[categoryId] || "/sites/farminix/cat_rice.webp";
+  return map[categoryId] || "/sites/farminix/pack-rice-studio.webp";
 }
 
 export function getWeightMultiplier(weight: string): number {

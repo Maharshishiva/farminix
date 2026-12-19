@@ -14,21 +14,21 @@ export function BrandPromiseSection() {
           {/* Left Tilted Photo Cards + Handwritten Caveat Note */}
           <div className="relative flex items-center justify-center py-6">
             <div className="relative w-full max-w-[440px]">
-              <div className="w-[74%] aspect-[4/5] rounded-[22px] overflow-hidden border border-[#e4dcc9] bg-[#ffdf23] p-5 -rotate-3 shadow-[0_24px_50px_-24px_rgba(20,18,16,0.3)] flex items-center justify-center">
+              <div className="w-[74%] aspect-[4/5] rounded-[22px] overflow-hidden border border-[#e4dcc9] bg-[#feda20] -rotate-3 shadow-[0_24px_50px_-24px_rgba(20,18,16,0.32)]">
                 <img
-                  src="/sites/farminix/farminix_rice_front.webp"
-                  alt="Farminix Family Choice Rice 26 Kg"
+                  src="/sites/farminix/promise-ambassador.webp"
+                  alt="Everyday Indian home cook holding Farminix Spices and Family Choice Rice"
                   loading="lazy"
-                  className="h-full w-auto object-contain drop-shadow-xl"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
 
-              <div className="absolute -bottom-4 right-0 w-[56%] aspect-square rounded-[20px] overflow-hidden border-4 border-[#fbf7ee] rotate-3 shadow-[0_22px_44px_-22px_rgba(20,18,16,0.38)] bg-[#f5efe4]">
+              <div className="absolute -bottom-4 right-0 w-[56%] aspect-square rounded-[20px] overflow-hidden border-4 border-[#fbf7ee] rotate-3 shadow-[0_22px_44px_-22px_rgba(20,18,16,0.38)] bg-[#e4d5ff]">
                 <img
-                  src="/sites/farminix/farminix_rice_back.webp"
-                  alt="Farminix Family Choice Rice nutrition & traceability"
+                  src="/sites/farminix/pack-powders-duo.webp"
+                  alt="Farminix Turmeric Powder and Red Chilly Powder pouches"
                   loading="lazy"
-                  className="w-full h-full object-contain p-3 bg-[#fff9dc]"
+                  className="w-full h-full object-cover object-center"
                 />
               </div>
 

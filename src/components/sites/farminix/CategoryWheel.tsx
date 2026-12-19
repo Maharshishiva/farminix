@@ -3,28 +3,32 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { CATEGORIES, CATEGORY_SECTION_CONFIG } from "@/lib/farminix/data";
 import { getCategoryWheelImage } from "@/lib/farminix/utils";
+import { useStore } from "./StoreContext";
 
-/* Exact Zoff .range-card pastel rainbow (burnt orange swapped -> Farminix purple) */
+/* Exact Zoff .range-card pastel rainbow aligned to Farminix studio pack backdrops */
 const RANGE_COLORS = [
   { cardBg: "#d6edff", edge: "#233f8f" },
-  { cardBg: "#f1e9fb", edge: "#4f1891" },
-  { cardBg: "#d2f5df", edge: "#073026" },
+  { cardBg: "#e4d5ff", edge: "#4f1891" },
+  { cardBg: "#d2f5df", edge: "#138a44" },
+  { cardBg: "#dcd0fa", edge: "#4f1891" },
+  { cardBg: "#c9f4e4", edge: "#124227" },
   { cardBg: "#ffd0cf", edge: "#853932" },
-  { cardBg: "#e4d5ff", edge: "#47216e" },
-  { cardBg: "#c7f0ff", edge: "#004758" },
 ];
 
 export function CategoryWheel() {
-  const shelfCategories = CATEGORIES.filter((c) => c.enabled).map((cat) => ({
-    id: cat.id,
-    name: cat.name,
-    image: getCategoryWheelImage(cat.id, cat.image),
-    items: cat.items || [],
-  }));
+  const { allCategories, siteConfig } = useStore();
+  const sectionCfg = siteConfig.categorySection;
+  const shelfCategories = allCategories
+    .filter((c) => c.enabled)
+    .map((cat) => ({
+      id: cat.id,
+      name: cat.name,
+      image: getCategoryWheelImage(cat.id, cat.image),
+      items: cat.items || [],
+    }));
 
-  if (!CATEGORY_SECTION_CONFIG.enabled || shelfCategories.length === 0) {
+  if (!sectionCfg.enabled || shelfCategories.length === 0) {
     return null;
   }
 
@@ -47,15 +51,15 @@ export function CategoryWheel() {
               Find your <em>staple.</em>
             </h2>
             <p className="mt-3 text-[17px] text-[#3d3833] max-w-xl leading-[1.5]">
-              {CATEGORY_SECTION_CONFIG.subtitle}
+              {sectionCfg.subtitle}
             </p>
           </div>
 
           <Link
-            href={CATEGORY_SECTION_CONFIG.seeAllUrl}
+            href={sectionCfg.seeAllUrl}
             className="zh-textlink self-start md:self-auto"
           >
-            <span>{CATEGORY_SECTION_CONFIG.seeAllText}</span>
+            <span>{sectionCfg.seeAllText}</span>
             <ArrowRight size={15} />
           </Link>
         </div>

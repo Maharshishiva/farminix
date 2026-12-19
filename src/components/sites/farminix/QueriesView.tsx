@@ -1,12 +1,24 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { CheckCircle2, MessageCircle, ShieldCheck } from "lucide-react";
-import { QUERIES_PAGE_DATA } from "@/lib/farminix/data";
+import { CheckCircle2, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
+import { customerApi } from "@/lib/farminix/customerApi";
 import { PageHero } from "./PageHero";
+import { useStore } from "./StoreContext";
+
+function createRequestUuid() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
 
 export function QueriesView() {
-  const data = QUERIES_PAGE_DATA;
+  const { siteConfig } = useStore();
+  const data = siteConfig.queriesPage;
   const [form, setForm] = useState({
     name: "",
     mobile: "",
@@ -14,15 +26,42 @@ export function QueriesView() {
     kind: "query",
     message: "",
   });
+  const [requestId, setRequestId] = useState(() => createRequestUuid());
   const [referenceId, setReferenceId] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const inputClass =
-    "w-full mt-1.5 rounded-xl border border-[#e4dcc9]/30 bg-white px-4 py-3 text-sm text-[#141210] focus:border-[#141210] focus:border-[#e4dcc9] outline-none transition";
+    "w-full mt-1.5 rounded-xl border border-[#e4dcc9] bg-white px-4 py-3 text-sm text-[#141210] focus:border-[#4f1891] outline-none transition";
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const id = `ENQ-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    setReferenceId(id);
+    setErrorMsg("");
+    setBusy(true);
+    try {
+      const res = await customerApi<{ id: string }>("/api/site-config/queries", {
+        method: "POST",
+        body: JSON.stringify({
+          requestId,
+          source: "enquiry",
+          name: form.name.trim(),
+          mobile: form.mobile.trim(),
+          email: form.email.trim(),
+          kind: form.kind,
+          message: form.message.trim(),
+        }),
+      });
+      setReferenceId(res.id);
+      setRequestId(createRequestUuid());
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Unable to send your enquiry. Please try again."
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -74,6 +113,7 @@ export function QueriesView() {
                   className="mt-6 text-[#4f1891] font-extrabold underline cursor-pointer"
                   onClick={() => {
                     setReferenceId("");
+                    setErrorMsg("");
                     setForm({
                       name: "",
                       mobile: "",
@@ -98,6 +138,12 @@ export function QueriesView() {
                   size={26}
                 />
               </div>
+
+              {errorMsg && (
+                <div className="customer-auth-error" role="alert">
+                  <p>{errorMsg}</p>
+                </div>
+              )}
 
               <div className="grid sm:grid-cols-2 gap-5">
                 <label className="text-sm font-bold text-[#141210]">
@@ -181,9 +227,17 @@ export function QueriesView() {
 
               <button
                 type="submit"
+                disabled={busy}
                 className="store-button w-full sm:w-auto px-8 cursor-pointer"
               >
-                {data.submitLabel}
+                {busy ? (
+                  <>
+                    <Loader2 className="animate-spin" size={16} />
+                    Sending…
+                  </>
+                ) : (
+                  data.submitLabel
+                )}
               </button>
             </form>
           )}

@@ -2,7 +2,9 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -10,6 +12,8 @@ import React, {
 import { useRouter } from "next/navigation";
 import type {
   CartItem,
+  CategoryItem,
+  CouponConfig,
   CustomerUser,
   DeliveryAddress,
   OrderItem,
@@ -20,35 +24,55 @@ import type {
 } from "@/types/farminix";
 import {
   CART_CONFIG,
+  CATEGORIES,
   PRODUCTS,
   SOCIAL_FEED_DEFAULTS,
 } from "@/lib/farminix/data";
+import {
+  mergeSiteConfig,
+  type SiteConfigState,
+} from "@/lib/farminix/siteConfigTypes";
+import { customerApi, CustomerApiError } from "@/lib/farminix/customerApi";
 import { toWebpAssetPath } from "@/lib/farminix/utils";
 
-export type AuthPromptReason = "account" | "checkout" | "orders" | "support";
-
-interface StoredAccount {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  password: string;
+export interface StoreCartConfig {
+  couponsEnabled: boolean;
+  handlingFee: number;
+  deliveryFee: number;
+  freeDeliveryThreshold: number;
+  coupons: CouponConfig[];
 }
+
+const DEFAULT_CART_CONFIG: StoreCartConfig = {
+  couponsEnabled: CART_CONFIG.couponsEnabled,
+  handlingFee: CART_CONFIG.handlingFee,
+  deliveryFee: CART_CONFIG.deliveryFee,
+  freeDeliveryThreshold: CART_CONFIG.freeDeliveryThreshold,
+  coupons: CART_CONFIG.coupons,
+};
+
+export type AuthPromptReason = "account" | "checkout" | "orders" | "support";
 
 interface PersistedStoreState {
   cart: CartItem[];
   wishlist: string[];
   appliedCoupon: string;
-  user: CustomerUser | null;
-  addresses: DeliveryAddress[];
-  orders: OrderItem[];
-  supportRequests: SupportRequest[];
   recentIds: string[];
   socialUrls: SocialFeedUrls;
 }
 
+interface PlaceOrderPayment {
+  method: "COD" | "RAZORPAY";
+  razorpay_order_id?: string;
+  razorpay_payment_id?: string;
+  razorpay_signature?: string;
+}
+
 interface StoreContextValue {
   allProducts: Product[];
+  allCategories: CategoryItem[];
+  siteConfig: SiteConfigState;
+  cartConfig: StoreCartConfig;
   cart: CartItem[];
   wishlist: string[];
   isCartOpen: boolean;
@@ -70,6 +94,7 @@ interface StoreContextValue {
   clearCart: () => void;
   toggleWishlist: (productId: string) => void;
   user: CustomerUser | null;
+  authReady: boolean;
   authModalReason: AuthPromptReason | null;
   openAuthModal: (reason: AuthPromptReason) => void;
   closeAuthModal: () => void;
@@ -80,35 +105,45 @@ interface StoreContextValue {
     phone: string;
     password: string;
   }) => Promise<void>;
-  logoutCustomer: () => void;
+  logoutCustomer: () => Promise<void>;
   isSupportOpen: boolean;
   setIsSupportOpen: (open: boolean) => void;
   supportRequests: SupportRequest[];
+  supportLoading: boolean;
+  supportError: string;
+  refreshSupportRequests: () => Promise<void>;
   submitSupportRequest: (data: {
+    requestId: string;
     name: string;
     mobile: string;
     email: string;
     kind: "complaint" | "query" | "compliance";
     orderId?: string;
     message: string;
-  }) => SupportRequest;
+  }) => Promise<{ id: string }>;
   addresses: DeliveryAddress[];
   saveAddress: (
     address: Omit<DeliveryAddress, "id">,
     existingId?: string
-  ) => DeliveryAddress;
-  deleteAddress: (id: string) => void;
-  setDefaultAddress: (id: string) => void;
+  ) => Promise<DeliveryAddress>;
+  deleteAddress: (id: string) => Promise<void>;
+  setDefaultAddress: (id: string) => Promise<void>;
   orders: OrderItem[];
+  ordersLoading: boolean;
+  ordersError: string;
+  ordersNextCursor: number | null;
+  refreshOrders: (cursor?: number) => Promise<void>;
   placeOrder: (params: {
+    requestId: string;
     address: DeliveryAddress;
-    paymentMethod: string;
+    payment: PlaceOrderPayment;
     deliverySlot: string;
-    deliveryFee: number;
-  }) => OrderItem;
+    expectedAmount: number;
+  }) => Promise<OrderItem>;
   recentIds: string[];
   recordRecentlyViewed: (productId: string) => void;
   socialUrls: SocialFeedUrls;
+  refreshSiteConfig: () => Promise<void>;
   updateSocialUrl: (platform: SocialPlatformKey, url: string) => void;
   resetSocialUrls: () => void;
   beginCheckout: () => void;
@@ -124,11 +159,6 @@ const STORAGE_KEYS = {
   cart: "farminix_clone_cart_v1",
   wishlist: "farminix_clone_wishlist_v1",
   coupon: "farminix_clone_coupon_v1",
-  accounts: "farminix_clone_accounts_v1",
-  session: "farminix_clone_session_v1",
-  addresses: "farminix_clone_addresses_v1",
-  orders: "farminix_clone_orders_v1",
-  support: "farminix_clone_support_v1",
   recent: "farminix_recently_viewed",
   socialUrls: "farminix_clone_social_urls_v1",
 };
@@ -137,10 +167,6 @@ const EMPTY_SNAPSHOT: PersistedStoreState = {
   cart: [],
   wishlist: [],
   appliedCoupon: "",
-  user: null,
-  addresses: [],
-  orders: [],
-  supportRequests: [],
   recentIds: [],
   socialUrls: SOCIAL_FEED_DEFAULTS,
 };
@@ -176,6 +202,14 @@ function normalizeCartItemMedia(item: CartItem): CartItem {
   };
 }
 
+function normalizeOrder(raw: OrderItem): OrderItem {
+  return {
+    ...raw,
+    createdAt: raw.createdAt || raw.date || new Date().toISOString(),
+    items: (raw.items || []).map(normalizeCartItemMedia),
+  };
+}
+
 function getClientSnapshot(): PersistedStoreState {
   if (!cachedClientSnapshot) {
     cachedClientSnapshot = {
@@ -184,13 +218,6 @@ function getClientSnapshot(): PersistedStoreState {
       ),
       wishlist: readJson<string[]>(STORAGE_KEYS.wishlist, []),
       appliedCoupon: readJson<string>(STORAGE_KEYS.coupon, ""),
-      user: readJson<CustomerUser | null>(STORAGE_KEYS.session, null),
-      addresses: readJson<DeliveryAddress[]>(STORAGE_KEYS.addresses, []),
-      orders: readJson<OrderItem[]>(STORAGE_KEYS.orders, []).map((order) => ({
-        ...order,
-        items: order.items.map(normalizeCartItemMedia),
-      })),
-      supportRequests: readJson<SupportRequest[]>(STORAGE_KEYS.support, []),
       recentIds: readJson<string[]>(STORAGE_KEYS.recent, []),
       socialUrls: {
         ...SOCIAL_FEED_DEFAULTS,
@@ -226,14 +253,6 @@ function updatePersistedState(
   if (next.appliedCoupon !== prev.appliedCoupon) {
     writeJson(STORAGE_KEYS.coupon, next.appliedCoupon);
   }
-  if (next.user !== prev.user) writeJson(STORAGE_KEYS.session, next.user);
-  if (next.addresses !== prev.addresses) {
-    writeJson(STORAGE_KEYS.addresses, next.addresses);
-  }
-  if (next.orders !== prev.orders) writeJson(STORAGE_KEYS.orders, next.orders);
-  if (next.supportRequests !== prev.supportRequests) {
-    writeJson(STORAGE_KEYS.support, next.supportRequests);
-  }
   if (next.recentIds !== prev.recentIds) {
     writeJson(STORAGE_KEYS.recent, next.recentIds);
   }
@@ -257,17 +276,166 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     useState<AuthPromptReason | null>(null);
   const [isSupportOpen, setIsSupportOpen] = useState(false);
 
-  const {
-    cart,
-    wishlist,
-    appliedCoupon,
-    user,
-    addresses,
-    orders,
-    supportRequests,
-    recentIds,
-    socialUrls,
-  } = state;
+  const [user, setUser] = useState<CustomerUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [serverProducts, setServerProducts] = useState<Product[] | null>(null);
+  const [serverCategories, setServerCategories] = useState<CategoryItem[] | null>(
+    null
+  );
+  const [siteConfig, setSiteConfig] = useState<SiteConfigState>(() =>
+    mergeSiteConfig(null)
+  );
+  const [cartConfig, setCartConfig] =
+    useState<StoreCartConfig>(DEFAULT_CART_CONFIG);
+  const [orders, setOrders] = useState<OrderItem[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState("");
+  const [ordersNextCursor, setOrdersNextCursor] = useState<number | null>(null);
+  const [supportRequests, setSupportRequests] = useState<SupportRequest[]>([]);
+  const [supportLoading, setSupportLoading] = useState(false);
+  const [supportError, setSupportError] = useState("");
+
+  const { cart, wishlist, appliedCoupon, recentIds, socialUrls } = state;
+  const allProducts = serverProducts ?? PRODUCTS;
+  const allCategories = serverCategories ?? CATEGORIES;
+  const addresses = useMemo(() => user?.addresses || [], [user]);
+
+  const applyConfigPayload = useCallback(
+    (cfg?: Partial<SiteConfigState> | null) => {
+      if (!cfg) return;
+      const merged = mergeSiteConfig(cfg);
+      setSiteConfig(merged);
+      if (Array.isArray(cfg.products) && cfg.products.length > 0) {
+        setServerProducts(cfg.products);
+      }
+      if (Array.isArray(cfg.categories) && cfg.categories.length > 0) {
+        setServerCategories(cfg.categories);
+      }
+      if (cfg.cart) {
+        setCartConfig({
+          couponsEnabled:
+            cfg.cart.couponsEnabled ?? DEFAULT_CART_CONFIG.couponsEnabled,
+          handlingFee: Number(
+            cfg.cart.handlingFee ?? DEFAULT_CART_CONFIG.handlingFee
+          ),
+          deliveryFee: Number(
+            cfg.cart.deliveryFee ?? DEFAULT_CART_CONFIG.deliveryFee
+          ),
+          freeDeliveryThreshold: Number(
+            cfg.cart.freeDeliveryThreshold ??
+              DEFAULT_CART_CONFIG.freeDeliveryThreshold
+          ),
+          coupons: Array.isArray(cfg.cart.coupons)
+            ? cfg.cart.coupons
+            : DEFAULT_CART_CONFIG.coupons,
+        });
+      }
+      if (cfg.socialUrls) {
+        updatePersistedState((prev) => ({
+          ...prev,
+          socialUrls: {
+            ...SOCIAL_FEED_DEFAULTS,
+            ...cfg.socialUrls,
+          },
+        }));
+      }
+    },
+    []
+  );
+
+  const refreshSiteConfig = useCallback(async () => {
+    try {
+      const data = await customerApi<{
+        config?: Partial<SiteConfigState> | null;
+      }>("/api/site-config");
+      applyConfigPayload(data.config);
+    } catch {
+      // Keep local defaults if config fetch fails
+    }
+  }, [applyConfigPayload]);
+
+  useEffect(() => {
+    let active = true;
+    customerApi<{
+      authenticated: boolean;
+      user: CustomerUser | null;
+    }>("/api/customer-auth")
+      .then((data) => {
+        if (active) setUser(data.authenticated ? data.user : null);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setAuthReady(true);
+      });
+
+    customerApi<{
+      config?: Partial<SiteConfigState> | null;
+    }>("/api/site-config")
+      .then((data) => {
+        if (active) applyConfigPayload(data.config);
+      })
+      .catch(() => {
+        // Keep local defaults if config fetch fails
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [applyConfigPayload]);
+
+  const refreshOrders = useCallback(async (cursor = 0) => {
+    setOrdersLoading(true);
+    setOrdersError("");
+    try {
+      const data = await customerApi<{
+        orders: OrderItem[];
+        nextCursor: number | null;
+      }>(`/api/customer-orders?cursor=${cursor}`);
+      const normalized = data.orders.map(normalizeOrder);
+      setOrders((prev) => (cursor > 0 ? [...prev, ...normalized] : normalized));
+      setOrdersNextCursor(data.nextCursor);
+    } catch (err) {
+      if (err instanceof CustomerApiError && err.status === 401) {
+        setUser(null);
+        setOrders([]);
+        setOrdersNextCursor(null);
+        setOrdersError("Your session expired. Please log in again.");
+      } else {
+        setOrdersError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load your order history. Please try again."
+        );
+      }
+    } finally {
+      setOrdersLoading(false);
+    }
+  }, []);
+
+  const refreshSupportRequests = useCallback(async () => {
+    setSupportLoading(true);
+    setSupportError("");
+    try {
+      const data = await customerApi<{ enquiries: SupportRequest[] }>(
+        "/api/site-config/queries?mine=1"
+      );
+      setSupportRequests(data.enquiries || []);
+    } catch (err) {
+      if (err instanceof CustomerApiError && err.status === 401) {
+        setUser(null);
+        setSupportRequests([]);
+      }
+      setSupportError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load your support requests."
+      );
+    } finally {
+      setSupportLoading(false);
+    }
+  }, []);
 
   const addToCart = (
     product: Product,
@@ -376,13 +544,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const activeCouponObj = useMemo(
     () =>
-      CART_CONFIG.coupons.find(
-        (c) =>
-          c.enabled &&
-          appliedCoupon &&
-          c.code.toUpperCase() === appliedCoupon.toUpperCase()
-      ),
-    [appliedCoupon]
+      cartConfig.couponsEnabled
+        ? cartConfig.coupons.find(
+            (c) =>
+              c.enabled &&
+              appliedCoupon &&
+              c.code.toUpperCase() === appliedCoupon.toUpperCase()
+          )
+        : undefined,
+    [appliedCoupon, cartConfig]
   );
 
   const cartDiscount = useMemo(() => {
@@ -404,7 +574,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!code) {
       return { ok: false, message: "Please enter a coupon code." };
     }
-    const found = CART_CONFIG.coupons.find(
+    if (!cartConfig.couponsEnabled) {
+      return { ok: false, message: "Coupons are currently disabled." };
+    }
+    const found = cartConfig.coupons.find(
       (c) => c.enabled && c.code.toUpperCase() === code
     );
     if (!found) {
@@ -435,70 +608,57 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   const loginCustomer = async (email: string, password: string) => {
-    const normalizedEmail = email.trim().toLowerCase();
-    const accounts = readJson<StoredAccount[]>(STORAGE_KEYS.accounts, []);
-    const match = accounts.find(
-      (acc) => acc.email.toLowerCase() === normalizedEmail
-    );
-    if (!match) {
-      const err = new Error(
-        "No Farminix account exists with this email address."
-      ) as Error & { code?: string };
-      err.code = "ACCOUNT_NOT_FOUND";
-      throw err;
-    }
-    if (match.password !== password) {
-      throw new Error("Incorrect email or password. Please try again.");
-    }
-    updatePersistedState((prev) => ({
-      ...prev,
-      user: {
-        id: match.id,
-        name: match.name,
-        email: match.email,
-        phone: match.phone,
-      },
-    }));
+    const data = await customerApi<{
+      authenticated: boolean;
+      user: CustomerUser;
+    }>("/api/customer-auth", {
+      method: "POST",
+      body: JSON.stringify({
+        action: "login",
+        email: email.trim().toLowerCase(),
+        password,
+      }),
+    });
+    setUser(data.user);
+    setAuthReady(true);
     setAuthModalReason(null);
   };
 
-  const registerCustomer = async (data: {
+  const registerCustomer = async (payload: {
     name: string;
     email: string;
     phone: string;
     password: string;
   }) => {
-    const accounts = readJson<StoredAccount[]>(STORAGE_KEYS.accounts, []);
-    const normalizedEmail = data.email.trim().toLowerCase();
-    if (accounts.some((a) => a.email.toLowerCase() === normalizedEmail)) {
-      throw new Error("An account with this email already exists.");
-    }
-    const created: StoredAccount = {
-      id: `cust-${Date.now().toString(36)}`,
-      name: data.name.trim(),
-      email: normalizedEmail,
-      phone: data.phone.trim(),
-      password: data.password,
-    };
-    writeJson(STORAGE_KEYS.accounts, [...accounts, created]);
-    updatePersistedState((prev) => ({
-      ...prev,
-      user: {
-        id: created.id,
-        name: created.name,
-        email: created.email,
-        phone: created.phone,
-      },
-    }));
+    const data = await customerApi<{
+      authenticated: boolean;
+      user: CustomerUser;
+    }>("/api/customer-auth", {
+      method: "POST",
+      body: JSON.stringify({
+        action: "register",
+        name: payload.name.trim(),
+        email: payload.email.trim().toLowerCase(),
+        phone: payload.phone.replace(/\D/g, ""),
+        password: payload.password,
+      }),
+    });
+    setUser(data.user);
+    setAuthReady(true);
     setAuthModalReason(null);
   };
 
-  const logoutCustomer = () => {
-    updatePersistedState((prev) => ({ ...prev, user: null }));
+  const logoutCustomer = async () => {
+    await customerApi("/api/customer-auth", { method: "DELETE" });
+    setUser(null);
+    setOrders([]);
+    setOrdersNextCursor(null);
+    setSupportRequests([]);
     setAuthModalReason(null);
   };
 
-  const submitSupportRequest = (data: {
+  const submitSupportRequest = async (data: {
+    requestId: string;
     name: string;
     mobile: string;
     email: string;
@@ -506,25 +666,38 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     orderId?: string;
     message: string;
   }) => {
-    const req: SupportRequest = {
-      id: `SUP-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
-      name: data.name.trim(),
-      mobile: data.mobile.trim(),
-      email: data.email.trim(),
-      kind: data.kind,
-      orderId: data.orderId?.trim() || undefined,
-      message: data.message.trim(),
-      createdAt: new Date().toISOString(),
-      status: "Received",
-    };
-    updatePersistedState((prev) => ({
-      ...prev,
-      supportRequests: [req, ...prev.supportRequests],
-    }));
-    return req;
+    const res = await customerApi<{ id: string }>("/api/site-config/queries", {
+      method: "POST",
+      body: JSON.stringify({
+        requestId: data.requestId,
+        source: "support",
+        name: data.name.trim(),
+        mobile: data.mobile.trim(),
+        email: data.email.trim(),
+        kind: data.kind,
+        orderId: data.orderId?.trim() || undefined,
+        message: data.message.trim(),
+      }),
+    });
+    if (user) {
+      void refreshSupportRequests();
+    }
+    return res;
   };
 
-  const saveAddress = (
+  const persistAddresses = async (nextAddresses: DeliveryAddress[]) => {
+    const data = await customerApi<{ user: CustomerUser }>(
+      "/api/customer-auth",
+      {
+        method: "PUT",
+        body: JSON.stringify({ addresses: nextAddresses }),
+      }
+    );
+    setUser(data.user);
+    return data.user.addresses || nextAddresses;
+  };
+
+  const saveAddress = async (
     address: Omit<DeliveryAddress, "id">,
     existingId?: string
   ) => {
@@ -532,86 +705,82 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ...address,
       id: existingId || `addr-${Date.now().toString(36)}`,
     };
-    updatePersistedState((prev) => {
-      if (existingId) {
-        const nextAddresses = prev.addresses.map((a) => {
-          if (a.id === existingId) {
-            saved = { ...a, ...address, id: existingId };
-            return saved;
-          }
-          return address.isDefault ? { ...a, isDefault: false } : a;
-        });
-        return { ...prev, addresses: nextAddresses };
-      }
+    let nextAddresses: DeliveryAddress[];
+    if (existingId) {
+      nextAddresses = addresses.map((a) => {
+        if (a.id === existingId) {
+          saved = { ...a, ...address, id: existingId };
+          return saved;
+        }
+        return address.isDefault ? { ...a, isDefault: false } : a;
+      });
+    } else {
       const created: DeliveryAddress = {
         ...address,
         id: saved.id,
         isDefault:
-          prev.addresses.length === 0 ? true : Boolean(address.isDefault),
+          addresses.length === 0 ? true : Boolean(address.isDefault),
       };
       saved = created;
-      return {
-        ...prev,
-        addresses: created.isDefault
-          ? [
-              ...prev.addresses.map((a) => ({ ...a, isDefault: false })),
-              created,
-            ]
-          : [...prev.addresses, created],
-      };
-    });
+      nextAddresses = created.isDefault
+        ? [...addresses.map((a) => ({ ...a, isDefault: false })), created]
+        : [...addresses, created];
+    }
+    await persistAddresses(nextAddresses);
     return saved;
   };
 
-  const deleteAddress = (id: string) => {
-    updatePersistedState((prev) => {
-      const filtered = prev.addresses.filter((a) => a.id !== id);
-      if (filtered.length > 0 && !filtered.some((a) => a.isDefault)) {
-        filtered[0] = { ...filtered[0], isDefault: true };
-      }
-      return { ...prev, addresses: filtered };
-    });
+  const deleteAddress = async (id: string) => {
+    const filtered = addresses.filter((a) => a.id !== id);
+    if (filtered.length > 0 && !filtered.some((a) => a.isDefault)) {
+      filtered[0] = { ...filtered[0], isDefault: true };
+    }
+    await persistAddresses(filtered);
   };
 
-  const setDefaultAddress = (id: string) => {
-    updatePersistedState((prev) => ({
-      ...prev,
-      addresses: prev.addresses.map((a) => ({ ...a, isDefault: a.id === id })),
-    }));
+  const setDefaultAddress = async (id: string) => {
+    const updated = addresses.map((a) => ({ ...a, isDefault: a.id === id }));
+    await persistAddresses(updated);
   };
 
-  const placeOrder = (params: {
+  const placeOrder = async (params: {
+    requestId: string;
     address: DeliveryAddress;
-    paymentMethod: string;
+    payment: PlaceOrderPayment;
     deliverySlot: string;
-    deliveryFee: number;
+    expectedAmount: number;
   }) => {
-    const handlingFee = CART_CONFIG.handlingFee;
-    const finalAmount = Math.max(
-      0,
-      cartSubtotal - cartDiscount + params.deliveryFee + handlingFee
+    const data = await customerApi<{ order: OrderItem }>(
+      "/api/site-config/orders",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          requestId: params.requestId,
+          items: cart.map((item) => ({
+            productId: item.product.id,
+            quantity: item.quantity,
+            selectedWeight: item.selectedWeight,
+          })),
+          address: params.address,
+          payment: params.payment,
+          couponCode: appliedCoupon || undefined,
+          deliverySlot: params.deliverySlot,
+          expectedAmount: params.expectedAmount,
+        }),
+      }
     );
-    const newOrder: OrderItem = {
-      id: `FMX-${Date.now().toString().slice(-6)}`,
-      createdAt: new Date().toISOString(),
-      status: "Confirmed",
-      items: [...cart],
-      totalAmount: cartSubtotal,
-      discount: cartDiscount,
-      deliveryFee: params.deliveryFee,
-      handlingFee,
-      finalAmount,
-      paymentMethod: params.paymentMethod,
-      deliveryAddress: params.address,
-      deliverySlot: params.deliverySlot,
-    };
+    const created = normalizeOrder(data.order);
+    setOrders((prev) => [
+      created,
+      ...prev.filter((o) => o.id !== created.id),
+    ]);
     updatePersistedState((prev) => ({
       ...prev,
-      orders: [newOrder, ...prev.orders],
       cart: [],
       appliedCoupon: "",
     }));
-    return newOrder;
+    void refreshSiteConfig();
+    return created;
   };
 
   const updateSocialUrl = (platform: SocialPlatformKey, url: string) => {
@@ -639,7 +808,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <StoreContext.Provider
       value={{
-        allProducts: PRODUCTS,
+        allProducts,
+        allCategories,
+        siteConfig,
+        cartConfig,
         cart,
         wishlist,
         isCartOpen,
@@ -653,6 +825,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         toggleWishlist,
         user,
+        authReady,
         authModalReason,
         openAuthModal,
         closeAuthModal,
@@ -662,16 +835,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         isSupportOpen,
         setIsSupportOpen,
         supportRequests,
+        supportLoading,
+        supportError,
+        refreshSupportRequests,
         submitSupportRequest,
         addresses,
         saveAddress,
         deleteAddress,
         setDefaultAddress,
         orders,
+        ordersLoading,
+        ordersError,
+        ordersNextCursor,
+        refreshOrders,
         placeOrder,
         recentIds,
         recordRecentlyViewed,
         socialUrls,
+        refreshSiteConfig,
         updateSocialUrl,
         resetSocialUrls,
         beginCheckout,

@@ -10,13 +10,15 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { CART_CONFIG, SITE_HEADER_CONFIG } from "@/lib/farminix/data";
+import { SITE_HEADER_CONFIG } from "@/lib/farminix/data";
 import { getCategoryFallbackImage } from "@/lib/farminix/utils";
 import { useStore } from "./StoreContext";
 
 export function CartDrawer() {
   const {
     cart,
+    cartConfig,
+    siteConfig,
     isCartOpen,
     setIsCartOpen,
     updateQuantity,
@@ -39,7 +41,7 @@ export function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const matchedCoupon = CART_CONFIG.coupons.find(
+  const matchedCoupon = cartConfig.coupons.find(
     (c) => c.enabled && c.code.toUpperCase() === appliedCoupon.toUpperCase()
   );
 
@@ -106,14 +108,14 @@ export function CartDrawer() {
                   A little empty. For now.
                 </h3>
                 <p className="zoff-font-serif italic text-xl text-[#4a4640] mt-2 max-w-xs">
-                  {CART_CONFIG.emptyCartSubtitle}
+                  {siteConfig.cart.emptyCartSubtitle}
                 </p>
                 <button
                   type="button"
                   onClick={() => setIsCartOpen(false)}
                   className="zh-btn mt-6"
                 >
-                  {CART_CONFIG.emptyCartButtonText}
+                  {siteConfig.cart.emptyCartButtonText}
                 </button>
               </div>
             ) : (
@@ -213,7 +215,7 @@ export function CartDrawer() {
                   ))}
                 </div>
 
-                {CART_CONFIG.couponsEnabled && (
+                {cartConfig.couponsEnabled && (
                   <div className="pt-2">
                     <form onSubmit={handleApplyCoupon} className="flex gap-2">
                       <div className="relative flex-1 min-w-0">
