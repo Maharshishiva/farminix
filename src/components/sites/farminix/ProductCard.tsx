@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
+import { Heart, Minus, Plus } from "lucide-react";
 import type { Product } from "@/types/farminix";
 import {
   getCategoryFallbackImage,
@@ -40,15 +40,24 @@ export function ProductCard({
     router.push(`/product/${slugifyProduct(product.name)}`);
 
   const categorySlug = product.category.toLowerCase().replace(/[^a-z]+/g, "-");
+  const reviewCount = product.reviewsList?.filter(
+    (r) => r.enabled !== false
+  ).length;
+  const avgRating =
+    reviewCount > 0
+      ? (
+          product.reviewsList
+            .filter((r) => r.enabled !== false)
+            .reduce((sum, r) => sum + r.rating, 0) / reviewCount
+        ).toFixed(1)
+      : "";
+  const isPackCutout = product.id === "r1";
 
   return (
     <article className="store-product-card">
       <div className="store-product-visual">
         {discountPct > 0 && (
-          <span className="store-product-discount">
-            <span className="sm:hidden">{discountPct}% OFF</span>
-            <span className="hidden sm:inline">Save {discountPct}%</span>
-          </span>
+          <span className="store-product-discount">{discountPct}% off</span>
         )}
         <button
           type="button"
@@ -59,7 +68,7 @@ export function ProductCard({
           aria-pressed={isWishlisted}
           onClick={() => toggleWishlist(product.id)}
         >
-          <Heart size={19} fill={isWishlisted ? "currentColor" : "none"} />
+          <Heart size={16} fill={isWishlisted ? "currentColor" : "none"} />
         </button>
 
         <button
@@ -73,6 +82,7 @@ export function ProductCard({
               src={product.image}
               alt={product.name}
               loading="lazy"
+              className={isPackCutout ? "is-cutout" : undefined}
               onError={(e) => {
                 e.currentTarget.onerror = null;
                 e.currentTarget.src = getCategoryFallbackImage(product.category);
@@ -88,39 +98,35 @@ export function ProductCard({
             </span>
           )}
         </button>
-
-        <span className="store-product-category">{product.category}</span>
       </div>
 
       <div className="store-product-content">
-        {(product.brand || product.weight || product.category) && (
-          <p className="store-product-meta">
-            {product.weight ? (
-              <>
-                <span className="hidden sm:inline">
-                  {product.brand}
-                  {product.brand && product.weight ? " • " : ""}
-                </span>
-                {product.weight}
-              </>
-            ) : (
-              <span>{product.brand || product.category}</span>
-            )}
-          </p>
-        )}
-
         <h3>
           <button type="button" onClick={goToDetail}>
-            <span className="store-product-title-text">
+            <span className="store-product-title-text line-clamp-2">
               {nameNode || product.name}
             </span>
-            <ArrowUpRight size={18} className="hidden sm:inline shrink-0" />
           </button>
         </h3>
 
+        <p className="store-product-meta">
+          <span>{product.weight || product.category}</span>
+          {reviewCount > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span
+                className="zk-stars"
+                aria-label={`Rated ${avgRating} out of 5 from ${reviewCount} reviews`}
+              >
+                <b aria-hidden="true">★</b> {avgRating} ({reviewCount})
+              </span>
+            </>
+          )}
+        </p>
+
         {hasDiscount && (
-          <p className="store-product-savings hidden sm:block">
-            You save ₹{(product.oldPrice - product.price).toLocaleString("en-IN")}
+          <p className="store-product-savings">
+            Save ₹{(product.oldPrice - product.price).toLocaleString("en-IN")}
           </p>
         )}
 
@@ -134,7 +140,7 @@ export function ProductCard({
             </div>
           ) : (
             <span className="store-product-catalog-tag">
-              {product.category}
+              Coming soon
             </span>
           )}
 
@@ -149,10 +155,8 @@ export function ProductCard({
                     setIsCartOpen(true);
                   }}
                 >
-                  <ShoppingBag size={17} className="hidden sm:inline" />
-                  <span className="sm:hidden">ADD</span>
-                  <span className="hidden sm:inline">Add to cart</span>
-                  <Plus size={15} className="sm:w-[18px] sm:h-[18px]" />
+                  <span>Add</span>
+                  <Plus size={16} />
                 </button>
               ) : (
                 <div
@@ -166,10 +170,7 @@ export function ProductCard({
                   >
                     <Minus size={15} />
                   </button>
-                  <span aria-live="polite">
-                    <span className="sm:hidden">{qtyInCart}</span>
-                    <span className="hidden sm:inline">{qtyInCart} in cart</span>
-                  </span>
+                  <span aria-live="polite">{qtyInCart}</span>
                   <button
                     type="button"
                     aria-label={`Increase ${product.name} quantity`}
@@ -183,20 +184,18 @@ export function ProductCard({
             ) : product.catalogOnly ? (
               <button
                 type="button"
-                className="store-product-view-btn cursor-pointer"
+                className="store-product-view-btn"
                 onClick={goToDetail}
               >
-                <span className="sm:hidden">View</span>
-                <span className="hidden sm:inline">View product</span>
+                View details
               </button>
             ) : (
               <button
                 type="button"
-                className="store-button store-product-add store-product-out-of-stock"
+                className="store-button store-product-add"
                 disabled
               >
-                <span className="sm:hidden">Out</span>
-                <span className="hidden sm:inline">Out of stock</span>
+                Out of stock
               </button>
             )}
           </div>

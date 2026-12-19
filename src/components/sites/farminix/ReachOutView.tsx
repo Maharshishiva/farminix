@@ -28,18 +28,18 @@ export function ReachOutView() {
             return (
               <article
                 key={loc.id}
-                className="bg-white border-2 border-[#111111] rounded-3xl p-6 md:p-8 flex flex-col shadow-[4px_4px_0_#111111]"
+                className="bg-white border border-[#e4dcc9] rounded-3xl p-6 md:p-8 flex flex-col shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]"
               >
                 <div className="flex justify-between items-start mb-6">
-                  <div className="w-13 h-13 bg-[#ffd426] border-[1.5px] border-[#1a0d2e] rounded-2xl flex items-center justify-center text-[#1a0d2e]">
+                  <div className="w-13 h-13 bg-[#ffdf23] border border-[#e4dcc9] rounded-2xl flex items-center justify-center text-[#141210]">
                     <Icon size={24} strokeWidth={2} />
                   </div>
-                  <span className="zoff-font-mono text-sm font-bold text-[#65594e] tracking-widest">
+                  <span className="zoff-font-mono text-sm font-bold text-[#4a4640] tracking-widest">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                 </div>
 
-                <h2 className="zoff-font-display text-2xl font-extrabold text-[#111111]">
+                <h2 className="zoff-font-display text-2xl font-extrabold text-[#141210]">
                   {loc.label}
                 </h2>
                 {loc.name && (
@@ -48,11 +48,11 @@ export function ReachOutView() {
                   </p>
                 )}
 
-                <address className="not-italic mt-4 text-[#2c241e] text-sm leading-7 flex-1 whitespace-pre-wrap">
+                <address className="not-italic mt-4 text-[#3d3833] text-sm leading-7 flex-1 whitespace-pre-wrap">
                   {loc.address}
                 </address>
 
-                <div className="mt-6 pt-5 border-t border-dashed border-[#111111]/20 space-y-4">
+                <div className="mt-6 pt-5 border-t border-dashed border-[#141210]/20 space-y-4">
                   {loc.phone && (
                     <a
                       href={`tel:${loc.phone.replace(/[^+\d]/g, "")}`}
@@ -63,10 +63,10 @@ export function ReachOutView() {
                         className="text-[#4f1891] mt-0.5 shrink-0"
                       />
                       <span>
-                        <span className="zoff-font-mono text-[10px] uppercase tracking-wider font-bold text-[#65594e] block">
+                        <span className="zoff-font-mono text-[10px] uppercase tracking-wider font-bold text-[#4a4640] block">
                           Customer Care
                         </span>
-                        <span className="text-sm font-bold text-[#111111] group-hover:text-[#4f1891]">
+                        <span className="text-sm font-bold text-[#141210] group-hover:text-[#4f1891]">
                           {loc.phone}
                         </span>
                       </span>
@@ -83,10 +83,10 @@ export function ReachOutView() {
                         className="text-[#4f1891] mt-0.5 shrink-0"
                       />
                       <span className="min-w-0">
-                        <span className="zoff-font-mono text-[10px] uppercase tracking-wider font-bold text-[#65594e] block">
+                        <span className="zoff-font-mono text-[10px] uppercase tracking-wider font-bold text-[#4a4640] block">
                           Email
                         </span>
-                        <span className="text-sm font-semibold text-[#111111] group-hover:text-[#4f1891] break-all">
+                        <span className="text-sm font-semibold text-[#141210] group-hover:text-[#4f1891] break-all">
                           {loc.email}
                         </span>
                       </span>
@@ -108,12 +108,12 @@ export function ReachOutView() {
           })}
         </div>
 
-        <div className="mt-10 border-2 border-[#111111] bg-white rounded-3xl p-6 sm:p-8 flex flex-wrap justify-between items-center gap-4 shadow-[4px_4px_0_#111111]">
+        <div className="mt-10 border border-[#e4dcc9] bg-white rounded-3xl p-6 sm:p-8 flex flex-wrap justify-between items-center gap-4 shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]">
           <div>
-            <h2 className="zoff-font-display font-extrabold text-xl text-[#111111]">
+            <h2 className="zoff-font-display font-extrabold text-xl text-[#141210]">
               Have a question or a concern?
             </h2>
-            <p className="text-sm text-[#65594e] mt-1">
+            <p className="text-sm text-[#4a4640] mt-1">
               Send your message through our enquiry page.
             </p>
           </div>

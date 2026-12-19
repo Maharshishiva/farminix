@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
   FEATURED_OFFER_CONFIG,
@@ -11,7 +11,6 @@ import {
 import { slugifyProduct } from "@/lib/farminix/utils";
 
 export function FeaturedOffer() {
-  const router = useRouter();
   const [secondsLeft, setSecondsLeft] = useState(
     OFFERS_PAGE_DATA.countdownHours * 3600
   );
@@ -41,104 +40,102 @@ export function FeaturedOffer() {
   const secs = String(secondsLeft % 60).padStart(2, "0");
 
   return (
-    <section
-      className="home-featured-offer"
-      aria-label="Featured Farminix offer"
-    >
-      <div className="space-y-5 z-10 text-left">
-        <span className="inline-flex items-center gap-2 zoff-font-mono text-[11px] font-bold tracking-[0.14em] uppercase text-[#ffd426]">
-          {FEATURED_OFFER_CONFIG.eyebrow}
-        </span>
-
-        <h2 className="zoff-heading-cream text-4xl sm:text-5xl lg:text-6xl">
-          {FEATURED_OFFER_CONFIG.title}{" "}
-          {percent > 0 && (
-            <span className="text-[#ffd426] block sm:inline">
-              {percent}% off
+    <section className="zh-deal" aria-label="Deal of the day">
+      <div className="store-container">
+        <div className="zdl__card">
+          {/* Art side: sun + dashed ring + pack + sticker */}
+          <Link
+            href={`/product/${slugifyProduct(product.name)}`}
+            className="zdl__art"
+            aria-label={`View ${product.name}`}
+          >
+            <div className="zdl__sun" aria-hidden="true" />
+            <div className="zdl__ring" aria-hidden="true" />
+            <img
+              src={imageSrc}
+              alt={product.name}
+              className="relative z-10 max-h-[340px] sm:max-h-[400px] w-auto object-contain drop-shadow-[0_22px_28px_rgba(20,18,16,0.36)]"
+            />
+            <span className="zdl__sticker">
+              <strong className="zoff-font-display text-2xl leading-none">
+                {percent > 0 ? `${percent}%` : "TOP"}
+              </strong>
+              <span className="zoff-font-mono text-[10px] font-semibold uppercase tracking-wider mt-0.5">
+                {percent > 0 ? "off" : "deal"}
+              </span>
             </span>
-          )}
-        </h2>
+          </Link>
 
-        <p className="text-sm sm:text-base text-[#faf5eb]/90 max-w-lg leading-relaxed font-medium">
-          {FEATURED_OFFER_CONFIG.description || product.description}
-        </p>
+          {/* Copy side */}
+          <div className="p-7 sm:p-10 lg:p-12 flex flex-col justify-center gap-5 text-left">
+            <span className="zh-eyebrow zh-eyebrow--sun">
+              {FEATURED_OFFER_CONFIG.eyebrow}
+            </span>
 
-        <div className="flex items-center gap-2.5" aria-label="Offer countdown">
-          {[
-            { val: hrs, label: "HRS" },
-            { val: mins, label: "MIN" },
-            { val: secs, label: "SEC" },
-          ].map((tile) => (
-            <div key={tile.label} className="zoff-countdown-box">
-              <div className="zoff-font-display text-2xl font-extrabold leading-none">
-                {tile.val}
-              </div>
-              <div className="zoff-font-mono text-[9px] tracking-[0.14em] text-[#ffd426] mt-1">
-                {tile.label}
+            <h2 className="zh-retro zh-retro--cream text-[clamp(36px,4.5vw,58px)]">
+              {product.name}
+              {percent > 0 && (
+                <span className="text-[#ffdf23] block">
+                  {percent}% off today
+                </span>
+              )}
+            </h2>
+
+            <p className="text-[16px] sm:text-[17px] text-[#fff9dc]/90 leading-[1.55] max-w-[46ch]">
+              {FEATURED_OFFER_CONFIG.description || product.description}
+            </p>
+
+            {/* Countdown */}
+            <div
+              className="flex items-center gap-3"
+              aria-label="Offer countdown"
+            >
+              {[
+                { val: hrs, label: "HRS" },
+                { val: mins, label: "MIN" },
+                { val: secs, label: "SEC" },
+              ].map((tile) => (
+                <div key={tile.label} className="zdl__countdown-box">
+                  <div className="zoff-font-display text-2xl sm:text-3xl leading-none text-[#fff9dc]">
+                    {tile.val}
+                  </div>
+                  <div className="zoff-font-mono text-[10px] tracking-[0.14em] text-[#ffdf23] mt-1">
+                    {tile.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Price + Paper CTA */}
+            <div className="flex flex-wrap items-center gap-5 pt-2">
+              <Link
+                href={`/product/${slugifyProduct(product.name)}`}
+                className="zh-btn--paper"
+              >
+                <span>Grab the deal</span>
+                <ArrowRight size={18} />
+              </Link>
+
+              <div className="flex items-baseline gap-3 flex-wrap">
+                {price > 0 && (
+                  <strong className="zoff-font-display text-3xl sm:text-4xl text-[#fff9dc]">
+                    ₹{price.toLocaleString("en-IN")}
+                  </strong>
+                )}
+                {oldPrice > 0 && (
+                  <del className="text-base text-[#fff9dc]/70 font-medium">
+                    ₹{oldPrice.toLocaleString("en-IN")}
+                  </del>
+                )}
+                {savings > 0 && (
+                  <span className="rounded-full bg-[#ffdf23] text-[#141210] px-3 py-1 zoff-font-mono text-[11px] font-semibold uppercase tracking-wider">
+                    Save ₹{savings.toLocaleString("en-IN")}
+                  </span>
+                )}
               </div>
             </div>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-4 pt-1">
-          <button
-            type="button"
-            className="zoff-btn-yellow cursor-pointer"
-            onClick={() =>
-              router.push(`/product/${slugifyProduct(product.name)}`)
-            }
-          >
-            <span>{FEATURED_OFFER_CONFIG.ctaText}</span>
-            <ArrowRight size={17} />
-          </button>
-
-          <div className="flex items-baseline gap-2.5 flex-wrap">
-            {price > 0 && (
-              <strong className="zoff-font-display text-3xl font-extrabold text-white">
-                ₹{price.toLocaleString("en-IN")}
-              </strong>
-            )}
-            {oldPrice > 0 && (
-              <del className="text-sm text-white/75 font-semibold">
-                ₹{oldPrice.toLocaleString("en-IN")}
-              </del>
-            )}
-            {savings > 0 && (
-              <span className="bg-white text-[#111111] border border-[#111111] rounded-full px-3 py-1 zoff-font-mono text-[10px] font-bold uppercase">
-                Save ₹{savings.toLocaleString("en-IN")}
-              </span>
-            )}
           </div>
         </div>
-
-        {product.weight && (
-          <p className="zoff-font-mono text-[11px] uppercase tracking-wider text-white/80">
-            {product.weight} · {product.category}
-          </p>
-        )}
-      </div>
-
-      <div className="relative flex items-center justify-center min-h-[280px] sm:min-h-[340px]">
-        <div className="w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-[#ffd426] border-2 border-[#1a0d2e] flex items-center justify-center p-4 shadow-[4px_4px_0_#1a0d2e]">
-          <img
-            src={imageSrc}
-            alt={product.name}
-            className="w-full h-[112%] object-contain drop-shadow-[0_18px_22px_rgba(26,13,46,0.38)]"
-          />
-        </div>
-
-        <span className="absolute top-2 right-4 sm:right-6 w-20 h-20 rounded-full bg-[#240c42] text-[#ffd426] border-2 border-[#ffd426] flex flex-col items-center justify-center rotate-12 shadow-[3px_3px_0_rgba(0,0,0,0.35)]">
-          <strong className="zoff-font-display text-xl font-extrabold leading-none">
-            {percent > 0 ? `${percent}%` : "TOP"}
-          </strong>
-          <small className="zoff-font-mono text-[9px] uppercase tracking-widest mt-0.5 text-white">
-            {percent > 0 ? "off" : "pick"}
-          </small>
-        </span>
-
-        <span className="absolute bottom-0 bg-[#111111] text-[#faf5eb] border border-white/25 rounded-full px-4 py-1.5 text-xs font-bold shadow-md">
-          {product.name}
-        </span>
       </div>
     </section>
   );

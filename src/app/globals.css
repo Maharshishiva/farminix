@@ -8,9 +8,11 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-poppins), "Poppins", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display), "Bricolage Grotesque", var(--font-sans);
-  --font-mono: var(--font-mono), "Space Mono", ui-monospace, monospace;
+  --font-sans: var(--font-body), "Space Grotesk", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --font-display: var(--font-display), "Lilita One", sans-serif;
+  --font-serif: var(--font-serif), "Instrument Serif", Georgia, serif;
+  --font-mono: var(--font-mono), "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --font-hand: var(--font-hand), "Caveat", cursive;
   --font-heading: var(--font-display);
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -38,24 +40,25 @@
 }
 
 :root {
-  --background: #faf5eb;
-  --foreground: #1a0d2e;
-  --card: #ffffff;
-  --card-foreground: #1a0d2e;
-  --popover: #ffffff;
-  --popover-foreground: #1a0d2e;
+  /* Zoff neutral surfaces + Farminix purple replacing Zoff orange */
+  --background: #fbf7ee;
+  --foreground: #141210;
+  --card: #fbf7ee;
+  --card-foreground: #141210;
+  --popover: #fbf7ee;
+  --popover-foreground: #141210;
   --primary: #4f1891;
-  --primary-foreground: #ffffff;
-  --secondary: #ffd426;
-  --secondary-foreground: #1a0d2e;
-  --muted: #f3ece0;
-  --muted-foreground: #5a4f45;
-  --accent: #ffd426;
-  --accent-foreground: #1a0d2e;
-  --destructive: #dc2626;
-  --border: rgba(26, 13, 46, 0.14);
-  --input: rgba(26, 13, 46, 0.18);
-  --ring: #4f1891;
+  --primary-foreground: #fff9dc;
+  --secondary: #ffdf23;
+  --secondary-foreground: #141210;
+  --muted: #f5efe4;
+  --muted-foreground: #4a4640;
+  --accent: #ffdf23;
+  --accent-foreground: #141210;
+  --destructive: #c0261a;
+  --border: #e4dcc9;
+  --input: rgba(20, 18, 16, 0.2);
+  --ring: #53c4f3;
   --radius: 0.75rem;
 }
 
@@ -63,7 +66,12 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    scroll-padding-top: 74px;
+    background: #fbf7ee;
+  }
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
   }
 }

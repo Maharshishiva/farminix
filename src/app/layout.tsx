@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Poppins, Space_Mono } from "next/font/google";
+import {
+  Caveat,
+  IBM_Plex_Mono,
+  Instrument_Serif,
+  Lilita_One,
+  Space_Grotesk,
+} from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/sites/farminix/StoreContext";
 import { SiteHeader } from "@/components/sites/farminix/SiteHeader";
@@ -9,25 +15,39 @@ import { AuthModal } from "@/components/sites/farminix/AuthModal";
 import { SupportModal } from "@/components/sites/farminix/SupportModal";
 import { WhatsAppFab } from "@/components/sites/farminix/WhatsAppFab";
 
-const bricolage = Bricolage_Grotesque({
+const lilitaOne = Lilita_One({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400"],
   variable: "--font-display",
   display: "swap",
 });
 
-const poppins = Poppins({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-poppins",
+  variable: "--font-body",
   display: "swap",
 });
 
-const spaceMono = Space_Mono({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-mono",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-hand",
   display: "swap",
 });
 
@@ -48,9 +68,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${poppins.variable} ${spaceMono.variable}`}
+      className={`${lilitaOne.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} ${ibmPlexMono.variable} ${caveat.variable}`}
     >
-      <body className="bg-[#faf5eb] font-sans text-[#1a0d2e] antialiased selection:bg-[#ffd426] selection:text-[#1a0d2e]">
+      <body className="bg-[#fbf7ee] font-sans text-[#141210] antialiased selection:bg-[#ffdf23] selection:text-[#141210]">
         <StoreProvider>
           <div className="premium-storefront w-full min-h-screen flex flex-col relative">
             <SiteHeader />

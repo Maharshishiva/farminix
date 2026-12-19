@@ -50,19 +50,19 @@ export function CheckoutView() {
 
   if (confirmedOrder) {
     return (
-      <div className="store-order-confirmation w-full min-h-[75vh] flex flex-col items-center justify-center p-4 sm:p-6 text-center bg-[#faf5eb]">
-        <div className="max-w-md w-full bg-white p-6 sm:p-8 rounded-3xl border-2 border-[#111111] shadow-[6px_6px_0_#111111] space-y-6">
-          <div className="w-20 h-20 bg-[#dff1dc] border-2 border-[#111111] rounded-full flex items-center justify-center mx-auto text-[#15803d]">
+      <div className="store-order-confirmation w-full min-h-[75vh] flex flex-col items-center justify-center p-4 sm:p-6 text-center bg-[#fbf7ee]">
+        <div className="max-w-md w-full bg-white p-6 sm:p-8 rounded-3xl border border-[#e4dcc9] shadow-[0_18px_40px_-28px_rgba(20,18,16,0.25)] space-y-6">
+          <div className="w-20 h-20 bg-[#dff1dc] border border-[#e4dcc9] rounded-full flex items-center justify-center mx-auto text-[#1e8a4c]">
             <CheckCircle2 className="w-10 h-10" />
           </div>
           <div className="space-y-1.5">
-            <span className="zoff-font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ffd426] border border-[#1a0d2e] px-3 py-1 rounded-full">
+            <span className="zoff-font-mono text-[10px] font-bold uppercase tracking-widest bg-[#ffdf23] border border-[#141210] px-3 py-1 rounded-full">
               Order Confirmed
             </span>
-            <h1 className="zoff-font-display text-3xl font-extrabold text-[#111111] pt-2">
+            <h1 className="zoff-font-display text-3xl font-extrabold text-[#141210] pt-2">
               Thank You for Your Order!
             </h1>
-            <p className="text-xs text-[#65594e] font-semibold">
+            <p className="text-xs text-[#4a4640] font-semibold">
               Order ID:{" "}
               <span className="zoff-font-mono text-[#4f1891] font-bold">
                 {confirmedOrder.id}
@@ -70,28 +70,28 @@ export function CheckoutView() {
             </p>
           </div>
 
-          <div className="p-4 bg-[#faf5eb] rounded-2xl border-[1.5px] border-[#111111] text-left space-y-2 text-xs">
-            <div className="flex justify-between border-b border-dashed border-[#111111]/15 pb-2">
-              <span className="text-[#65594e]">Items:</span>
-              <span className="font-bold text-[#111111]">
+          <div className="p-4 bg-[#fbf7ee] rounded-2xl border border-[#e4dcc9] text-left space-y-2 text-xs">
+            <div className="flex justify-between border-b border-dashed border-[#141210]/15 pb-2">
+              <span className="text-[#4a4640]">Items:</span>
+              <span className="font-bold text-[#141210]">
                 {confirmedOrder.items.length} Item(s)
               </span>
             </div>
-            <div className="flex justify-between border-b border-dashed border-[#111111]/15 pb-2">
-              <span className="text-[#65594e]">Grand Total:</span>
+            <div className="flex justify-between border-b border-dashed border-[#141210]/15 pb-2">
+              <span className="text-[#4a4640]">Grand Total:</span>
               <span className="font-black text-[#4f1891] text-sm">
                 ₹{confirmedOrder.finalAmount}
               </span>
             </div>
-            <div className="flex justify-between border-b border-dashed border-[#111111]/15 pb-2">
-              <span className="text-[#65594e]">Payment Status:</span>
-              <span className="font-bold text-[#111111] break-words">
+            <div className="flex justify-between border-b border-dashed border-[#141210]/15 pb-2">
+              <span className="text-[#4a4640]">Payment Status:</span>
+              <span className="font-bold text-[#141210] break-words">
                 {confirmedOrder.paymentMethod}
               </span>
             </div>
             <div className="flex justify-between items-start gap-4">
-              <span className="text-[#65594e] shrink-0">Deliver To:</span>
-              <span className="font-bold text-[#111111] text-right">
+              <span className="text-[#4a4640] shrink-0">Deliver To:</span>
+              <span className="font-bold text-[#141210] text-right">
                 {confirmedOrder.deliveryAddress.street},{" "}
                 {confirmedOrder.deliveryAddress.city}
               </span>
@@ -124,7 +124,7 @@ export function CheckoutView() {
         <h1 className="zoff-font-display text-3xl font-extrabold">
           Log in to place your order
         </h1>
-        <p className="text-[#65594e] max-w-md mx-auto text-sm">
+        <p className="text-[#4a4640] max-w-md mx-auto text-sm">
           Use your email and password to continue. New to Farminix? Create an
           account in the pop-up.
         </p>
@@ -142,13 +142,13 @@ export function CheckoutView() {
   if (cart.length === 0) {
     return (
       <div className="w-full min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-20 h-20 bg-[#ffd426] border-2 border-[#1a0d2e] rounded-full flex items-center justify-center mb-4 text-3xl shadow-[3px_3px_0_#1a0d2e]">
+        <div className="w-20 h-20 bg-[#ffdf23] border border-[#e4dcc9] rounded-full flex items-center justify-center mb-4 text-3xl shadow-[0_10px_24px_-20px_rgba(20,18,16,0.2)]">
           🛒
         </div>
-        <h1 className="zoff-font-display text-3xl font-extrabold text-[#111111]">
+        <h1 className="zoff-font-display text-3xl font-extrabold text-[#141210]">
           Your cart is empty
         </h1>
-        <p className="text-sm text-[#65594e] mt-2">
+        <p className="text-sm text-[#4a4640] mt-2">
           Add Farminix staples to your cart before proceeding to checkout.
         </p>
         <button
@@ -224,7 +224,7 @@ export function CheckoutView() {
             <h1>
               Complete Your <span>Order</span>
             </h1>
-            <p className="text-sm text-[#4a4037] mt-1">
+            <p className="text-sm text-[#3d3833] mt-1">
               Fresh farm staples delivered directly from our Guntur warehouse to
               your family table.
             </p>
@@ -240,19 +240,19 @@ export function CheckoutView() {
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.8fr)] gap-6 items-start">
           <div className="space-y-5">
             <section
-              className="rounded-3xl bg-white border-2 border-[#111111] p-6 shadow-[4px_4px_0_#111111]"
+              className="rounded-3xl bg-white border border-[#e4dcc9] p-6 shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]"
               aria-labelledby="address-title"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div className="flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-full bg-[#ffd426] border-[1.5px] border-[#1a0d2e] text-[#1a0d2e] font-black flex items-center justify-center">
+                  <span className="w-9 h-9 rounded-full bg-[#ffdf23] border border-[#e4dcc9] text-[#141210] font-black flex items-center justify-center">
                     1
                   </span>
                   <div>
                     <h2 id="address-title" className="text-lg font-extrabold">
                       Delivery Address
                     </h2>
-                    <p className="text-xs text-[#65594e]">
+                    <p className="text-xs text-[#4a4640]">
                       Choose where you want your order to be delivered.
                     </p>
                   </div>
@@ -260,7 +260,7 @@ export function CheckoutView() {
                 <button
                   type="button"
                   onClick={() => setShowNewAddressForm((v) => !v)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1a0d2e] border-[1.5px] border-[#1a0d2e] bg-[#ffd426] px-3 py-2 rounded-xl cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#141210] border border-[#e4dcc9] bg-[#ffdf23] px-3 py-2 rounded-xl cursor-pointer"
                 >
                   <Plus size={16} />
                   Add New Address
@@ -270,7 +270,7 @@ export function CheckoutView() {
               {showNewAddressForm && (
                 <form
                   onSubmit={handleSaveAddress}
-                  className="mb-5 p-4 rounded-2xl bg-[#faf5eb] border-[1.5px] border-[#111111] grid sm:grid-cols-2 gap-3 text-xs"
+                  className="mb-5 p-4 rounded-2xl bg-[#fbf7ee] border border-[#e4dcc9] grid sm:grid-cols-2 gap-3 text-xs"
                 >
                   <input
                     required
@@ -279,7 +279,7 @@ export function CheckoutView() {
                     onChange={(e) =>
                       setAddressDraft((d) => ({ ...d, name: e.target.value }))
                     }
-                    className="rounded-xl border-[1.5px] border-[#111111]/30 bg-white px-3 py-2.5 outline-none focus:border-[#111111]"
+                    className="rounded-xl border border-[#e4dcc9]/30 bg-white px-3 py-2.5 outline-none focus:border-[#141210]"
                   />
                   <input
                     required
@@ -289,7 +289,7 @@ export function CheckoutView() {
                     onChange={(e) =>
                       setAddressDraft((d) => ({ ...d, phone: e.target.value }))
                     }
-                    className="rounded-xl border-[1.5px] border-[#111111]/30 bg-white px-3 py-2.5 outline-none focus:border-[#111111]"
+                    className="rounded-xl border border-[#e4dcc9]/30 bg-white px-3 py-2.5 outline-none focus:border-[#141210]"
                   />
                   <input
                     required
@@ -298,7 +298,7 @@ export function CheckoutView() {
                     onChange={(e) =>
                       setAddressDraft((d) => ({ ...d, street: e.target.value }))
                     }
-                    className="sm:col-span-2 rounded-xl border-[1.5px] border-[#111111]/30 bg-white px-3 py-2.5 outline-none focus:border-[#111111]"
+                    className="sm:col-span-2 rounded-xl border border-[#e4dcc9]/30 bg-white px-3 py-2.5 outline-none focus:border-[#141210]"
                   />
                   <input
                     required
@@ -307,7 +307,7 @@ export function CheckoutView() {
                     onChange={(e) =>
                       setAddressDraft((d) => ({ ...d, city: e.target.value }))
                     }
-                    className="rounded-xl border-[1.5px] border-[#111111]/30 bg-white px-3 py-2.5 outline-none focus:border-[#111111]"
+                    className="rounded-xl border border-[#e4dcc9]/30 bg-white px-3 py-2.5 outline-none focus:border-[#141210]"
                   />
                   <input
                     required
@@ -319,19 +319,19 @@ export function CheckoutView() {
                         pincode: e.target.value,
                       }))
                     }
-                    className="rounded-xl border-[1.5px] border-[#111111]/30 bg-white px-3 py-2.5 outline-none focus:border-[#111111]"
+                    className="rounded-xl border border-[#e4dcc9]/30 bg-white px-3 py-2.5 outline-none focus:border-[#141210]"
                   />
                   <div className="sm:col-span-2 flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setShowNewAddressForm(false)}
-                      className="px-4 py-2 rounded-xl border border-[#111111]/30 bg-white font-semibold"
+                      className="px-4 py-2 rounded-xl border border-[#141210]/30 bg-white font-semibold"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-xl bg-[#4f1891] border-[1.5px] border-[#1a0d2e] text-white font-bold cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-[#4f1891] border border-[#e4dcc9] text-white font-bold cursor-pointer"
                     >
                       Save Address
                     </button>
@@ -340,12 +340,12 @@ export function CheckoutView() {
               )}
 
               {addresses.length === 0 ? (
-                <div className="text-center py-6 space-y-2 border-[1.5px] border-dashed border-[#111111]/30 rounded-2xl">
+                <div className="text-center py-6 space-y-2 border-[1.5px] border-dashed border-[#141210]/30 rounded-2xl">
                   <MapPin size={26} className="mx-auto text-[#4f1891]" />
                   <h3 className="font-bold text-sm">
                     Where should we deliver?
                   </h3>
-                  <p className="text-xs text-[#65594e]">
+                  <p className="text-xs text-[#4a4640]">
                     Add your delivery address to continue with your order.
                   </p>
                 </div>
@@ -356,8 +356,8 @@ export function CheckoutView() {
                       key={addr.id}
                       className={`p-4 rounded-2xl border-[1.5px] flex items-start justify-between gap-3 ${
                         selectedAddress?.id === addr.id
-                          ? "border-[#4f1891] bg-[#ffd426]/20 shadow-[2px_2px_0_#1a0d2e]"
-                          : "border-[#111111]/20"
+                          ? "border-[#4f1891] bg-[#ffdf23]/20 border-[#e4dcc9]"
+                          : "border-[#141210]/20"
                       }`}
                     >
                       <label className="flex items-start gap-3 cursor-pointer flex-1">
@@ -369,19 +369,19 @@ export function CheckoutView() {
                           className="mt-1"
                         />
                         <div className="text-xs space-y-1">
-                          <div className="font-bold text-[#111111]">
+                          <div className="font-bold text-[#141210]">
                             {addr.name}{" "}
                             {addr.isDefault && (
-                              <span className="ml-2 text-[10px] bg-[#240c42] text-[#ffd426] px-2 py-0.5 rounded-full">
+                              <span className="ml-2 text-[10px] bg-[#4f1891] text-[#ffdf23] px-2 py-0.5 rounded-full">
                                 Default
                               </span>
                             )}
                           </div>
-                          <div className="text-[#4a4037]">
+                          <div className="text-[#3d3833]">
                             {addr.street}, {addr.city}, {addr.state} -{" "}
                             {addr.pincode}
                           </div>
-                          <div className="text-[#65594e]">{addr.phone}</div>
+                          <div className="text-[#4a4640]">{addr.phone}</div>
                         </div>
                       </label>
                       <div className="flex items-center gap-2 text-xs">
@@ -398,7 +398,7 @@ export function CheckoutView() {
                           type="button"
                           aria-label={`Delete address for ${addr.name}`}
                           onClick={() => deleteAddress(addr.id)}
-                          className="text-[#65594e] hover:text-red-600 p-1"
+                          className="text-[#4a4640] hover:text-red-600 p-1"
                         >
                           <Trash2 size={15} />
                         </button>
@@ -410,29 +410,29 @@ export function CheckoutView() {
             </section>
 
             <section
-              className="rounded-3xl bg-white border-2 border-[#111111] p-6 shadow-[4px_4px_0_#111111]"
+              className="rounded-3xl bg-white border border-[#e4dcc9] p-6 shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]"
               aria-labelledby="delivery-title"
             >
               <div className="flex items-center gap-3 mb-4">
-                <span className="w-9 h-9 rounded-full bg-[#ffd426] border-[1.5px] border-[#1a0d2e] text-[#1a0d2e] font-black flex items-center justify-center">
+                <span className="w-9 h-9 rounded-full bg-[#ffdf23] border border-[#e4dcc9] text-[#141210] font-black flex items-center justify-center">
                   2
                 </span>
                 <div>
                   <h2 id="delivery-title" className="text-lg font-extrabold">
                     Delivery
                   </h2>
-                  <p className="text-xs text-[#65594e]">
+                  <p className="text-xs text-[#4a4640]">
                     Delivery is available within and outside Guntur.
                   </p>
                 </div>
               </div>
-              <div className="p-4 rounded-2xl border-[1.5px] border-[#111111] bg-[#dff1dc] flex items-center gap-3">
-                <Truck className="text-[#15803d]" size={22} />
+              <div className="p-4 rounded-2xl border border-[#e4dcc9] bg-[#dff1dc] flex items-center gap-3">
+                <Truck className="text-[#1e8a4c]" size={22} />
                 <div className="text-xs">
-                  <strong className="block text-[#111111]">
+                  <strong className="block text-[#141210]">
                     {CHECKOUT_CONFIG.scheduledSlotLabel}
                   </strong>
-                  <span className="text-[#2c241e]">
+                  <span className="text-[#3d3833]">
                     {CHECKOUT_CONFIG.scheduledSlotSublabel}
                   </span>
                 </div>
@@ -440,24 +440,24 @@ export function CheckoutView() {
             </section>
 
             <section
-              className="rounded-3xl bg-white border-2 border-[#111111] p-6 shadow-[4px_4px_0_#111111]"
+              className="rounded-3xl bg-white border border-[#e4dcc9] p-6 shadow-[0_14px_30px_-24px_rgba(20,18,16,0.22)]"
               aria-labelledby="payment-title"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-full bg-[#ffd426] border-[1.5px] border-[#1a0d2e] text-[#1a0d2e] font-black flex items-center justify-center">
+                  <span className="w-9 h-9 rounded-full bg-[#ffdf23] border border-[#e4dcc9] text-[#141210] font-black flex items-center justify-center">
                     3
                   </span>
                   <div>
                     <h2 id="payment-title" className="text-lg font-extrabold">
                       Payment Method
                     </h2>
-                    <p className="text-xs text-[#65594e]">
+                    <p className="text-xs text-[#4a4640]">
                       Choose a secure payment method to continue.
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#15803d] font-bold">
+                <span className="inline-flex items-center gap-1.5 text-xs text-[#1e8a4c] font-bold">
                   <ShieldCheck size={15} /> Secured by Razorpay
                 </span>
               </div>
@@ -493,8 +493,8 @@ export function CheckoutView() {
                     key={id}
                     className={`p-4 rounded-2xl border-[1.5px] flex items-center gap-3 cursor-pointer ${
                       paymentMethod === id
-                        ? "border-[#4f1891] bg-[#ffd426]/25 shadow-[2px_2px_0_#1a0d2e]"
-                        : "border-[#111111]/20"
+                        ? "border-[#4f1891] bg-[#ffdf23]/25 border-[#e4dcc9]"
+                        : "border-[#141210]/20"
                     }`}
                   >
                     <input
@@ -505,8 +505,8 @@ export function CheckoutView() {
                     />
                     <Icon size={20} className="text-[#4f1891] shrink-0" />
                     <div className="text-xs">
-                      <strong className="block text-[#111111]">{title}</strong>
-                      <span className="text-[#65594e]">{desc}</span>
+                      <strong className="block text-[#141210]">{title}</strong>
+                      <span className="text-[#4a4640]">{desc}</span>
                     </div>
                   </label>
                 ))}
@@ -514,7 +514,7 @@ export function CheckoutView() {
             </section>
           </div>
 
-          <aside className="rounded-3xl bg-white border-2 border-[#111111] p-6 shadow-[5px_5px_0_#111111] space-y-5 sticky top-28">
+          <aside className="rounded-3xl bg-white border border-[#e4dcc9] p-6 shadow-[0_16px_36px_-26px_rgba(20,18,16,0.24)] space-y-5 sticky top-28">
             <h2 className="zoff-font-display text-xl font-extrabold">
               Order Summary
             </h2>
@@ -527,43 +527,43 @@ export function CheckoutView() {
                   <img
                     src={item.product.image}
                     alt={item.product.name}
-                    className="w-12 h-14 object-contain rounded-lg border border-[#111111]/15 bg-[#f3ece0] p-1"
+                    className="w-12 h-14 object-contain rounded-lg border border-[#141210]/15 bg-[#f5efe4] p-1"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="font-bold text-[#111111] truncate">
+                    <div className="font-bold text-[#141210] truncate">
                       {item.product.name}
                     </div>
-                    <div className="text-[#65594e]">
+                    <div className="text-[#4a4640]">
                       {item.selectedWeight} × {item.quantity}
                     </div>
                   </div>
-                  <strong className="text-[#111111]">
+                  <strong className="text-[#141210]">
                     {formatInr(item.product.price * item.quantity)}
                   </strong>
                 </div>
               ))}
             </div>
 
-            <div className="border-t border-dashed border-[#111111]/20 pt-4 space-y-2 text-xs">
-              <div className="flex justify-between text-[#4a4037]">
+            <div className="border-t border-dashed border-[#141210]/20 pt-4 space-y-2 text-xs">
+              <div className="flex justify-between text-[#3d3833]">
                 <span>Item Subtotal</span>
                 <span>{formatInr(cartSubtotal)}</span>
               </div>
               {cartDiscount > 0 && (
-                <div className="flex justify-between text-[#15803d] font-bold">
+                <div className="flex justify-between text-[#1e8a4c] font-bold">
                   <span>Discount</span>
                   <span>−{formatInr(cartDiscount)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-[#4a4037]">
+              <div className="flex justify-between text-[#3d3833]">
                 <span>Delivery</span>
                 <span>{deliveryFee ? formatInr(deliveryFee) : "FREE"}</span>
               </div>
-              <div className="flex justify-between text-[#4a4037]">
+              <div className="flex justify-between text-[#3d3833]">
                 <span>Handling &amp; packaging</span>
                 <span>{formatInr(handlingFee)}</span>
               </div>
-              <div className="border-t border-[#111111]/20 pt-3 flex justify-between items-center text-base font-black text-[#111111]">
+              <div className="border-t border-[#141210]/20 pt-3 flex justify-between items-center text-base font-black text-[#141210]">
                 <span>Total</span>
                 <span className="text-[#4f1891]">{formatInr(finalTotal)}</span>
               </div>

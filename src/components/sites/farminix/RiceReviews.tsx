@@ -6,7 +6,7 @@ import { PRODUCTS } from "@/lib/farminix/data";
 
 export function ReviewMarquee({
   reviews,
-  title = "Customer reviews",
+  title = "Word from the kitchen.",
   compact = false,
 }: {
   reviews: ProductReview[];
@@ -67,37 +67,30 @@ export function ReviewMarquee({
           .join("");
 
         return (
-          <article
-            key={review.id}
-            className="w-[min(360px,82vw)] shrink-0 rounded-2xl border-[1.5px] border-[#111111] bg-white p-6 text-left shadow-[3px_3px_0_#111111] flex flex-col justify-between"
-          >
+          <article key={review.id} className="review-card text-left">
             <div>
               <div
-                className="text-[#d97706] text-sm tracking-widest"
+                className="text-[#e8a317] text-[15px] tracking-[0.14em]"
                 aria-label={`${review.rating} out of 5 stars`}
               >
                 {"★".repeat(Math.min(5, Math.max(0, Math.round(review.rating))))}
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-[#2c241e] font-medium whitespace-pre-wrap break-words">
-                “{review.comment}”
-              </p>
+              <blockquote className="zoff-font-serif text-[22px] sm:text-[24px] leading-[1.32] text-[#141210] mt-4">
+                &ldquo;{review.comment}&rdquo;
+              </blockquote>
             </div>
-            <div className="mt-5 pt-4 border-t border-dashed border-[#111111]/15 flex items-center gap-3">
-              <span className="w-8 h-8 rounded-full bg-[#ffd426] border border-[#1a0d2e] zoff-font-mono text-xs font-bold flex items-center justify-center shrink-0">
+
+            <div className="mt-6 pt-4 border-t border-[#e4dcc9] flex items-center gap-3">
+              <span className="w-9 h-9 rounded-full bg-[#4f1891] text-[#fff9dc] zoff-font-mono text-xs font-medium flex items-center justify-center shrink-0">
                 {initials}
               </span>
               <div>
-                <p className="font-bold text-sm text-[#111111]">
+                <p className="font-semibold text-[15px] text-[#141210] leading-tight">
                   {review.userName}
                 </p>
-                {review.date && (
-                  <time
-                    dateTime={review.date}
-                    className="zoff-font-mono text-[10px] text-[#65594e]"
-                  >
-                    {review.date}
-                  </time>
-                )}
+                <span className="zoff-font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#4a4640]">
+                  {review.date || "Verified kitchen"}
+                </span>
               </div>
             </div>
           </article>
@@ -111,11 +104,11 @@ export function ReviewMarquee({
       className={`${compact ? "" : "mt-12"} home-review-carousel`}
       aria-label={title}
     >
-      <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
-        <h2 className="zoff-heading-warm text-3xl sm:text-5xl">{title}</h2>
+      <div className="flex flex-wrap items-end justify-between gap-3 mb-8">
+        <h2 className="zh-retro">{title}</h2>
         <span className="review-count-label">
           {visibleReviews.length}{" "}
-          {visibleReviews.length === 1 ? "CUSTOMER REVIEW" : "CUSTOMER REVIEWS"}
+          {visibleReviews.length === 1 ? "customer review" : "customer reviews"}
         </span>
       </div>
 
@@ -141,14 +134,17 @@ export function RiceReviews() {
   if (!rice || !hasReviews) return null;
 
   return (
-    <section className="home-rice-reviews-section">
+    <section
+      id="from-your-kitchens"
+      className="reviews-section home-rice-reviews-section"
+    >
       <div className="store-container">
         <p className="home-rice-reviews-eyebrow">
-          FARMINIX FAMILY CHOICE RICE
+          Farminix Family Choice Rice
         </p>
         <ReviewMarquee
           reviews={rice.reviewsList}
-          title="Word from the kitchen"
+          title="Word from the kitchen."
           compact
         />
       </div>

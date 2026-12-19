@@ -12,9 +12,10 @@ export function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with Farminix on WhatsApp"
-      className="fixed bottom-5 right-4 sm:right-6 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full border-2 border-[#111111] shadow-[3px_3px_0_#111111] flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer bg-[#25D366]"
+      title="Chat on WhatsApp"
+      className="fixed bottom-5 right-5 z-50 w-13 h-13 rounded-full bg-[#1e8a4c] hover:bg-[#17703d] text-white border-2 border-[#141210] shadow-[3px_4px_0_#141210] flex items-center justify-center transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
     >
-      <WhatsAppIcon className="w-8 h-8" />
+      <WhatsAppIcon className="w-6 h-6" />
     </a>
   );
 }

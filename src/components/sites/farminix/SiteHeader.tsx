@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ArrowDown,
   ArrowRight,
   Menu,
   Search,
@@ -12,11 +13,17 @@ import {
   X,
 } from "lucide-react";
 import {
-  HEADER_NAV_ITEMS,
+  CATEGORIES,
   MANUFACTURER_DATA,
+  PRODUCTS,
   SITE_HEADER_CONFIG,
   WHATSAPP_URL,
 } from "@/lib/farminix/data";
+import {
+  getCategoryFallbackImage,
+  getCategoryWheelImage,
+  slugifyProduct,
+} from "@/lib/farminix/utils";
 import { useStore } from "./StoreContext";
 
 const ANNOUNCEMENTS = [
@@ -25,6 +32,24 @@ const ANNOUNCEMENTS = [
   "26 KG FAMILY CHOICE RICE AT ₹2,400",
   "SORTEX CLEANED · ZERO SYNTHETIC POLISH",
   "DIRECT FROM ANDHRA PRADESH FARMS",
+];
+
+const SEARCH_PLACEHOLDERS = [
+  'Search "Family Choice Rice"',
+  'Search "Chilly Powder"',
+  'Search "Groundnut Oil"',
+  'Search "Dry Fruits"',
+  'Search "Spices"',
+];
+
+const NAV_LINKS = [
+  { label: "Products", path: "/products", hasMega: true },
+  { label: "About", path: "/about" },
+  { label: "Offers", path: "/offers" },
+  { label: "Queries", path: "/queries" },
+  { label: "Reach Out", path: "/reach-out" },
+  { label: "Manufacturer", path: "/manufacturer" },
+  { label: "Careers", path: "/careers" },
 ];
 
 function isNavActive(pathname: string, itemPath: string): boolean {
@@ -43,10 +68,82 @@ export function SiteHeader() {
   const router = useRouter();
   const { user, openAuthModal, setIsCartOpen, totalCartCount } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [placeholderIdx, setPlaceholderIdx] = useState(0);
+  const desktopSearchRef = useRef<HTMLDivElement>(null);
+  const mobileSearchRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setPlaceholderIdx((prev) => (prev + 1) % SEARCH_PLACEHOLDERS.length);
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        desktopSearchRef.current &&
+        !desktopSearchRef.current.contains(target) &&
+        mobileSearchRef.current &&
+        !mobileSearchRef.current.contains(target)
+      ) {
+        setSearchOpen(false);
+      }
+      if (headerRef.current && !headerRef.current.contains(target)) {
+        setMegaOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setMegaOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onClickOutside);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
+  const enabledCategories = useMemo(
+    () =>
+      CATEGORIES.filter((c) => c.enabled).map((c) => ({
+        ...c,
+        image: getCategoryWheelImage(c.id, c.image),
+      })),
+    []
+  );
+
+  const searchResults = useMemo(() => {
+    const q = searchValue.trim().toLowerCase();
+    if (!q) return [];
+    return PRODUCTS.filter((p) => {
+      if (!p.enabled) return false;
+      const hay = `${p.name} ${p.category} ${p.brand} ${p.description}`.toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 5);
+  }, [searchValue]);
 
   const handleNavigate = (path: string) => {
     setMobileMenuOpen(false);
+    setMegaOpen(false);
+    setSearchOpen(false);
     router.push(path);
   };
 
@@ -54,27 +151,107 @@ export function SiteHeader() {
     e.preventDefault();
     const q = searchValue.trim();
     setMobileMenuOpen(false);
+    setSearchOpen(false);
     router.push(q ? `/products?search=${encodeURIComponent(q)}` : "/products");
+  };
+
+  const renderSearchPanel = () => {
+    if (!searchOpen) return null;
+    const q = searchValue.trim();
+
+    return (
+      <div className="zh-search__panel" role="listbox" aria-label="Search suggestions">
+        {!q ? (
+          <>
+            <p className="zoff-font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#4a4640] px-1 pb-2">
+              Popular categories
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {enabledCategories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() =>
+                    handleNavigate(
+                      `/products?category=${encodeURIComponent(cat.name)}`
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-full border border-[#e4dcc9] bg-[#f5efe4] hover:bg-[#141210] hover:text-[#fbf7ee] hover:border-[#141210] text-xs font-medium text-[#141210] transition-colors"
+                >
+                  {cat.name}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : searchResults.length > 0 ? (
+          <div className="space-y-1">
+            {searchResults.map((product) => (
+              <button
+                key={product.id}
+                type="button"
+                onClick={() =>
+                  handleNavigate(`/product/${slugifyProduct(product.name)}`)
+                }
+                className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[#f5efe4] text-left transition-colors"
+              >
+                <div className="w-10 h-12 rounded-lg bg-[#ede4d2] p-1 shrink-0 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={
+                      product.image || getCategoryFallbackImage(product.category)
+                    }
+                    alt={product.name}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#141210] truncate">
+                    {product.name}
+                  </p>
+                  <p className="text-xs text-[#4a4640]">
+                    {product.category}
+                    {product.price > 0
+                      ? ` · ₹${product.price.toLocaleString("en-IN")}`
+                      : ""}
+                  </p>
+                </div>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() =>
+                handleNavigate(`/products?search=${encodeURIComponent(q)}`)
+              }
+              className="w-full mt-1 pt-2 border-t border-[#e4dcc9] flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-[#4f1891] hover:underline"
+            >
+              <span>View all results for &ldquo;{q}&rdquo;</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+        ) : (
+          <p className="text-sm text-[#4a4640] px-2 py-3">
+            No staples matched &ldquo;{q}&rdquo;. Try Rice, Chilly, or Oils.
+          </p>
+        )}
+      </div>
+    );
   };
 
   return (
     <>
-      <div
-        className="zoff-announcement-bar select-none"
-        aria-label="Store announcements"
-      >
-        <div className="zoff-ticker-track">
+      {/* Zoff Announcement Ticker Bar (.zs-tick) */}
+      <div className="zs-tick select-none" aria-label="Store announcements">
+        <div className="zs-tick__track">
           {[0, 1].map((dup) => (
             <div
               key={dup}
-              className="zoff-ticker-group"
+              className="zs-tick__group"
               aria-hidden={dup === 1 || undefined}
             >
               {ANNOUNCEMENTS.map((text) => (
-                <span key={`${dup}-${text}`} className="zoff-ticker-item">
+                <span key={`${dup}-${text}`} className="zs-tick__item">
                   <span>{text}</span>
-                  <span className="opacity-45" aria-hidden="true">
-                    ·
+                  <span className="zs-tick__star" aria-hidden="true">
+                    ✦
                   </span>
                 </span>
               ))}
@@ -83,198 +260,335 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <header className="store-site-header select-none">
-        <div className="store-site-header-inner">
-          <div className="flex items-center gap-2.5 shrink-0">
+      {/* Zoff Sticky Clean Header (.fsih) */}
+      <div className="fsih-sticky-wrap">
+        <header
+          ref={headerRef}
+          className={`fsih relative ${scrolled ? "is-scrolled" : ""}`}
+          onMouseLeave={() => setMegaOpen(false)}
+        >
+          <div className="fsih__rail">
+            {/* Mobile Hamburger */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="xl:hidden w-10 h-10 rounded-full border-[1.5px] border-[#111111] bg-white text-[#111111] flex items-center justify-center shadow-[2px_2px_0_#111111] active:translate-y-0.5 cursor-pointer"
-              aria-label="Toggle Navigation Menu"
+              className="zh-icon-btn fsih__ham"
+              aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
               aria-controls="store-mobile-navigation"
-              title="Toggle Menu"
             >
-              {mobileMenuOpen ? (
-                <X className="w-5 h-5 stroke-[2.5]" />
-              ) : (
-                <Menu className="w-5 h-5 stroke-[2.5]" />
-              )}
+              {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
 
+            {/* Logo */}
             <Link
               href="/"
               aria-label="Farminix home"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center cursor-pointer group"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setMegaOpen(false);
+              }}
+              className="fsih__logo justify-self-center lg:justify-self-start"
             >
               <img
                 src={SITE_HEADER_CONFIG.logoUrl}
                 alt={SITE_HEADER_CONFIG.logoAlt}
                 data-header-logo="true"
-                className="farminix-header-logo-img h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
               />
             </Link>
+
+            {/* Desktop Nav */}
+            <nav className="fsih__nav" aria-label="Main navigation">
+              <ul className="fsih__list">
+                {NAV_LINKS.map((item) => {
+                  const active = isNavActive(pathname, item.path);
+                  if (item.hasMega) {
+                    return (
+                      <li
+                        key={item.label}
+                        className="relative"
+                        onMouseEnter={() => setMegaOpen(true)}
+                      >
+                        <button
+                          type="button"
+                          aria-current={active ? "page" : undefined}
+                          aria-expanded={megaOpen}
+                          onClick={() => handleNavigate(item.path)}
+                          className={`fsih__link ${active ? "is-active" : ""}`}
+                        >
+                          <span>{item.label}</span>
+                          <ArrowDown
+                            size={13}
+                            className={`transition-transform duration-200 ${
+                              megaOpen ? "rotate-180" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </li>
+                    );
+                  }
+                  return (
+                    <li key={item.label}>
+                      <Link
+                        href={item.path}
+                        aria-current={active ? "page" : undefined}
+                        className={`fsih__link ${active ? "is-active" : ""}`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            {/* Desktop Predictive Search */}
+            <div ref={desktopSearchRef} className="fsih__desktop-search">
+              <form onSubmit={handleSearch} className="zh-search" role="search">
+                <button
+                  type="submit"
+                  className="zh-search__submit"
+                  aria-label="Search products"
+                >
+                  <Search size={18} />
+                </button>
+                <label className="sr-only" htmlFor="header-desktop-search">
+                  Search staples and more
+                </label>
+                <input
+                  id="header-desktop-search"
+                  type="search"
+                  value={searchValue}
+                  onFocus={() => setSearchOpen(true)}
+                  onChange={(e) => {
+                    setSearchValue(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                  placeholder={SEARCH_PLACEHOLDERS[placeholderIdx]}
+                  autoComplete="off"
+                />
+              </form>
+              {renderSearchPanel()}
+            </div>
+
+            {/* Right Controls: Circular Account + Dark Cart Pill w/ Purple Badge */}
+            <div className="fsih__right justify-self-end">
+              <button
+                type="button"
+                className="zh-icon-btn"
+                onClick={() => openAuthModal("account")}
+                aria-label={user ? "My account" : "Log in or create account"}
+                title={user ? user.name : "Account"}
+              >
+                <UserRound size={19} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsCartOpen(true)}
+                className="fsih__cart"
+                aria-label={`Cart, ${totalCartCount} ${
+                  totalCartCount === 1 ? "item" : "items"
+                }`}
+              >
+                <ShoppingBag size={17} />
+                <span className="hidden sm:inline">
+                  {SITE_HEADER_CONFIG.cartButtonText}
+                </span>
+                <span className="fsih__count">{totalCartCount}</span>
+              </button>
+            </div>
           </div>
 
-          <nav
-            aria-label="Main navigation"
-            className="hidden xl:flex items-center justify-center gap-0.5 2xl:gap-1 min-w-0"
-          >
-            {HEADER_NAV_ITEMS.map((item) => {
-              const active = isNavActive(pathname, item.path);
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => handleNavigate(item.path)}
-                  className="zoff-nav-pill cursor-pointer"
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <form
-              onSubmit={handleSearch}
-              className="zoff-search-pill hidden md:flex w-[160px] 2xl:w-[210px]"
-              role="search"
-            >
-              <Search size={16} className="text-[#65594e] shrink-0" />
-              <label className="sr-only" htmlFor="header-desktop-search">
-                Search products
+          {/* Mobile Search Row */}
+          <div ref={mobileSearchRef} className="fsih__mobile-search relative">
+            <form onSubmit={handleSearch} className="zh-search" role="search">
+              <button
+                type="submit"
+                className="zh-search__submit"
+                aria-label="Search products"
+              >
+                <Search size={18} />
+              </button>
+              <label className="sr-only" htmlFor="header-mobile-search">
+                Search staples and more
               </label>
               <input
-                id="header-desktop-search"
+                id="header-mobile-search"
                 type="search"
                 value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-                placeholder='Search "Family Choice"'
+                onFocus={() => setSearchOpen(true)}
+                onChange={(e) => {
+                  setSearchValue(e.target.value);
+                  setSearchOpen(true);
+                }}
+                placeholder={SEARCH_PLACEHOLDERS[placeholderIdx]}
+                autoComplete="off"
               />
             </form>
-
-            <button
-              type="button"
-              className="store-header-account cursor-pointer"
-              onClick={() => openAuthModal("account")}
-              aria-label={user ? "My account" : "Log in or create account"}
-            >
-              <UserRound size={17} />
-              <span className="hidden sm:inline">
-                {user ? "My account" : "Log in"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsCartOpen(true)}
-              className="zoff-cart-pill cursor-pointer"
-              title="Open Shopping Cart"
-            >
-              <ShoppingBag size={16} className="shrink-0" />
-              <span className="hidden sm:inline">
-                {SITE_HEADER_CONFIG.cartButtonText}
-                {totalCartCount > 0 ? ` (${totalCartCount})` : ""}
-              </span>
-              {totalCartCount > 0 && (
-                <span className="sm:hidden font-black text-xs">
-                  {totalCartCount}
-                </span>
-              )}
-            </button>
+            {renderSearchPanel()}
           </div>
-        </div>
 
-        <div className="md:hidden px-3.5 pb-2.5">
-          <form onSubmit={handleSearch} className="zoff-search-pill flex w-full">
-            <Search size={16} className="text-[#65594e] shrink-0" />
-            <label className="sr-only" htmlFor="header-mobile-search">
-              Search products
-            </label>
-            <input
-              id="header-mobile-search"
-              type="search"
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              placeholder='Search "Chilly Powder" or "Rice"'
-            />
-          </form>
-        </div>
-
-        {mobileMenuOpen && (
-          <div
-            id="store-mobile-navigation"
-            className="xl:hidden border-t-[1.5px] border-[#111111] bg-[#faf5eb] shadow-2xl"
-          >
-            <div className="bg-[#ffd426] border-b-[1.5px] border-[#1a0d2e] px-5 py-4 flex items-center justify-between">
-              <span className="zoff-font-display text-xl font-extrabold text-[#111111]">
-                Hello, family.
-              </span>
-              <button
-                type="button"
-                aria-label="Close Navigation Menu"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-9 h-9 rounded-full bg-white border-[1.5px] border-[#111111] flex items-center justify-center"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="px-5 py-2 divide-y divide-dashed divide-[#111111]/20">
-              {HEADER_NAV_ITEMS.map((item) => {
-                const active = isNavActive(pathname, item.path);
-                return (
+          {/* Desktop Mega Menu for Products */}
+          {megaOpen && (
+            <div
+              className="fsih-mega hidden lg:block"
+              role="region"
+              aria-label="Shop by category"
+            >
+              <div className="store-container py-7">
+                <div className="flex items-center justify-between mb-5">
+                  <span className="zh-eyebrow zh-eyebrow--warm">
+                    Browse Farminix Categories
+                  </span>
                   <button
-                    key={item.label}
                     type="button"
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => handleNavigate(item.path)}
-                    className={`w-full flex items-center justify-between py-3.5 text-left text-base font-extrabold cursor-pointer ${
-                      active ? "text-[#4f1891]" : "text-[#1a0d2e]"
-                    }`}
+                    onClick={() => handleNavigate("/products")}
+                    className="zh-textlink"
                   >
-                    <span>{item.label}</span>
-                    <ArrowRight size={16} />
+                    <span>Shop all ({PRODUCTS.length})</span>
+                    <ArrowRight size={14} />
                   </button>
-                );
-              })}
-
-              <button
-                type="button"
-                className="w-full flex items-center justify-between py-3.5 text-left text-base font-extrabold text-[#111111] cursor-pointer"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  if (user) {
-                    router.push("/orders");
-                  } else {
-                    openAuthModal("orders");
-                  }
-                }}
-              >
-                <span>Order History</span>
-                <ArrowRight size={16} />
-              </button>
-            </div>
-
-            {WHATSAPP_URL && (
-              <div className="border-t-[1.5px] border-[#111111]/20 px-5 py-3.5 bg-[#f3ece0]">
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="zoff-font-mono text-[11px] uppercase tracking-wider font-bold underline text-[#111111] block"
-                >
-                  Need a hand? WhatsApp {MANUFACTURER_DATA.contactPhone} — real
-                  people reply.
-                </a>
+                </div>
+                <div className="grid grid-cols-6 gap-4">
+                  {enabledCategories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() =>
+                        handleNavigate(
+                          `/products?category=${encodeURIComponent(cat.name)}`
+                        )
+                      }
+                      className="group text-left rounded-2xl border border-[#e4dcc9] bg-[#f5efe4] hover:border-[#4f1891] p-2.5 transition-colors"
+                    >
+                      <div className="aspect-square rounded-xl overflow-hidden bg-white mb-2.5">
+                        <img
+                          src={cat.image}
+                          alt={cat.name}
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <p className="font-semibold text-sm text-[#141210] group-hover:text-[#4f1891] truncate">
+                        {cat.name}
+                      </p>
+                      <p className="text-[11px] text-[#4a4640] truncate mt-0.5">
+                        {cat.items.slice(0, 2).join(" · ")}
+                      </p>
+                    </button>
+                  ))}
+                </div>
               </div>
-            )}
+            </div>
+          )}
+        </header>
+
+        {/* Mobile Slide-Over Menu Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden fixed inset-0 z-[75]">
+            <div
+              className="absolute inset-0 bg-[#141210]/50 backdrop-blur-[2px]"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <nav
+              id="store-mobile-navigation"
+              aria-label="Mobile navigation"
+              className="relative h-full w-[min(360px,86vw)] bg-[#fbf7ee] flex flex-col shadow-2xl overflow-y-auto"
+            >
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#e4dcc9] bg-[#f5efe4]">
+                <img
+                  src={SITE_HEADER_CONFIG.logoUrl}
+                  alt={SITE_HEADER_CONFIG.logoAlt}
+                  className="h-8 w-auto object-contain"
+                />
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="zh-icon-btn"
+                  aria-label="Close navigation menu"
+                >
+                  <X size={19} />
+                </button>
+              </div>
+
+              <div className="px-5 py-4 flex-1">
+                <div className="divide-y divide-[#141210]/10">
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate("/")}
+                    className="w-full flex items-center justify-between py-3.5 text-base font-medium text-[#141210]"
+                  >
+                    <span>Home</span>
+                    <ArrowRight size={16} className="text-[#4f1891]" />
+                  </button>
+                  {NAV_LINKS.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => handleNavigate(item.path)}
+                      className="w-full flex items-center justify-between py-3.5 text-base font-medium text-[#141210]"
+                    >
+                      <span>{item.label}</span>
+                      <ArrowRight size={16} className="text-[#4f1891]" />
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      if (user) {
+                        router.push("/orders");
+                      } else {
+                        openAuthModal("orders");
+                      }
+                    }}
+                    className="w-full flex items-center justify-between py-3.5 text-base font-medium text-[#141210]"
+                  >
+                    <span>Order History</span>
+                    <ArrowRight size={16} className="text-[#4f1891]" />
+                  </button>
+                </div>
+
+                <div className="mt-6 pt-5 border-t border-[#e4dcc9]">
+                  <p className="zh-eyebrow text-[#4a4640] mb-3">
+                    Shop by category
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {enabledCategories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() =>
+                          handleNavigate(
+                            `/products?category=${encodeURIComponent(cat.name)}`
+                          )
+                        }
+                        className="px-3.5 py-2 rounded-full border border-[#e4dcc9] bg-[#f5efe4] text-xs font-semibold text-[#141210]"
+                      >
+                        {cat.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {WHATSAPP_URL && (
+                <div className="px-5 py-4 border-t border-[#e4dcc9] bg-[#f5efe4]">
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="zoff-font-mono text-[11px] uppercase tracking-wider text-[#4f1891] underline underline-offset-4 block"
+                  >
+                    WhatsApp {MANUFACTURER_DATA.contactPhone}
+                  </a>
+                </div>
+              )}
+            </nav>
           </div>
         )}
-      </header>
+      </div>
     </>
   );
 }

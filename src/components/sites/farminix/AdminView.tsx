@@ -68,7 +68,7 @@ export function AdminView() {
   );
 
   return (
-    <div className="bg-[#faf5eb] min-h-[75vh]">
+    <div className="bg-[#fbf7ee] min-h-[75vh]">
       <PageHero
         eyebrow="Farminix Admin"
         title="Social Feeds Manager"
@@ -89,17 +89,17 @@ export function AdminView() {
       <div className="store-container store-section space-y-12">
         <form
           onSubmit={handleSave}
-          className="rounded-3xl border-2 border-[#111111] bg-white p-6 sm:p-8 shadow-[5px_5px_0_#111111] space-y-6"
+          className="rounded-3xl border border-[#e4dcc9] bg-white p-6 sm:p-8 shadow-[0_16px_36px_-26px_rgba(20,18,16,0.24)] space-y-6"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#111111]/12 pb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#141210]/12 pb-5">
             <div>
               <span className="zoff-font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#4f1891]">
                 4 Ordered Layers · Admin Only
               </span>
-              <h2 className="zoff-font-display text-2xl sm:text-3xl font-extrabold text-[#111111] mt-1">
+              <h2 className="zoff-font-display text-2xl sm:text-3xl font-extrabold text-[#141210] mt-1">
                 Set Live Post URLs
               </h2>
-              <p className="text-xs sm:text-sm text-[#5a4f45] mt-1">
+              <p className="text-xs sm:text-sm text-[#4a4640] mt-1">
                 Add or update any public post, reel, tweet, or video link below
                 to publish it side-by-side on the storefront.
               </p>
@@ -131,20 +131,20 @@ export function AdminView() {
                   : "Unsupported link format";
 
               const statusClass = !trimmedDraft
-                ? "bg-[#f3ece0] text-[#5a4f45] border-[#111111]/20"
+                ? "bg-[#f5efe4] text-[#4a4640] border-[#141210]/20"
                 : resolvedDraft.isRenderable
-                  ? "bg-[#dcfce7] text-[#14532d] border-[#15803d]"
+                  ? "bg-[#dcfce7] text-[#14532d] border-[#1e8a4c]"
                   : "bg-[#fef08a] text-[#713f12] border-[#b45309]";
 
               return (
                 <div
                   key={channel.key}
-                  className="rounded-2xl border-[1.5px] border-[#111111] bg-[#faf5eb] p-4 sm:p-5 space-y-3"
+                  className="rounded-2xl border border-[#e4dcc9] bg-[#fbf7ee] p-4 sm:p-5 space-y-3"
                 >
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2.5">
                       <span
-                        className="w-8 h-8 rounded-lg border border-[#111111] flex items-center justify-center shrink-0"
+                        className="w-8 h-8 rounded-lg border border-[#141210] flex items-center justify-center shrink-0"
                         style={{
                           backgroundColor: channel.badgeBg,
                           color: channel.badgeText,
@@ -169,7 +169,7 @@ export function AdminView() {
                         <span className="zoff-font-mono text-[10px] font-bold uppercase text-[#4f1891] block">
                           Layer {channel.orderLabel}
                         </span>
-                        <strong className="zoff-font-display text-base font-extrabold text-[#111111]">
+                        <strong className="zoff-font-display text-base font-extrabold text-[#141210]">
                           {channel.name}
                         </strong>
                       </div>
@@ -185,7 +185,7 @@ export function AdminView() {
                   <div>
                     <label
                       htmlFor={`admin-social-${channel.key}`}
-                      className="block text-xs font-bold text-[#111111]"
+                      className="block text-xs font-bold text-[#141210]"
                     >
                       Live {channel.name} URL
                     </label>
@@ -198,13 +198,13 @@ export function AdminView() {
                           updateDraftField(channel.key, e.target.value)
                         }
                         placeholder={channel.placeholder}
-                        className="flex-1 min-w-0 rounded-xl border-[1.5px] border-[#111111] bg-white px-3 py-2.5 text-xs text-[#111111] placeholder:text-[#7c7166] outline-none"
+                        className="flex-1 min-w-0 rounded-xl border border-[#e4dcc9] bg-white px-3 py-2.5 text-xs text-[#141210] placeholder:text-[#7c7166] outline-none"
                       />
                       {trimmedDraft && (
                         <button
                           type="button"
                           onClick={() => handleClearOne(channel.key)}
-                          className="w-10 h-10 rounded-xl border-[1.5px] border-[#111111] bg-white text-[#111111] hover:bg-[#ffe4e6] flex items-center justify-center shrink-0 cursor-pointer"
+                          className="w-10 h-10 rounded-xl border border-[#e4dcc9] bg-white text-[#141210] hover:bg-[#ffe4e6] flex items-center justify-center shrink-0 cursor-pointer"
                           aria-label={`Clear ${channel.name} URL`}
                           title={`Clear ${channel.name} URL`}
                         >
@@ -212,7 +212,7 @@ export function AdminView() {
                         </button>
                       )}
                     </div>
-                    <p className="mt-1.5 text-[11px] text-[#5a4f45]">
+                    <p className="mt-1.5 text-[11px] text-[#4a4640]">
                       {channel.helperText}
                     </p>
                   </div>
@@ -221,12 +221,12 @@ export function AdminView() {
             })}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#111111]/12">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#141210]/12">
             <div className="min-h-[24px] flex items-center">
               {savedNotice && (
                 <p
                   role="status"
-                  className="inline-flex items-center gap-2 text-xs font-bold text-[#15803d]"
+                  className="inline-flex items-center gap-2 text-xs font-bold text-[#1e8a4c]"
                 >
                   <CheckCircle2 size={15} />
                   <span>
@@ -279,7 +279,7 @@ export function AdminView() {
               })}
             </div>
           ) : (
-            <div className="rounded-2xl border-[1.5px] border-dashed border-[#111111]/35 bg-white p-8 text-center text-sm text-[#5a4f45]">
+            <div className="rounded-2xl border-[1.5px] border-dashed border-[#141210]/35 bg-white p-8 text-center text-sm text-[#4a4640]">
               No social feed URLs are currently published. Add a URL above and
               click Save Live Feeds to display it on the website.
             </div>

@@ -1,30 +1,22 @@
 "use client";
 
-import { useRef } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import type { CSSProperties } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { CATEGORIES, CATEGORY_SECTION_CONFIG } from "@/lib/farminix/data";
 import { getCategoryWheelImage } from "@/lib/farminix/utils";
 
-const SHELF_ACCENTS = [
-  { bottomBg: "#ede9fe", borderHex: "#4f1891" },
-  { bottomBg: "#dcfce7", borderHex: "#138a44" },
-  { bottomBg: "#fef08a", borderHex: "#b45309" },
-  { bottomBg: "#ffe4e6", borderHex: "#be123c" },
-  { bottomBg: "#dcecff", borderHex: "#1d4ed8" },
-  { bottomBg: "#fde68a", borderHex: "#b45309" },
+/* Exact Zoff .range-card pastel rainbow (burnt orange swapped -> Farminix purple) */
+const RANGE_COLORS = [
+  { cardBg: "#d6edff", edge: "#233f8f" },
+  { cardBg: "#f1e9fb", edge: "#4f1891" },
+  { cardBg: "#d2f5df", edge: "#073026" },
+  { cardBg: "#ffd0cf", edge: "#853932" },
+  { cardBg: "#e4d5ff", edge: "#47216e" },
+  { cardBg: "#c7f0ff", edge: "#004758" },
 ];
 
 export function CategoryWheel() {
-  const router = useRouter();
-  const railRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef({
-    active: false,
-    moved: false,
-    startX: 0,
-    startScrollLeft: 0,
-  });
-
   const shelfCategories = CATEGORIES.filter((c) => c.enabled).map((cat) => ({
     id: cat.id,
     name: cat.name,
@@ -38,123 +30,74 @@ export function CategoryWheel() {
 
   return (
     <section
-      className="bg-[#faf5eb] store-section"
+      className="categories-section"
+      id="categories"
       aria-labelledby="category-section-title"
     >
       <div className="store-container">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="store-eyebrow mb-3">
-              GOOD THINGS FOR YOUR KITCHEN
-            </span>
+            <p className="zh-eyebrow zh-eyebrow--warm mb-3">
+              Browse the pantry
+            </p>
             <h2
               id="category-section-title"
-              className="zoff-heading-warm text-3xl sm:text-5xl lg:text-6xl"
+              className="zh-retro"
             >
-              {CATEGORY_SECTION_CONFIG.title}
+              Find your <em>staple.</em>
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#5a4f45] max-w-xl font-medium">
+            <p className="mt-3 text-[17px] text-[#3d3833] max-w-xl leading-[1.5]">
               {CATEGORY_SECTION_CONFIG.subtitle}
             </p>
           </div>
 
-          <button
-            type="button"
-            className="store-text-link self-start md:self-auto cursor-pointer"
-            onClick={() => router.push(CATEGORY_SECTION_CONFIG.seeAllUrl)}
+          <Link
+            href={CATEGORY_SECTION_CONFIG.seeAllUrl}
+            className="zh-textlink self-start md:self-auto"
           >
             <span>{CATEGORY_SECTION_CONFIG.seeAllText}</span>
-            <ArrowUpRight size={15} />
-          </button>
+            <ArrowRight size={15} />
+          </Link>
         </div>
 
-        <div
-          ref={railRef}
-          onPointerDown={(e) => {
-            if (e.pointerType !== "mouse" || e.button !== 0 || !railRef.current) {
-              return;
-            }
-            dragRef.current = {
-              active: true,
-              moved: false,
-              startX: e.clientX,
-              startScrollLeft: railRef.current.scrollLeft,
-            };
-          }}
-          onPointerMove={(e) => {
-            if (!dragRef.current.active || !railRef.current) return;
-            const dx = e.clientX - dragRef.current.startX;
-            if (Math.abs(dx) > 6) {
-              dragRef.current.moved = true;
-            }
-            railRef.current.scrollLeft = dragRef.current.startScrollLeft - dx;
-          }}
-          onPointerUp={() => {
-            dragRef.current.active = false;
-          }}
-          onPointerCancel={() => {
-            dragRef.current.active = false;
-          }}
-          onPointerLeave={() => {
-            dragRef.current.active = false;
-          }}
-          onClickCapture={(e) => {
-            if (dragRef.current.moved) {
-              e.preventDefault();
-              e.stopPropagation();
-              dragRef.current.moved = false;
-            }
-          }}
-          className="zoff-cat-rail cursor-grab active:cursor-grabbing"
-          role="region"
-          aria-label="Product categories horizontal list"
-        >
+        {/* Exact Zoff 2x3 pastel range grid */}
+        <div className="range-grid">
           {shelfCategories.map((cat, idx) => {
-            const accent = SHELF_ACCENTS[idx % SHELF_ACCENTS.length];
+            const palette = RANGE_COLORS[idx % RANGE_COLORS.length];
+            const style = {
+              "--card-bg": palette.cardBg,
+              "--edge": palette.edge,
+            } as CSSProperties;
 
             return (
-              <button
+              <Link
                 key={cat.id}
-                type="button"
-                onClick={() =>
-                  router.push(
-                    `/products?category=${encodeURIComponent(cat.name)}`
-                  )
-                }
-                className="zoff-cat-card shrink-0 w-[112px] sm:w-[240px] lg:w-[252px] snap-start cursor-pointer group"
-                style={{
-                  borderBottomWidth: "4px",
-                  borderBottomColor: accent.borderHex,
-                }}
+                href={`/products?category=${encodeURIComponent(cat.name)}`}
+                className="range-card group"
+                style={style}
                 aria-label={`Explore ${cat.name}`}
               >
-                <div className="relative aspect-square sm:aspect-[4/3.6] w-full bg-[#f3ece0] overflow-hidden">
+                <div className="range-card__media">
                   <img
                     src={cat.image}
                     alt={cat.name}
                     loading="lazy"
                     draggable={false}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
-                <div
-                  className="px-2 py-2 sm:p-3.5 flex-1 flex flex-col justify-between gap-0.5 sm:gap-2 w-full"
-                  style={{ backgroundColor: accent.bottomBg }}
-                >
-                  <div className="flex items-center justify-center sm:justify-between gap-1 sm:gap-2">
-                    <strong className="zoff-font-display text-xs sm:text-base font-extrabold text-[#111111] truncate">
-                      {cat.name}
-                    </strong>
-                    <ArrowRight
-                      size={15}
-                      className="hidden sm:inline text-[#111111] shrink-0 transition-transform group-hover:translate-x-0.5"
-                    />
+                <div className="range-label">
+                  <div>
+                    <span className="block">{cat.name}</span>
+                    <span className="hidden sm:block text-[12px] font-medium opacity-75 mt-0.5 truncate">
+                      {cat.items.slice(0, 2).join(" · ") || "Everyday staples"}
+                    </span>
                   </div>
-                  <p className="hidden sm:line-clamp-1 text-[11px] font-medium text-[#2c241e]/80">
-                    {cat.items.slice(0, 2).join(" · ") || "Kitchen staples"}
-                  </p>
+                  <ArrowRight
+                    size={18}
+                    className="shrink-0 transition-transform duration-200 group-hover:translate-x-1"
+                  />
                 </div>
-              </button>
+              </Link>
             );
           })}
         </div>

@@ -122,7 +122,7 @@ export function ProductsView() {
     return (
       <>
         {name.slice(0, idx)}
-        <mark className="bg-[#ffd426] px-0.5 rounded">{name.slice(idx, idx + searchQuery.length)}</mark>
+        <mark className="bg-[#ffdf23] px-0.5 rounded">{name.slice(idx, idx + searchQuery.length)}</mark>
         {name.slice(idx + searchQuery.length)}
       </>
     );
@@ -160,7 +160,7 @@ export function ProductsView() {
             );
           }}
         >
-          <Search size={18} className="text-[#65594e] shrink-0" />
+          <Search size={18} className="text-[#4a4640] shrink-0" />
           <label className="sr-only" htmlFor="catalog-search">
             Search products
           </label>
@@ -176,19 +176,19 @@ export function ProductsView() {
         </form>
       </PageHero>
 
-      <div className="zoff-usp-marquee select-none" aria-hidden="true">
-        <div className="zoff-ticker-track">
+      <div className="usp-marquee select-none" aria-hidden="true">
+        <div className="usp-marquee__track">
           {[0, 1].map((dup) => (
-            <div key={dup} className="zoff-ticker-group">
+            <div key={dup} className="usp-marquee__group">
               {[
                 "100% genuine harvests",
                 "Zero synthetic polish",
                 "Direct from Guntur mill",
                 "Moisture-lock packaging",
               ].map((t) => (
-                <span key={`${dup}-${t}`} className="zoff-ticker-item">
+                <span key={`${dup}-${t}`} className="inline-flex items-center gap-6">
                   <span>{t}</span>
-                  <span className="text-[#ffd426]/80" aria-hidden="true">·</span>
+                  <span className="text-[#ffdf23]/80" aria-hidden="true">·</span>
                 </span>
               ))}
             </div>
@@ -202,7 +202,7 @@ export function ProductsView() {
             <span>
               <Filter size={16} className="text-[#4f1891]" /> Shop by category
             </span>
-            <span className="bg-[#ffd426] border border-[#1a0d2e] px-2.5 py-0.5 rounded-full">
+            <span className="bg-[#ffdf23] border border-[#141210] px-2.5 py-0.5 rounded-full">
               {filteredProducts.length}{" "}
               {filteredProducts.length === 1 ? "product" : "products"}
             </span>
@@ -326,15 +326,15 @@ export function ProductsView() {
 
         {spinPick && (
           <section
-            className="mt-12 rounded-3xl border-2 border-[#1a0d2e] bg-[#4f1891] text-white p-6 sm:p-10 shadow-[5px_5px_0_#1a0d2e] grid md:grid-cols-[1.15fr_0.85fr] gap-8 items-center"
+            className="mt-12 rounded-3xl border border-[#e4dcc9] bg-[#4f1891] text-white p-6 sm:p-10 shadow-[0_16px_36px_-26px_rgba(20,18,16,0.24)] grid md:grid-cols-[1.15fr_0.85fr] gap-8 items-center"
             aria-label="Pantry randomizer"
           >
             <div className="space-y-4 text-left">
-              <span className="inline-flex items-center gap-1.5 bg-[#ffd426] text-[#1a0d2e] border border-[#1a0d2e] rounded-full px-3 py-1 zoff-font-mono text-[11px] font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 bg-[#ffdf23] text-[#141210] border border-[#141210] rounded-full px-3 py-1 zoff-font-mono text-[11px] font-bold uppercase tracking-wider">
                 CAN&apos;T DECIDE?
               </span>
               <h2 className="zoff-heading-cream text-3xl sm:text-5xl">
-                Let your <span className="text-[#ffd426]">pantry decide.</span>
+                Let your <span className="text-[#ffdf23]">pantry decide.</span>
               </h2>
               <p className="text-sm sm:text-base text-white/85 max-w-md leading-relaxed">
                 {PRODUCTS.length} Farminix items on the shelf. One tap picks a
@@ -376,7 +376,7 @@ export function ProductsView() {
             </div>
 
             <div className="flex flex-col items-center text-center gap-3">
-              <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-white/10 border-2 border-[#ffd426]/60 p-4 flex items-center justify-center">
+              <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-white/10 border-2 border-[#ffdf23]/60 p-4 flex items-center justify-center">
                 <img
                   src={
                     spinPick.image ||
@@ -385,7 +385,7 @@ export function ProductsView() {
                   alt={spinPick.name}
                   className="w-full h-full object-contain rounded-xl"
                 />
-                <span className="absolute -top-2 -right-2 bg-[#ffd426] text-[#1a0d2e] border-[1.5px] border-[#1a0d2e] rounded-full w-14 h-14 flex items-center justify-center text-center zoff-font-mono text-[9px] font-bold uppercase leading-tight rotate-12">
+                <span className="absolute -top-2 -right-2 bg-[#ffdf23] text-[#141210] border border-[#e4dcc9] rounded-full w-14 h-14 flex items-center justify-center text-center zoff-font-mono text-[9px] font-bold uppercase leading-tight rotate-12">
                   PICK
                 </span>
               </div>
@@ -393,7 +393,7 @@ export function ProductsView() {
                 <h3 className="zoff-font-display text-xl font-extrabold text-white">
                   {spinPick.name}
                 </h3>
-                <p className="zoff-font-mono text-[11px] uppercase tracking-wider text-[#ffd426] mt-1">
+                <p className="zoff-font-mono text-[11px] uppercase tracking-wider text-[#ffdf23] mt-1">
                   {spinPick.category}
                   {spinPick.weight ? ` · ${spinPick.weight}` : ""}
                 </p>

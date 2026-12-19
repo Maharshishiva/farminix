@@ -11,7 +11,7 @@ export function AboutView() {
   const secondPart = restHeadline.join(".").trim();
 
   return (
-    <div className="store-information-page store-about-page w-full text-[#111111] bg-[#faf5eb]">
+    <div className="store-information-page store-about-page w-full text-[#141210] bg-[#fbf7ee]">
       <div className="store-container pt-6 pb-2">
         <button
           type="button"
@@ -45,19 +45,19 @@ export function AboutView() {
                   data.headline
                 )}
               </h1>
-              <p className="text-base sm:text-lg text-[#2c241e] font-medium leading-relaxed max-w-2xl">
+              <p className="text-base sm:text-lg text-[#3d3833] font-medium leading-relaxed max-w-2xl">
                 {data.subheadline}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3 text-xs font-bold text-[#111111]">
+            <div className="flex flex-wrap gap-3 text-xs font-bold text-[#141210]">
               {data.tags.map((tag, idx) => (
                 <div
                   key={tag}
-                  className="px-4 py-2 rounded-full border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111]"
+                  className="px-4 py-2 rounded-full border border-[#e4dcc9]"
                   style={{
                     backgroundColor:
-                      idx === 0 ? "#ffd426" : idx === 1 ? "#dff1dc" : "#ffffff",
+                      idx === 0 ? "#ffdf23" : idx === 1 ? "#dff1dc" : "#ffffff",
                   }}
                 >
                   <span>{tag}</span>
@@ -67,7 +67,7 @@ export function AboutView() {
           </div>
 
           <div className="lg:col-span-5 flex items-center justify-center">
-            <div className="w-full max-w-md aspect-square rounded-3xl bg-[#ffd426] border-2 border-[#1a0d2e] shadow-[6px_6px_0_#1a0d2e] p-6 flex items-center justify-center">
+            <div className="w-full max-w-md aspect-square rounded-3xl bg-[#ffdf23] border border-[#e4dcc9] shadow-[0_18px_40px_-28px_rgba(20,18,16,0.25)] p-6 flex items-center justify-center">
               <img
                 src={data.heroImage}
                 alt="Farminix Family Choice Rice 26 Kg"
@@ -78,28 +78,28 @@ export function AboutView() {
         </section>
 
         <section className="max-w-4xl mx-auto">
-          <div className="bg-white p-7 sm:p-12 rounded-3xl border-2 border-[#111111] shadow-[6px_6px_0_#111111] space-y-7 text-left">
-            <div className="border-b border-dashed border-[#111111]/20 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white p-7 sm:p-12 rounded-3xl border border-[#e4dcc9] shadow-[0_18px_40px_-28px_rgba(20,18,16,0.25)] space-y-7 text-left">
+            <div className="border-b border-dashed border-[#141210]/20 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="zoff-font-mono text-[11px] font-bold uppercase tracking-widest text-[#4f1891]">
                   {data.founderTitle}
                 </span>
-                <h2 className="zoff-font-display text-2xl sm:text-3xl font-extrabold text-[#111111] mt-1">
+                <h2 className="zoff-font-display text-2xl sm:text-3xl font-extrabold text-[#141210] mt-1">
                   A Note from the Heart of Farminix
                 </h2>
               </div>
-              <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#ffd426] border border-[#1a0d2e] text-[#1a0d2e] zoff-font-mono text-[11px] font-bold w-fit">
+              <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#ffdf23] border border-[#141210] text-[#141210] zoff-font-mono text-[11px] font-bold w-fit">
                 <span>{data.founderSubtitle}</span>
               </div>
             </div>
 
-            <div className="space-y-5 text-sm sm:text-base text-[#2c241e] leading-relaxed font-normal">
+            <div className="space-y-5 text-sm sm:text-base text-[#3d3833] leading-relaxed font-normal">
               {data.founderLetter.split("\n\n").map((para, idx) => (
                 <p
                   key={idx}
                   className={
                     idx === 0
-                      ? "font-bold text-[#111111] text-base sm:text-lg"
+                      ? "font-bold text-[#141210] text-base sm:text-lg"
                       : ""
                   }
                 >
@@ -107,7 +107,7 @@ export function AboutView() {
                 </p>
               ))}
               {data.founderQuote && (
-                <blockquote className="p-5 rounded-2xl bg-[#f3ece0] border-l-4 border-[#4f1891] text-[#1a0d2e] font-semibold italic">
+                <blockquote className="p-5 rounded-2xl bg-[#f5efe4] border-l-4 border-[#4f1891] text-[#141210] font-semibold italic">
                   {data.founderQuote}
                 </blockquote>
               )}
@@ -116,14 +116,14 @@ export function AboutView() {
               )}
             </div>
 
-            <div className="pt-6 border-t border-dashed border-[#111111]/20 space-y-1">
-              <div className="text-sm font-black text-[#111111]">
+            <div className="pt-6 border-t border-dashed border-[#141210]/20 space-y-1">
+              <div className="text-sm font-black text-[#141210]">
                 With endless gratitude &amp; love,
               </div>
               <div className="zoff-font-display text-xl font-extrabold text-[#4f1891]">
                 The Farminix Team
               </div>
-              <div className="zoff-font-mono text-xs text-[#65594e]">
+              <div className="zoff-font-mono text-xs text-[#4a4640]">
                 {data.companyAddress}
               </div>
             </div>
@@ -136,7 +136,7 @@ export function AboutView() {
             <h2 className="zoff-heading-warm text-3xl sm:text-5xl mt-2">
               {data.processSubtitle}
             </h2>
-            <p className="text-sm sm:text-base text-[#4a4037] font-medium pt-1">
+            <p className="text-sm sm:text-base text-[#3d3833] font-medium pt-1">
               We eliminated long godown delays and middle-agent cartels to
               build a seamless farm-to-table path.
             </p>
@@ -144,23 +144,23 @@ export function AboutView() {
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
             {data.processSteps.map((step, idx) => {
-              const fills = ["#ffd426", "#dff1dc", "#ede9fe", "#f3ece0"];
+              const fills = ["#ffdf23", "#dff1dc", "#ede9fe", "#f5efe4"];
               return (
                 <div
                   key={step.step}
-                  className="bg-white rounded-2xl border-[1.5px] border-[#111111] p-6 shadow-[3px_3px_0_#111111] space-y-4"
+                  className="bg-white rounded-2xl border border-[#e4dcc9] p-6 shadow-[0_10px_24px_-20px_rgba(20,18,16,0.2)] space-y-4"
                 >
                   <div
-                    className="w-12 h-12 rounded-xl border-[1.5px] border-[#111111] flex items-center justify-center zoff-font-mono font-bold text-base"
+                    className="w-12 h-12 rounded-xl border border-[#e4dcc9] flex items-center justify-center zoff-font-mono font-bold text-base"
                     style={{ backgroundColor: fills[idx % fills.length] }}
                   >
                     {step.step}
                   </div>
                   <div className="space-y-1.5">
-                    <h3 className="zoff-font-display text-lg font-extrabold text-[#111111]">
+                    <h3 className="zoff-font-display text-lg font-extrabold text-[#141210]">
                       {step.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#4a4037] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#3d3833] leading-relaxed">
                       {step.desc}
                     </p>
                   </div>
@@ -173,7 +173,7 @@ export function AboutView() {
         <section className="space-y-8 text-left">
           <div className="max-w-2xl space-y-2">
             <span className="store-eyebrow">{data.philosophyTitle}</span>
-            <h2 className="zoff-font-display text-3xl sm:text-4xl font-extrabold text-[#111111] mt-2">
+            <h2 className="zoff-font-display text-3xl sm:text-4xl font-extrabold text-[#141210] mt-2">
               {data.philosophySubtitle}
             </h2>
           </div>
@@ -182,20 +182,20 @@ export function AboutView() {
             {data.philosophyPillars.map((pillar) => (
               <div
                 key={pillar.title}
-                className="p-6 bg-white rounded-2xl border-[1.5px] border-[#111111] shadow-[3px_3px_0_#111111] flex flex-col justify-between gap-4"
+                className="p-6 bg-white rounded-2xl border border-[#e4dcc9] shadow-[0_10px_24px_-20px_rgba(20,18,16,0.2)] flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2">
                   <div className="zoff-font-mono text-[11px] font-bold uppercase tracking-wider text-[#4f1891]">
                     {pillar.tag}
                   </div>
-                  <h3 className="zoff-font-display text-lg font-extrabold text-[#111111]">
+                  <h3 className="zoff-font-display text-lg font-extrabold text-[#141210]">
                     {pillar.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#4a4037] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#3d3833] leading-relaxed">
                     {pillar.desc}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-dashed border-[#111111]/15 zoff-font-mono text-[11px] font-bold text-[#15803d]">
+                <div className="pt-3 border-t border-dashed border-[#141210]/15 zoff-font-mono text-[11px] font-bold text-[#1e8a4c]">
                   <span>{pillar.guarantee}</span>
                 </div>
               </div>
@@ -203,15 +203,15 @@ export function AboutView() {
           </div>
         </section>
 
-        <section className="rounded-3xl bg-[#240c42] border-2 border-[#1a0d2e] p-8 sm:p-14 text-[#faf5eb] text-center shadow-[5px_5px_0_#4f1891]">
+        <section className="rounded-3xl bg-[#4f1891] border border-[#e4dcc9] p-8 sm:p-14 text-[#fbf7ee] text-center shadow-[5px_5px_0_#4f1891]">
           <div className="max-w-3xl mx-auto space-y-5">
             <h2 className="zoff-heading-cream text-3xl sm:text-5xl">
               {data.calloutTitle}
             </h2>
-            <p className="text-sm sm:text-base text-[#faf5eb]/80 max-w-xl mx-auto">
+            <p className="text-sm sm:text-base text-[#fbf7ee]/80 max-w-xl mx-auto">
               {data.calloutDesc}
             </p>
-            <div className="pt-6 border-t border-white/15 flex flex-wrap items-center justify-center gap-6 zoff-font-mono text-xs text-[#ffd426]">
+            <div className="pt-6 border-t border-white/15 flex flex-wrap items-center justify-center gap-6 zoff-font-mono text-xs text-[#ffdf23]">
               <a
                 href={`tel:${data.contactPhone}`}
                 className="hover:underline font-bold"

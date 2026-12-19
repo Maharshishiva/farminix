@@ -38,8 +38,8 @@ export const SOCIAL_CHANNELS: SocialChannelMeta[] = [
     orderLabel: "02",
     name: "Instagram",
     handle: "@farminix.in",
-    badgeBg: "#E4405F",
-    badgeText: "#ffffff",
+    badgeBg: "#4f1891",
+    badgeText: "#fff9dc",
     placeholder: "https://www.instagram.com/reel/... or /p/...",
     helperText: "Supports Instagram Reels, Posts, or Profile URLs.",
     getEmbed: getInstagramEmbedUrl,
@@ -49,8 +49,8 @@ export const SOCIAL_CHANNELS: SocialChannelMeta[] = [
     orderLabel: "03",
     name: "Twitter / X",
     handle: "X Live Post",
-    badgeBg: "#111111",
-    badgeText: "#FFD426",
+    badgeBg: "#141210",
+    badgeText: "#ffdf23",
     placeholder: "https://x.com/handle/status/1234567890",
     helperText: "Paste a live X / Twitter post (/status/...) URL to embed.",
     getEmbed: getTwitterEmbedUrl,
@@ -60,7 +60,7 @@ export const SOCIAL_CHANNELS: SocialChannelMeta[] = [
     orderLabel: "04",
     name: "YouTube",
     handle: "YouTube Live",
-    badgeBg: "#FF0000",
+    badgeBg: "#c0261a",
     badgeText: "#ffffff",
     placeholder: "https://www.youtube.com/watch?v=... or /shorts/...",
     helperText: "Supports YouTube watch, Shorts, Live, or playlist URLs.",
@@ -91,33 +91,51 @@ export function SocialChannelCard({
   );
 
   return (
-    <article
-      className={`relative z-0 isolate overflow-hidden rounded-2xl border-[1.5px] border-[#111111] bg-white shadow-[3px_3px_0_#111111] flex flex-col ${className}`}
-    >
-      <div
-        className="px-3.5 py-2.5 border-b-[1.5px] border-[#111111] flex items-center gap-2"
-        style={{ backgroundColor: channel.badgeBg, color: channel.badgeText }}
-      >
-        {platformIcon && (
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-4 h-4 shrink-0"
-            aria-hidden="true"
+    <article className={`zh-insta__tile ${className}`}>
+      <div className="px-4 py-3 border-b border-[#e4dcc9] flex items-center justify-between gap-2 bg-[#fbf7ee]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+            style={{ backgroundColor: channel.badgeBg, color: channel.badgeText }}
           >
-            {platformIcon.renderPath()}
-          </svg>
+            {platformIcon && (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-3.5 h-3.5"
+                aria-hidden="true"
+              >
+                {platformIcon.renderPath()}
+              </svg>
+            )}
+          </span>
+          <div className="min-w-0">
+            <span className="zoff-font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#4a4640] block leading-none">
+              {channel.name}
+            </span>
+            <h3 className="text-[13.5px] font-semibold text-[#141210] truncate mt-0.5 leading-tight">
+              {channel.handle}
+            </h3>
+          </div>
+        </div>
+
+        {safeHref && (
+          <a
+            href={safeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="zoff-font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-[#4f1891] hover:underline underline-offset-4 shrink-0"
+          >
+            Open →
+          </a>
         )}
-        <span className="zoff-font-mono text-[11px] font-bold uppercase tracking-wider truncate">
-          {channel.orderLabel} · {channel.name}
-        </span>
       </div>
 
-      <div className="aspect-[4/5] overflow-hidden bg-[#111111] relative isolate z-0">
+      <div className="aspect-[4/5] overflow-hidden bg-[#ede4d2] relative isolate z-0">
         {directVideo ? (
           <video
             className="w-full h-full object-cover"
@@ -136,27 +154,8 @@ export function SocialChannelCard({
             title={`Farminix on ${channel.name}`}
             allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
             allowFullScreen
-            loading="eager"
+            loading="lazy"
           />
-        )}
-      </div>
-
-      <div className="p-3.5 bg-white border-t-[1.5px] border-[#111111]/15 flex items-center justify-between gap-2 mt-auto">
-        <div className="min-w-0">
-          <h3 className="font-bold text-[#111111] text-sm truncate">
-            {channel.handle}
-          </h3>
-        </div>
-        {safeHref && (
-          <a
-            href={safeHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="zoff-font-mono text-[10px] font-bold uppercase text-[#4f1891] hover:underline shrink-0 inline-flex items-center gap-1"
-          >
-            <span>Open</span>
-            <span aria-hidden="true">→</span>
-          </a>
         )}
       </div>
     </article>
