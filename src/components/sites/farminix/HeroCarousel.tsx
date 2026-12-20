@@ -16,15 +16,20 @@ import { HERO_CONFIG } from "@/lib/farminix/data";
 interface HeroSlide {
   id: string;
   eyebrow: string;
+  mobileEyebrow: string;
   title: string;
   accent: string;
   subtitle: string;
+  mobileSubtitle: string;
   ctaLabel: string;
   ctaHref: string;
   bg: string;
+  headerBg?: string;
   bgGradient?: string;
   scrimColor?: string;
   blendEdges?: boolean;
+  blendMobileEdges?: boolean;
+  mobileLayout: "split" | "centered";
   bannerImage: string;
   mobileImage: string;
   imageAlt: string;
@@ -37,13 +42,17 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     id: "ambassador",
     eyebrow: "26 Kg Family Choice Rice · Available Now",
+    mobileEyebrow: "Available Now",
     title: "Pure grains.",
     accent: "Family choice.",
     subtitle:
       "Economical 26 Kg Farminix Family Choice Rice — aged, fluffy non-sticky grains Sortex cleaned and packed fresh at our Guntur mill.",
+    mobileSubtitle: "26 Kg aged, Sortex cleaned rice from Guntur.",
     ctaLabel: "Shop Family Choice Rice",
     ctaHref: "/product/farminix-family-choice-rice",
     bg: "#ffd819",
+    blendMobileEdges: true,
+    mobileLayout: "split",
     bannerImage: "/sites/farminix/banner-hero-ambassador.webp",
     mobileImage: "/sites/farminix/promise-ambassador.webp",
     imageAlt:
@@ -52,14 +61,17 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     id: "chilly-powder",
     eyebrow: "Upcoming · Guntur Red Chilly Powder",
+    mobileEyebrow: "Upcoming Spice",
     title: "Guntur Red",
     accent: "Chilly Powder.",
     subtitle:
       "Vibrant crimson colour and authentic fiery Guntur heat — sun-dried chillies milled clean and arriving soon in our pure spice range.",
+    mobileSubtitle: "Vibrant crimson heat from Guntur chillies.",
     ctaLabel: "View Red Chilly Powder",
     ctaHref: "/product/red-chilly-powder",
     bg: "#ece2f8",
     blendEdges: true,
+    mobileLayout: "split",
     bannerImage: "/sites/farminix/banner-hero-chilly.webp",
     mobileImage: "/sites/farminix/mobile-chilly-ambassador.webp",
     imageAlt:
@@ -68,19 +80,23 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     id: "family-pouches",
     eyebrow: "Everyday Kitchen Staples",
+    mobileEyebrow: "Everyday Staples",
     title: "Family meals.",
     accent: "One more bite.",
     subtitle:
       "Handpicked Cashew Nuts, unpolished Farm Dal, and 26 Kg Family Choice Rice made for everyday family tables.",
+    mobileSubtitle: "Rice, Cashews & unpolished Farm Dal.",
     ctaLabel: "Shop family packs",
     ctaHref: "/products?category=Grocery",
     bg: "#48227a",
+    headerBg: "#421f76",
     bgGradient:
-      "linear-gradient(135deg, #361667 0%, #462078 52%, #5b328b 100%)",
-    scrimColor: "#361665",
+      "linear-gradient(180deg, #421f76 0%, #4e2680 58%, #5f338d 100%)",
+    scrimColor: "#421f76",
     blendEdges: true,
+    mobileLayout: "centered",
     bannerImage: "/sites/farminix/banner-hero-family.webp",
-    mobileImage: "/sites/farminix/banner-hero-family.webp",
+    mobileImage: "/sites/farminix/mobile-hero-family.webp",
     imageAlt:
       "Farminix Cashew Nuts, Family Choice Rice 26 Kg bag, and Farm Dal pouches under warm lights",
     isDarkBg: true,
@@ -88,13 +104,17 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     id: "home-chef",
     eyebrow: "Home Chef Spotlight · Farminix",
+    mobileEyebrow: "Home Chef Pick",
     title: "Cook it. Plate it.",
     accent: "Celebrate it.",
     subtitle:
       "Fragrant green Cardamom Pods, Cloves, Cumin & pure staples packed clean so every recipe earns another helping.",
+    mobileSubtitle: "Fragrant Cardamom, Cloves & pure spices.",
     ctaLabel: "Explore spices",
     ctaHref: "/products?category=Spices",
     bg: "#92e2c3",
+    blendMobileEdges: true,
+    mobileLayout: "split",
     bannerImage: "/sites/farminix/banner-hero-chef.webp",
     mobileImage: "/sites/farminix/chef-spotlight.webp",
     imageAlt:
@@ -181,6 +201,36 @@ export function HeroCarousel() {
 
   const activeIdx =
     ((trackIdx - 1) % totalSlides + totalSlides) % totalSlides;
+
+  // Sync sticky top header background, contrast theme & mobile theme-color with active hero slide
+  useEffect(() => {
+    const slide = HERO_SLIDES[activeIdx];
+    const headerColor = slide.headerBg || slide.bg;
+    const root = document.documentElement;
+    root.style.setProperty("--hero-header-bg", headerColor);
+    root.dataset.heroBg = headerColor;
+    root.dataset.heroDark = slide.isDarkBg ? "true" : "false";
+    if (root.dataset.headerSynced !== "false") {
+      let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.name = "theme-color";
+        document.head.appendChild(meta);
+      }
+      meta.content = headerColor;
+    }
+  }, [activeIdx]);
+
+  useEffect(() => {
+    return () => {
+      const root = document.documentElement;
+      root.style.removeProperty("--hero-header-bg");
+      delete root.dataset.heroBg;
+      delete root.dataset.heroDark;
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (meta) meta.content = "#fbf7ee";
+    };
+  }, []);
 
   // Preload & decode all banner/mobile images in the background
   useEffect(() => {
@@ -441,11 +491,188 @@ export function HeroCarousel() {
                   </div>
 
                   {/* Copy + Mobile Visual Sliding Together as One Banner */}
-                  <div className="hero-viewport relative z-10">
-                    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.28fr)_0.72fr] gap-4 lg:gap-8 items-center lg:min-h-[380px] xl:min-h-[430px]">
-                      <div className="space-y-3 sm:space-y-4 lg:space-y-5 text-left relative z-10">
+                  {/* Compact Zoff-Style Mobile Banner (<1024px) */}
+                  <div className="lg:hidden hero-mobile-banner">
+                    {s.mobileLayout === "centered" ? (
+                      <div className="relative z-10 flex h-full flex-col items-center justify-center gap-1.5 px-10 py-2.5 text-center">
+                        <div className="flex flex-col items-center gap-1">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 zoff-font-mono text-[9px] font-semibold tracking-[0.14em] uppercase ${
+                              s.isDarkBg
+                                ? "bg-[#ffd426] text-[#141210]"
+                                : "bg-[#141210] text-[#fff9dc]"
+                            }`}
+                          >
+                            {s.mobileEyebrow}
+                          </span>
+                          {isMainHeading ? (
+                            <h1
+                              className="zoff-font-display text-[clamp(26px,7.2vw,36px)] leading-[0.94] tracking-[0.005em] text-[#fff9dc]"
+                              style={headingStyle}
+                            >
+                              {s.title}{" "}
+                              <span
+                                className={`block ${
+                                  s.isDarkBg
+                                    ? "text-[#ffd426]"
+                                    : "text-[#fff9dc]"
+                                }`}
+                              >
+                                {s.accent}
+                              </span>
+                            </h1>
+                          ) : (
+                            <h2
+                              className="zoff-font-display text-[clamp(26px,7.2vw,36px)] leading-[0.94] tracking-[0.005em] text-[#fff9dc]"
+                              style={headingStyle}
+                            >
+                              {s.title}{" "}
+                              <span
+                                className={`block ${
+                                  s.isDarkBg
+                                    ? "text-[#ffd426]"
+                                    : "text-[#fff9dc]"
+                                }`}
+                              >
+                                {s.accent}
+                              </span>
+                            </h2>
+                          )}
+                        </div>
+
+                        <div className="relative flex h-[146px] w-full max-w-[260px] items-center justify-center sm:h-[195px] sm:max-w-[320px]">
+                          <Image
+                            src={s.mobileImage}
+                            alt={isClone ? "" : s.imageAlt}
+                            width={970}
+                            height={790}
+                            loading="eager"
+                            decoding="sync"
+                            draggable={false}
+                            fetchPriority={realIndex === 0 ? "high" : "auto"}
+                            className="h-full w-full object-contain hero-mobile-center-img--blend"
+                          />
+                        </div>
+
+                        <Link
+                          href={s.ctaHref}
+                          tabIndex={
+                            isClone || realIndex !== activeIdx ? -1 : undefined
+                          }
+                          draggable={false}
+                          className={`${
+                            s.isDarkBg ? "zh-btn--paper" : "zh-btn"
+                          } hero-mobile-cta`}
+                        >
+                          <span>{s.ctaLabel}</span>
+                          <ArrowRight size={14} />
+                        </Link>
+                      </div>
+                    ) : (
+                      <div className="relative h-full w-full overflow-hidden">
+                        {/* Right-Anchored Full-Height Ambassador Visual */}
+                        <div
+                          className="pointer-events-none absolute inset-y-0 right-0 flex w-[58%] items-end justify-end sm:w-[50%]"
+                          aria-hidden="true"
+                        >
+                          <Image
+                            src={s.mobileImage}
+                            alt={isClone ? "" : s.imageAlt}
+                            width={760}
+                            height={895}
+                            loading="eager"
+                            decoding="sync"
+                            draggable={false}
+                            fetchPriority={realIndex === 0 ? "high" : "auto"}
+                            className={`h-[97%] w-auto max-w-none translate-x-[4%] object-contain object-bottom sm:translate-x-[2%]${
+                              s.blendEdges || s.blendMobileEdges
+                                ? " hero-mobile-split-img--blend"
+                                : ""
+                            }`}
+                          />
+                        </div>
+
+                        {/* Soft left scrim keeping copy readable without washing over the product bag */}
+                        <div
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            background: `linear-gradient(90deg, ${s.bg} 0%, ${s.bg} 34%, ${s.bg}aa 44%, transparent 56%)`,
+                          }}
+                          aria-hidden="true"
+                        />
+
+                        {/* Left Column Copy */}
+                        <div className="relative z-10 flex h-full w-[59%] max-w-[265px] flex-col items-start justify-center gap-2 pl-9 pr-1 sm:w-[58%] sm:max-w-[360px] sm:pl-14">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#141210] px-2.5 py-1 zoff-font-mono text-[8.5px] font-semibold tracking-[0.12em] uppercase text-[#fff9dc] whitespace-nowrap">
+                            <span
+                              className="text-[#ffd426]"
+                              aria-hidden="true"
+                            >
+                              ●
+                            </span>
+                            {s.mobileEyebrow}
+                          </span>
+
+                          {isMainHeading ? (
+                            <h1
+                              className="zoff-font-display text-[clamp(24px,6.8vw,38px)] leading-[0.95] tracking-[0.005em] text-[#fff9dc]"
+                              style={headingStyle}
+                            >
+                              <span className="block whitespace-nowrap">
+                                {s.title}
+                              </span>
+                              <span className="block mt-0.5 text-[#fff9dc] whitespace-nowrap">
+                                {s.accent}
+                              </span>
+                            </h1>
+                          ) : (
+                            <h2
+                              className="zoff-font-display text-[clamp(24px,6.8vw,38px)] leading-[0.95] tracking-[0.005em] text-[#fff9dc]"
+                              style={headingStyle}
+                            >
+                              <span className="block whitespace-nowrap">
+                                {s.title}
+                              </span>
+                              <span className="block mt-0.5 text-[#fff9dc] whitespace-nowrap">
+                                {s.accent}
+                              </span>
+                            </h2>
+                          )}
+
+                          <p className="text-[11.5px] sm:text-[13.5px] leading-[1.35] font-medium text-[#141210]/88 max-w-[21ch]">
+                            {s.mobileSubtitle}
+                          </p>
+
+                          <Link
+                            href={s.ctaHref}
+                            tabIndex={
+                              isClone || realIndex !== activeIdx
+                                ? -1
+                                : undefined
+                            }
+                            draggable={false}
+                            className="zh-btn hero-mobile-cta mt-0.5"
+                          >
+                            <span>
+                              {s.id === "ambassador"
+                                ? "Shop rice"
+                                : s.id === "chilly-powder"
+                                ? "View spice"
+                                : "Explore spices"}
+                            </span>
+                            <ArrowRight size={14} />
+                          </Link>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Desktop Banner Copy (>=1024px) */}
+                  <div className="hidden lg:block hero-viewport relative z-10">
+                    <div className="grid grid-cols-[minmax(0,1.28fr)_0.72fr] gap-8 items-center min-h-[380px] xl:min-h-[430px]">
+                      <div className="space-y-5 text-left relative z-10">
                         <span
-                          className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 lg:px-4 lg:py-2 zoff-font-mono text-[10.5px] lg:text-[11.5px] font-medium tracking-[0.16em] uppercase ${
+                          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 zoff-font-mono text-[11.5px] font-medium tracking-[0.16em] uppercase ${
                             s.isDarkBg
                               ? "bg-[#ffd426] text-[#141210]"
                               : "bg-[#141210] text-[#fff9dc]"
@@ -491,7 +718,7 @@ export function HeroCarousel() {
                         )}
 
                         <p
-                          className={`text-[14px] sm:text-[15.5px] lg:text-[18.5px] xl:text-[20px] leading-[1.46] max-w-[42ch] lg:max-w-[46ch] font-medium ${
+                          className={`text-[18.5px] xl:text-[20px] leading-[1.46] max-w-[46ch] font-medium ${
                             s.isDarkBg
                               ? "text-[#fff9dc]/90"
                               : "text-[#141210]/85"
@@ -500,23 +727,31 @@ export function HeroCarousel() {
                           {s.subtitle}
                         </p>
 
-                        <div className="flex flex-wrap items-center gap-4 lg:gap-6 pt-1 lg:pt-2">
+                        <div className="flex flex-wrap items-center gap-6 pt-2">
                           <Link
                             href={s.ctaHref}
-                            tabIndex={isClone || realIndex !== activeIdx ? -1 : undefined}
+                            tabIndex={
+                              isClone || realIndex !== activeIdx
+                                ? -1
+                                : undefined
+                            }
                             draggable={false}
                             className={`${
                               s.isDarkBg ? "zh-btn--paper" : "zh-btn"
-                            } lg:min-h-[56px] lg:px-8 lg:text-[16px]`}
+                            } min-h-[56px] px-8 text-[16px]`}
                           >
                             <span>{s.ctaLabel}</span>
                             <ArrowRight size={19} />
                           </Link>
                           <Link
                             href="/offers"
-                            tabIndex={isClone || realIndex !== activeIdx ? -1 : undefined}
+                            tabIndex={
+                              isClone || realIndex !== activeIdx
+                                ? -1
+                                : undefined
+                            }
                             draggable={false}
-                            className={`zh-textlink lg:text-[13px] ${
+                            className={`zh-textlink text-[13px] ${
                               s.isDarkBg
                                 ? "zh-textlink--light"
                                 : "text-[#141210]"
@@ -527,23 +762,6 @@ export function HeroCarousel() {
                           </Link>
                         </div>
                       </div>
-
-                      {/* Mobile / Tablet Slide Visual */}
-                      <div className="lg:hidden relative flex items-center justify-center pt-0.5 h-[185px] sm:h-[235px]">
-                        <Image
-                          src={s.mobileImage}
-                          alt={isClone ? "" : s.imageAlt}
-                          width={760}
-                          height={895}
-                          loading="eager"
-                          decoding="sync"
-                          draggable={false}
-                          fetchPriority={realIndex === 0 ? "high" : "auto"}
-                          className={`w-full h-full max-w-[290px] sm:max-w-[380px] object-contain mx-auto${
-                            s.blendEdges ? " hero-mobile-img--blend" : ""
-                          }`}
-                        />
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -552,8 +770,35 @@ export function HeroCarousel() {
           </div>
         </div>
 
-        {/* Fixed Zoff Carousel Controls + Progress Counter Pill Overlaid Cleanly */}
-        <div className="hero-controls-bar">
+        {/* Mobile Edge Arrows + Slim Bottom Autoplay Progress (Exact Zoff Mobile Style) */}
+        <button
+          type="button"
+          onClick={() => stepBy(-1)}
+          className="lg:hidden hero-mobile-arrow hero-mobile-arrow--prev"
+          aria-label="Previous slide"
+        >
+          <ArrowLeft size={16} />
+        </button>
+        <button
+          type="button"
+          onClick={() => stepBy(1)}
+          className="lg:hidden hero-mobile-arrow hero-mobile-arrow--next"
+          aria-label="Next slide"
+        >
+          <ArrowRight size={16} />
+        </button>
+        <span className="lg:hidden hero-mobile-progress" aria-hidden="true">
+          <i
+            key={`m-${activeIdx}`}
+            className="is-running"
+            onAnimationEnd={() => {
+              if (!paused && !isDragging) stepBy(1);
+            }}
+          />
+        </span>
+
+        {/* Desktop Carousel Controls + Progress Counter Pill Overlaid Cleanly */}
+        <div className="hidden lg:block hero-controls-bar">
           <div className="store-container pr-1 sm:pr-4 lg:pr-20 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto min-w-0">
               {HERO_SLIDES.map((s, idx) => (

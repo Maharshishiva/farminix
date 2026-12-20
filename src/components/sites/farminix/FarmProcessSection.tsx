@@ -60,7 +60,7 @@ export function FarmProcessSection() {
                 </p>
               </div>
 
-              <Link href="/about" className="inside-film group block">
+              <Link href="/about" className="inside-film group">
                 <div className="relative z-10 min-w-0">
                   <span className="zoff-font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#ffdf23] block">
                     Sortex Milled · Guntur
@@ -69,7 +69,7 @@ export function FarmProcessSection() {
                     Behind the pack.
                   </h3>
                   <div className="inside-film__rule" />
-                  <p className="text-sm text-[#fff9dc]/90 leading-relaxed max-w-[24ch]">
+                  <p className="text-[13.5px] sm:text-sm text-[#fff9dc]/92 leading-relaxed max-w-[21ch]">
                     Read how our rice goes from fertile Andhra soils to your
                     table.
                   </p>
@@ -78,13 +78,13 @@ export function FarmProcessSection() {
                     <ArrowRight size={14} />
                   </span>
                 </div>
-                <div className="relative z-10 flex items-center justify-center">
+                <div className="inside-film__pack relative z-10 flex items-center justify-center">
                   <Image
                     src="/sites/farminix/farminix_rice_front.webp"
                     alt="Farminix Family Choice Rice Pack"
                     width={460}
                     height={1024}
-                    className="h-28 sm:h-36 w-auto object-contain drop-shadow-[0_12px_16px_rgba(20,18,16,0.34)] transition-transform duration-300 group-hover:scale-105"
+                    className="h-[195px] sm:h-[236px] w-auto max-w-none scale-[1.06] object-contain drop-shadow-[0_14px_20px_rgba(20,18,16,0.34)] transition-transform duration-300 group-hover:scale-[1.11]"
                   />
                 </div>
               </Link>

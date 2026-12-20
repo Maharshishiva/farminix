@@ -239,6 +239,21 @@ export function SiteHeader() {
     );
   };
 
+  const isHeroSynced =
+    pathname === "/" && !scrolled && !megaOpen && !mobileMenuOpen;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.headerSynced = isHeroSynced ? "true" : "false";
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    meta.content = isHeroSynced ? root.dataset.heroBg || "#ffd819" : "#fbf7ee";
+  }, [isHeroSynced]);
+
   return (
     <>
       {/* Zoff Announcement Ticker Bar (.zs-tick) */}
@@ -267,7 +282,9 @@ export function SiteHeader() {
       <div className="fsih-sticky-wrap">
         <header
           ref={headerRef}
-          className={`fsih relative ${scrolled ? "is-scrolled" : ""}`}
+          className={`fsih relative ${scrolled ? "is-scrolled" : ""} ${
+            isHeroSynced ? "is-hero-synced" : ""
+          }`}
           onMouseLeave={() => setMegaOpen(false)}
         >
           <div className="fsih__rail">

@@ -133,7 +133,7 @@ export function SiteFooter() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@email.com"
-                  className="flex-1 h-[52px] rounded-xl bg-white text-[#141210] px-4 text-base border-2 border-white/20 outline-none placeholder:text-[#6b645c] focus:border-[#ffdf23]"
+                  className="w-full sm:w-auto sm:flex-1 min-w-0 shrink-0 sm:shrink h-[52px] min-h-[52px] rounded-xl bg-white text-[#141210] px-4 text-base border-2 border-white/20 outline-none placeholder:text-[#6b645c] focus:border-[#ffdf23]"
                 />
                 <button
                   type="submit"
