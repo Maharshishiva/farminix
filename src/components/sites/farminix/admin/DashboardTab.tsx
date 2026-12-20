@@ -337,21 +337,23 @@ export function DashboardTab({
       </div>
 
       {/* 4 Core KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
         <button
           type="button"
           onClick={() => onNavigate("orders")}
-          className="admin-card admin-kpi-card text-left flex items-start gap-3.5 bg-white"
+          className="admin-card admin-kpi-card text-left flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 bg-white"
         >
           <span className="admin-icon tone-purple">
             <IndianRupee size={21} />
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-[#4a4640]">Total Revenue</p>
-            <strong className="admin-kpi-value block text-3xl text-[#141210] mt-1 tabular-nums">
+          <div className="min-w-0 flex-1 w-full">
+            <p className="text-[11.5px] sm:text-xs font-medium text-[#4a4640]">
+              Total Revenue
+            </p>
+            <strong className="admin-kpi-value block text-xl sm:text-3xl text-[#141210] mt-0.5 sm:mt-1 tabular-nums">
               {formatMoney(totalIncome)}
             </strong>
-            <p className="text-[11px] text-[#4a4640] mt-1 leading-snug">
+            <p className="text-[10.5px] sm:text-[11px] text-[#4a4640] mt-1 leading-snug">
               <span className="whitespace-nowrap">
                 Today {formatMoney(todayIncome)}
               </span>{" "}
@@ -366,17 +368,19 @@ export function DashboardTab({
         <button
           type="button"
           onClick={() => onNavigate("orders", { orderStatus: "pending" })}
-          className="admin-card admin-kpi-card text-left flex items-start gap-3.5 bg-white"
+          className="admin-card admin-kpi-card text-left flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 bg-white"
         >
           <span className="admin-icon tone-amber">
             <Clock size={21} />
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-[#4a4640]">Pending Orders</p>
-            <strong className="admin-kpi-value block text-3xl text-[#141210] mt-1 tabular-nums">
+          <div className="min-w-0 flex-1 w-full">
+            <p className="text-[11.5px] sm:text-xs font-medium text-[#4a4640]">
+              Pending Orders
+            </p>
+            <strong className="admin-kpi-value block text-xl sm:text-3xl text-[#141210] mt-0.5 sm:mt-1 tabular-nums">
               {pendingOrders.length.toLocaleString("en-IN")}
             </strong>
-            <p className="text-[11px] font-bold text-[#4f1891] mt-1">
+            <p className="text-[10.5px] sm:text-[11px] font-bold text-[#4f1891] mt-1 leading-snug">
               {formatMoney(pendingIncome)} to fulfill · {orders.length} total
             </p>
           </div>
@@ -385,17 +389,19 @@ export function DashboardTab({
         <button
           type="button"
           onClick={() => onNavigate("queries")}
-          className="admin-card admin-kpi-card text-left flex items-start gap-3.5 bg-white"
+          className="admin-card admin-kpi-card text-left flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 bg-white"
         >
           <span className="admin-icon tone-green">
             <MessageCircle size={21} />
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-[#4a4640]">Open Enquiries</p>
-            <strong className="admin-kpi-value block text-3xl text-[#141210] mt-1 tabular-nums">
+          <div className="min-w-0 flex-1 w-full">
+            <p className="text-[11.5px] sm:text-xs font-medium text-[#4a4640]">
+              Open Enquiries
+            </p>
+            <strong className="admin-kpi-value block text-xl sm:text-3xl text-[#141210] mt-0.5 sm:mt-1 tabular-nums">
               {openEnquiries.length.toLocaleString("en-IN")}
             </strong>
-            <p className="text-[11px] text-[#134427] font-semibold mt-1">
+            <p className="text-[10.5px] sm:text-[11px] text-[#134427] font-semibold mt-1 leading-snug">
               {totalRegisteredUsers}{" "}
               {totalRegisteredUsers === 1 ? "customer" : "customers"} ·{" "}
               {usersWithOrders} ordered
@@ -406,7 +412,7 @@ export function DashboardTab({
         <button
           type="button"
           onClick={() => onNavigate("products")}
-          className="admin-card admin-kpi-card text-left flex items-start gap-3.5 bg-white"
+          className="admin-card admin-kpi-card text-left flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5 bg-white"
         >
           <span
             className={`admin-icon ${
@@ -419,12 +425,14 @@ export function DashboardTab({
           >
             <AlertTriangle size={21} />
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-[#4a4640]">Stock Alerts</p>
-            <strong className="admin-kpi-value block text-3xl text-[#141210] mt-1 tabular-nums">
+          <div className="min-w-0 flex-1 w-full">
+            <p className="text-[11.5px] sm:text-xs font-medium text-[#4a4640]">
+              Stock Alerts
+            </p>
+            <strong className="admin-kpi-value block text-xl sm:text-3xl text-[#141210] mt-0.5 sm:mt-1 tabular-nums">
               {stockAlertCount.toLocaleString("en-IN")}
             </strong>
-            <p className="text-[11px] text-[#4a4640] mt-1">
+            <p className="text-[10.5px] sm:text-[11px] text-[#4a4640] mt-1 leading-snug">
               {outOfStockProducts.length} out · {lowStockProducts.length} low ·{" "}
               {upcomingProducts.length} upcoming
             </p>

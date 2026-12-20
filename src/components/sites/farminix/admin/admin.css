@@ -904,4 +904,16 @@
   .admin-card {
     padding: 14px;
   }
+  .admin-kpi-card {
+    padding: 12px;
+  }
+  .admin-kpi-card .admin-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .admin-kpi-card .admin-icon svg {
+    width: 16px;
+    height: 16px;
+  }
 }
