@@ -185,6 +185,30 @@ CREATE TABLE IF NOT EXISTS support_tickets (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 13. NEWSLETTER SUBSCRIBERS TABLE
+CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+    id VARCHAR(100) PRIMARY KEY,
+    contact VARCHAR(255) NOT NULL,
+    channel VARCHAR(20) NOT NULL CHECK (channel IN ('email', 'whatsapp')),
+    source VARCHAR(20) NOT NULL CHECK (source IN ('footer', 'blog')),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (contact, channel)
+);
+
+-- 14. CAREER APPLICATIONS TABLE
+CREATE TABLE IF NOT EXISTS career_applications (
+    id VARCHAR(100) PRIMARY KEY,
+    request_id VARCHAR(100) UNIQUE,
+    full_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    phone VARCHAR(50) NOT NULL,
+    role VARCHAR(150) NOT NULL,
+    address TEXT NOT NULL,
+    experience TEXT DEFAULT '',
+    description TEXT DEFAULT '',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 -- ------------------------------------------------------------
 -- PERFORMANCE INDEXES
 -- ------------------------------------------------------------
@@ -198,3 +222,5 @@ CREATE INDEX IF NOT EXISTS idx_enquiries_status ON customer_enquiries(status);
 CREATE INDEX IF NOT EXISTS idx_enquiries_deleted_at ON customer_enquiries(deleted_at);
 CREATE INDEX IF NOT EXISTS idx_enquiries_created_at ON customer_enquiries(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_user_addresses_user_id ON user_addresses(user_id);
+CREATE INDEX IF NOT EXISTS idx_newsletter_created_at ON newsletter_subscribers(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_careers_created_at ON career_applications(created_at DESC);

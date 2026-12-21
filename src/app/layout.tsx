@@ -46,12 +46,39 @@ const caveat = Caveat({
   display: "swap",
 });
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://farminix.in").replace(/\/$/, "");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Farminix — From Farm to Family",
   description:
-    "Farminix delivers honest, farm-fresh staples and authentic grains directly to your dining table.",
+    "Farminix delivers honest, farm-fresh staples and authentic Sortex-cleaned grains directly from Guntur to your dining table.",
   icons: {
     icon: "/sites/farminix/farminix_logo.webp",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: SITE_URL,
+    siteName: "Farminix",
+    title: "Farminix — From Farm to Family",
+    description:
+      "Honest, farm-fresh rice, spices, oils, and everyday pantry staples directly from Guntur, Andhra Pradesh.",
+    images: [
+      {
+        url: "/sites/farminix/home-farm-hero.webp",
+        width: 1200,
+        height: 630,
+        alt: "Farminix — From Farm to Family",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Farminix — From Farm to Family",
+    description:
+      "Honest, farm-fresh rice, spices, oils, and everyday pantry staples directly from Guntur, Andhra Pradesh.",
+    images: ["/sites/farminix/home-farm-hero.webp"],
   },
 };
 

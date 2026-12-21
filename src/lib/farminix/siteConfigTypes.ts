@@ -198,15 +198,18 @@ export interface SiteConfigState {
 
 export const DEFAULT_SECTION_ORDER = [
   { id: "hero", label: "Hero Banner", enabled: true },
+  { id: "categorySection", label: "Find Your Staple", enabled: true },
+  { id: "popularProducts", label: "Popular Today", enabled: true },
   { id: "featuredOffer", label: "Featured Rice Offer", enabled: true },
-  { id: "brandPromise", label: "Brand Promise", enabled: true },
-  { id: "categorySection", label: "Shop by Category", enabled: true },
-  { id: "popularProducts", label: "Popular Products", enabled: true },
-  { id: "farmProcess", label: "Farm to Table Process", enabled: true },
-  { id: "gunturStory", label: "Guntur Origin Story", enabled: true },
-  { id: "kitchenNotes", label: "Kitchen Notes", enabled: true },
-  { id: "riceReviews", label: "Rice Reviews", enabled: true },
-  { id: "socialFeeds", label: "Instagram & Blog Videos", enabled: true },
+  { id: "farmProcess", label: "Humans of Farminix & Cooking", enabled: true },
+  { id: "pantrySpotlight", label: "Quick Pantry Picks", enabled: true },
+  { id: "chefRecipes", label: "Cook with Farminix", enabled: true },
+  { id: "pantryRituals", label: "Everyday Comfort Rituals", enabled: true },
+  { id: "riceReviews", label: "Word from the Kitchen", enabled: true },
+  { id: "brandPromise", label: "Lift the Lid (Brand Promise)", enabled: true },
+  { id: "gunturStory", label: "Built in Guntur", enabled: true },
+  { id: "kitchenNotes", label: "Kitchen Notes Academy", enabled: true },
+  { id: "socialFeeds", label: "Instagram & Social", enabled: true },
 ];
 
 export const DEFAULT_GORANTLA_AREA: DeliveryAreaSettings = {

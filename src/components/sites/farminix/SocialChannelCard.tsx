@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type { SocialPlatformKey } from "@/types/farminix";
 import {
   getFacebookEmbedUrl,
@@ -86,6 +89,7 @@ export function SocialChannelCard({
   className?: string;
 }) {
   const { safeHref, directVideo, embedUrl } = resolveChannelEmbed(channel, url);
+  const [loadEmbed, setLoadEmbed] = useState(channel.key !== "facebook");
   const platformIcon = SOCIAL_PLATFORM_ICONS.find(
     (p) => p.key === channel.key
   );
@@ -136,9 +140,74 @@ export function SocialChannelCard({
       </div>
 
       <div className="aspect-[4/5] overflow-hidden bg-[#ede4d2] relative isolate z-0">
+        {/* Branded visual fallback behind cross-origin embeds (visible while loading or if blocked) */}
+        <div
+          className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center z-0"
+          style={{
+            background:
+              channel.key === "instagram"
+                ? "radial-gradient(circle at 20% 20%, #ffdf23 0%, transparent 45%), linear-gradient(155deg, #4f1891 0%, #240c42 100%)"
+                : channel.key === "facebook"
+                  ? "radial-gradient(circle at 80% 15%, #53c4f3 0%, transparent 45%), linear-gradient(155deg, #1877F2 0%, #0d2340 100%)"
+                  : "linear-gradient(155deg, #240c42 0%, #141210 100%)",
+          }}
+        >
+          <span
+            className="w-14 h-14 rounded-2xl border-2 border-[#fff9dc]/40 flex items-center justify-center shadow-lg"
+            style={{ backgroundColor: channel.badgeBg, color: channel.badgeText }}
+          >
+            {platformIcon && (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-7 h-7"
+                aria-hidden="true"
+              >
+                {platformIcon.renderPath()}
+              </svg>
+            )}
+          </span>
+          <p className="zoff-font-display text-2xl text-[#fff9dc] leading-tight">
+            {channel.handle}
+          </p>
+          <p className="text-xs text-[#fff9dc]/80 max-w-[22ch] leading-relaxed">
+            Follow our Guntur harvest stories, recipes, and kitchen reels on{" "}
+            {channel.name}.
+          </p>
+          {safeHref && (
+            <div className="flex flex-col items-center gap-2 mt-1">
+              {!directVideo && !loadEmbed && embedUrl && (
+                <button
+                  type="button"
+                  onClick={() => setLoadEmbed(true)}
+                  className="zh-btn--paper min-h-[40px] px-5 text-xs cursor-pointer"
+                >
+                  Load live {channel.name} feed
+                </button>
+              )}
+              <a
+                href={safeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={
+                  !directVideo && !loadEmbed && embedUrl
+                    ? "text-[11px] font-semibold text-[#fff9dc] underline underline-offset-4 hover:text-[#ffdf23]"
+                    : "zh-btn--paper min-h-[40px] px-5 text-xs"
+                }
+              >
+                Visit {channel.name} →
+              </a>
+            </div>
+          )}
+        </div>
+
         {directVideo ? (
           <video
-            className="w-full h-full object-cover"
+            className="relative z-10 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             src={safeHref}
             controls
             autoPlay
@@ -147,16 +216,16 @@ export function SocialChannelCard({
             playsInline
             preload="auto"
           />
-        ) : (
+        ) : loadEmbed && embedUrl ? (
           <iframe
-            className="absolute inset-0 h-full w-full border-0 bg-white"
+            className="absolute inset-0 z-10 h-full w-full border-0 bg-transparent"
             src={embedUrl}
             title={`Farminix on ${channel.name}`}
             allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
             allowFullScreen
             loading="lazy"
           />
-        )}
+        ) : null}
       </div>
     </article>
   );

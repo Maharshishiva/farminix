@@ -1,23 +1,40 @@
 "use client";
 
-import { Building2, Factory, Mail, MapPin, Phone } from "lucide-react";
+import { Building2, Clock, Factory, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { MANUFACTURER_DATA } from "@/lib/farminix/data";
+import { useStore } from "./StoreContext";
 import { PageHero } from "./PageHero";
 
 export function ManufacturerView() {
+  const { siteConfig } = useStore();
+  const mCfg = siteConfig.manufacturerPage;
+  const phone = mCfg.contactPhone || MANUFACTURER_DATA.marketedBy.phone;
+  const email = mCfg.contactEmail || MANUFACTURER_DATA.marketedBy.email;
+  const address = mCfg.address || MANUFACTURER_DATA.marketedBy.address;
   const cards = [
     {
       key: "manufacturedBy",
       label: "Manufactured By",
       Icon: Factory,
-      info: MANUFACTURER_DATA.manufacturedBy,
+      info: {
+        ...MANUFACTURER_DATA.manufacturedBy,
+        name: mCfg.manufacturedBy || MANUFACTURER_DATA.manufacturedBy.name,
+        phone,
+        email,
+      },
       accent: "#ffdf23",
     },
     {
       key: "marketedBy",
       label: "Marketed By",
       Icon: Building2,
-      info: MANUFACTURER_DATA.marketedBy,
+      info: {
+        ...MANUFACTURER_DATA.marketedBy,
+        name: mCfg.marketedBy || MANUFACTURER_DATA.marketedBy.name,
+        address,
+        phone,
+        email,
+      },
       accent: "#dff1dc",
     },
   ];
@@ -103,6 +120,27 @@ export function ManufacturerView() {
             </section>
           ))}
         </div>
+
+        {(mCfg.fssaiLicense || mCfg.supportHours) && (
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-8 rounded-2xl border border-[#e4dcc9] bg-white px-6 py-4 text-xs text-[#3d3833] shadow-[0_12px_28px_-24px_rgba(20,18,16,0.2)]">
+            {mCfg.fssaiLicense && (
+              <span className="inline-flex items-center gap-2 font-semibold">
+                <ShieldCheck className="h-4 w-4 text-[#138a44]" aria-hidden="true" />
+                FSSAI Lic. No.:{" "}
+                <strong className="zoff-font-mono text-[#141210]">
+                  {mCfg.fssaiLicense}
+                </strong>
+              </span>
+            )}
+            {mCfg.supportHours && (
+              <span className="inline-flex items-center gap-2 font-semibold">
+                <Clock className="h-4 w-4 text-[#4f1891]" aria-hidden="true" />
+                Support Hours:{" "}
+                <strong className="text-[#141210]">{mCfg.supportHours}</strong>
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

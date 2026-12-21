@@ -1,0 +1,396 @@
+/* Scoped secondary-page styles matching Zoff Foods layout & motion language
+ * Adapted to Farminix's Royal Purple (#4f1891 / #370f6b / #240c42) palette
+ * Prefixes: .zshop (Shop), .zpdp (Product Detail), .zabt (About),
+ *           .zved (Essentials/Veda), .zrec (Recipes), .zblg (Blog)
+ */
+
+@keyframes zpFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+@keyframes zpSway {
+  0%, 100% { rotate: var(--r, -4deg); }
+  50% { rotate: calc(var(--r, -4deg) + 2deg); }
+}
+
+@keyframes zpSunSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes zpSlotRoll {
+  0% { transform: translateY(-6px); opacity: 0.55; }
+  50% { transform: translateY(4px); opacity: 0.85; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes zpPop {
+  0% { transform: scale(0.95); }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+@keyframes zpShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes zpRise {
+  from { opacity: 0; translate: 0 22px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes zpDraw {
+  from { stroke-dashoffset: 120; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Shared reveal hook (matches Zoff .rv / .is-in) */
+.zp-rv {
+  opacity: 0;
+  translate: 0 22px;
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), translate 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.zp-rv.is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Shared retro neo-brutalist card */
+.zp-sticker {
+  border: 2px solid #141210;
+  box-shadow: 5px 6px 0 #141210;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+
+.zp-sticker:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 8px 0 #141210;
+}
+
+/* Shared accordion smooth grid rows */
+.zp-acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+}
+
+.zp-acc-panel > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.zp-acc-item[data-open="true"] .zp-acc-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* Shared 4-col shop grid override inside .zshop */
+.zshop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .zshop-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zshop-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.zshop-hero-pack {
+  animation: zpFloat 5s ease-in-out infinite;
+  filter: drop-shadow(0 20px 26px rgba(20, 18, 16, 0.32));
+}
+
+.zshop-hero-pack--left {
+  animation-delay: -1.4s;
+  transform: rotate(-8deg);
+}
+
+.zshop-hero-pack--center {
+  animation-delay: -0.4s;
+}
+
+.zshop-hero-pack--right {
+  animation-delay: -2.6s;
+  transform: rotate(9deg);
+}
+
+.zshop-spin-rolling {
+  animation: zpSlotRoll 0.14s ease-in-out infinite;
+}
+
+.zshop-spin-pop {
+  animation: zpPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* PDP styles */
+.zpdp-float {
+  animation: zpFloat 5.5s ease-in-out infinite;
+  filter: drop-shadow(0 18px 28px rgba(20, 18, 16, 0.22));
+}
+
+.zpdp-receipt {
+  background: #141210;
+  color: #fbf7ee;
+  border: 2px solid #ffdf23;
+  box-shadow: 6px 8px 0 #4f1891;
+}
+
+/* About page polaroids & source-to-pack accordion */
+.zabt-polaroids {
+  position: relative;
+  height: 440px;
+  max-width: 460px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.zabt-pol {
+  position: absolute;
+  background: #ffffff;
+  padding: 10px 10px 42px;
+  border: 2px solid #141210;
+  box-shadow: 5px 6px 0 #141210;
+  width: 56%;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), rotate 0.32s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s;
+}
+
+.zabt-pol img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 2px solid #141210;
+  display: block;
+}
+
+.zabt-pol figcaption {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--f-hand);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  color: #141210;
+}
+
+.zabt-pol--a {
+  left: 0;
+  top: 22px;
+  rotate: -7deg;
+}
+
+.zabt-pol--b {
+  right: 0;
+  top: 0;
+  rotate: 6deg;
+}
+
+.zabt-pol--c {
+  left: 22%;
+  bottom: -6px;
+  rotate: -1.5deg;
+  width: 52%;
+  z-index: 2;
+}
+
+.zabt-pol:hover {
+  z-index: 6;
+  rotate: 0deg;
+  transform: scale(1.04);
+}
+
+@media (max-width: 640px) {
+  .zabt-polaroids {
+    height: auto;
+    aspect-ratio: 10 / 11;
+    max-width: 350px;
+  }
+  .zabt-pol {
+    width: 46%;
+    padding: 6px 6px 28px;
+  }
+  .zabt-pol figcaption {
+    font-size: 15px;
+    bottom: 6px;
+  }
+  .zabt-pol--a { left: 0; top: 0; }
+  .zabt-pol--b { right: 0; top: 2%; }
+  .zabt-pol--c { left: 27%; bottom: 0; width: 46%; }
+}
+
+.zabt-cutout-float {
+  animation: zpFloat 5s ease-in-out infinite;
+  filter: drop-shadow(0 14px 20px rgba(20, 18, 16, 0.22));
+}
+
+.zabt-f2f-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 28px;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.zabt-f2f-art.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+/* Essentials / Veda cutout floating & dashed divider */
+.zved-cutout {
+  animation: zpFloat 5.2s ease-in-out infinite;
+  filter: drop-shadow(0 18px 24px rgba(20, 18, 16, 0.24));
+}
+
+/* Recipes play pill */
+.zrec-play {
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  border: 2px solid #141210;
+  background: #4f1891;
+  color: #fff9dc;
+  box-shadow: 3px 4px 0 #141210;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+}
+
+.zrec-card:hover .zrec-play {
+  transform: scale(1.08);
+  background: #ffdf23;
+  color: #141210;
+}
+
+/* Blog sunburst, floating cutouts, 3D myth flip cards, roulette & rail */
+.zblg-sunburst {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.38) 0deg 9deg,
+    transparent 9deg 22.5deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 32%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 32%, transparent 72%);
+  animation: zpSunSpin 48s linear infinite;
+}
+
+.zblg-pack {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 18px rgba(20, 18, 16, 0.25));
+  transition: transform 0.18s ease-out;
+}
+
+.zblg-arrow path {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 0;
+  animation: zpDraw 0.9s ease both;
+}
+
+.zblg-flip {
+  perspective: 1100px;
+  min-height: 290px;
+}
+
+.zblg-flip__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 290px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.zblg-flip.is-flipped .zblg-flip__inner {
+  transform: rotateY(180deg);
+}
+
+.zblg-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 22px;
+  border: 2px solid #141210;
+  box-shadow: 5px 6px 0 #141210;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.zblg-face--back {
+  transform: rotateY(180deg);
+}
+
+.zblg-rail {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 6px 2px 14px;
+}
+
+.zblg-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.zblg-rail > * {
+  scroll-snap-align: start;
+  flex: 0 0 min(240px, 72vw);
+}
+
+.zblg-shake {
+  animation: zpShake 0.42s ease;
+}
+
+/* Reduced motion honors WCAG 2.3.3 */
+@media (prefers-reduced-motion: reduce) {
+  .zp-rv {
+    opacity: 1 !important;
+    translate: 0 0 !important;
+    transition: none !important;
+  }
+  .zshop-hero-pack,
+  .zpdp-float,
+  .zabt-cutout-float,
+  .zved-cutout,
+  .zblg-sunburst,
+  .zshop-spin-rolling,
+  .zshop-spin-pop,
+  .zblg-shake,
+  .zblg-arrow path {
+    animation: none !important;
+  }
+  .zblg-flip__inner,
+  .zp-acc-panel,
+  .zabt-f2f-art {
+    transition: none !important;
+  }
+}

@@ -7,7 +7,9 @@ import { deliverySettingsError } from "@/lib/server/delivery-policy";
 import {
   ADMIN_COOKIE,
   ADMIN_SESSION_MS,
+  allowAdminLoginAttempt,
   buildCookieHeader,
+  clientIpFromRequest,
   getAdminCredentials,
   isSameOriginRequest,
   jsonNoStore,
@@ -39,6 +41,13 @@ export async function POST(req: Request) {
     return jsonNoStore(
       { error: "Please use the Farminix website to sign in." },
       { status: 403 }
+    );
+  }
+  const ip = clientIpFromRequest(req);
+  if (!allowAdminLoginAttempt(ip)) {
+    return jsonNoStore(
+      { error: "Too many sign-in attempts. Please wait ten minutes." },
+      { status: 429 }
     );
   }
   const { password: adminPassword, sessionSecret } = getAdminCredentials();
@@ -129,7 +138,27 @@ export async function PUT(req: Request) {
   }
 
   try {
-    const saved = await saveSiteConfigDocument(incomingConfig);
+    const current = await getSiteConfigEntry();
+    const expectedRev = incomingConfig.inventoryRevision;
+    if (
+      typeof expectedRev === "number" &&
+      Number.isFinite(expectedRev) &&
+      expectedRev < current.inventoryRevision
+    ) {
+      return jsonNoStore(
+        {
+          error:
+            "Store data was updated (for example, by a recent order). Refresh the admin panel before saving.",
+          code: "STALE_CONFIG",
+          inventoryRevision: current.inventoryRevision,
+        },
+        { status: 409 }
+      );
+    }
+    const saved = await saveSiteConfigDocument({
+      ...incomingConfig,
+      inventoryRevision: current.inventoryRevision,
+    });
     return jsonNoStore({ config: saved });
   } catch (err) {
     console.error("[PUT /api/site-config]", err);

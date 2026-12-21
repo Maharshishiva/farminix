@@ -7,6 +7,28 @@ import { PriceFilter } from "./PriceFilter";
 import { ProductCard } from "./ProductCard";
 import { useStore } from "./StoreContext";
 
+function OffersCountdown({ hours }: { hours: number }) {
+  const safeHours = Number.isFinite(hours) && hours > 0 ? hours : 24;
+  const [secondsLeft, setSecondsLeft] = useState(Math.round(safeHours * 3600));
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const timeFormatted = [
+    Math.floor(secondsLeft / 3600),
+    Math.floor((secondsLeft % 3600) / 60),
+    secondsLeft % 60,
+  ]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+
+  return <time dateTime={`PT${secondsLeft}S`}>{timeFormatted}</time>;
+}
+
 export function OffersView() {
   const { allProducts, siteConfig } = useStore();
   const data = {
@@ -41,22 +63,25 @@ export function OffersView() {
     [offerProducts]
   );
 
-  const [secondsLeft, setSecondsLeft] = useState(data.countdownHours * 3600);
   const [minDiscount, setMinDiscount] = useState(0);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState({
-    min: absMin,
-    max: absMax,
-  });
+  const [priceRangeOverride, setPriceRangeOverride] = useState<{
+    min: number;
+    max: number;
+  } | null>(null);
   const [sortBy, setSortBy] = useState("discount");
 
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
+  const priceRange = useMemo(
+    () =>
+      priceRangeOverride
+        ? {
+            min: Math.max(absMin, Math.min(absMax, priceRangeOverride.min)),
+            max: Math.max(absMin, Math.min(absMax, priceRangeOverride.max)),
+          }
+        : { min: absMin, max: absMax },
+    [absMax, absMin, priceRangeOverride]
+  );
 
   const categories = useMemo(
     () => [...new Set(offerProducts.map((p) => p.category))],
@@ -74,7 +99,7 @@ export function OffersView() {
     setMinDiscount(0);
     setSelectedCategories([]);
     setSelectedBrands([]);
-    setPriceRange({ min: absMin, max: absMax });
+    setPriceRangeOverride(null);
   };
 
   const filtered = useMemo(() => {
@@ -113,14 +138,6 @@ export function OffersView() {
     sortBy,
   ]);
 
-  const timeFormatted = [
-    Math.floor(secondsLeft / 3600),
-    Math.floor((secondsLeft % 3600) / 60),
-    secondsLeft % 60,
-  ]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":");
-
   return (
     <div className="store-offers-page">
       <PageHero
@@ -144,7 +161,10 @@ export function OffersView() {
             <Timer size={21} />
             <span>
               <span>Campaign time remaining</span>
-              <time dateTime={`PT${secondsLeft}S`}>{timeFormatted}</time>
+              <OffersCountdown
+                key={data.countdownHours}
+                hours={data.countdownHours}
+              />
             </span>
           </div>
         </section>
@@ -189,7 +209,7 @@ export function OffersView() {
                   absoluteMin={absMin}
                   absoluteMax={absMax}
                   value={priceRange}
-                  onChange={setPriceRange}
+                  onChange={setPriceRangeOverride}
                 />
               ) : (
                 <p className="store-filter-price">

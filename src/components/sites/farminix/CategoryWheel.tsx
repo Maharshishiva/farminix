@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useInView } from "@/hooks/useInView";
 import { getCategoryWheelImage } from "@/lib/farminix/utils";
 import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
@@ -19,6 +20,7 @@ const RANGE_COLORS = [
 
 export function CategoryWheel() {
   const { allCategories, siteConfig } = useStore();
+  const [sectionRef, isInView] = useInView<HTMLElement>({ threshold: 0.15 });
   const sectionCfg = siteConfig.categorySection;
   const shelfCategories = allCategories
     .filter((c) => c.enabled)
@@ -34,13 +36,14 @@ export function CategoryWheel() {
 
   return (
     <section
-      className="categories-section"
+      ref={sectionRef}
+      className={`categories-section zh-reveal-section${isInView ? " is-in" : ""}`}
       id="categories"
       aria-labelledby="category-section-title"
     >
       <div className="store-container">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
+          <div className="zh-reveal-item">
             <h2 id="category-section-title" className="zh-retro">
               Find your <em>staple.</em>
             </h2>
@@ -51,7 +54,7 @@ export function CategoryWheel() {
             )}
           </div>
 
-          <Link href={sectionCfg.seeAllUrl} className="zh-textlink">
+          <Link href={sectionCfg.seeAllUrl} className="zh-textlink zh-reveal-item">
             <span>{sectionCfg.seeAllText}</span>
             <ArrowRight size={15} />
           </Link>
@@ -64,13 +67,14 @@ export function CategoryWheel() {
             const style = {
               "--card-bg": palette.cardBg,
               "--edge": palette.edge,
+              "--reveal-delay": `${idx * 55}ms`,
             } as CSSProperties;
 
             return (
               <Link
                 key={cat.id}
                 href={`/products?category=${encodeURIComponent(cat.name)}`}
-                className="range-card group"
+                className="range-card zh-reveal-card group"
                 style={style}
                 aria-label={`Explore ${cat.name}`}
               >

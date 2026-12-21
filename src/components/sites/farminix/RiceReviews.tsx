@@ -14,6 +14,7 @@ export function ReviewMarquee({
   compact?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
   const visibleReviews = reviews.filter(
     (r) =>
       r.source === "admin" &&
@@ -35,7 +36,7 @@ export function ReviewMarquee({
     let rafId = 0;
 
     const tick = (now: number) => {
-      if (lastTime) {
+      if (lastTime && !pausedRef.current) {
         const dt = Math.min(now - lastTime, 50);
         const groupWidth = group.scrollWidth;
         if (groupWidth > 0) {
@@ -75,9 +76,14 @@ export function ReviewMarquee({
               >
                 {"★".repeat(Math.min(5, Math.max(0, Math.round(review.rating))))}
               </div>
-              <blockquote className="zoff-font-serif text-[22px] sm:text-[24px] leading-[1.32] text-[#141210] mt-4">
-                &ldquo;{review.comment}&rdquo;
-              </blockquote>
+              <div className="review-quote-row mt-3">
+                <span className="review-quote-mark" aria-hidden="true">
+                  &ldquo;
+                </span>
+                <blockquote className="zoff-font-serif text-[21px] sm:text-[23px] leading-[1.32] text-[#141210]">
+                  {review.comment}&rdquo;
+                </blockquote>
+              </div>
             </div>
 
             <div className="mt-6 pt-4 border-t border-[#e4dcc9] flex items-center gap-3">
@@ -114,7 +120,19 @@ export function ReviewMarquee({
 
       <div
         className="review-marquee"
-        aria-label={`${title}. Reviews move continuously.`}
+        aria-label={`${title}. Reviews move continuously. Hover to pause.`}
+        onMouseEnter={() => {
+          pausedRef.current = true;
+        }}
+        onMouseLeave={() => {
+          pausedRef.current = false;
+        }}
+        onFocusCapture={() => {
+          pausedRef.current = true;
+        }}
+        onBlurCapture={() => {
+          pausedRef.current = false;
+        }}
       >
         <div ref={trackRef} className="review-marquee-track">
           {renderGroup(false)}

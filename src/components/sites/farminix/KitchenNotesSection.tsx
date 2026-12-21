@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useInView } from "@/hooks/useInView";
 
 interface AcademyLesson {
   num: string;
@@ -40,7 +41,8 @@ const ACADEMY_LESSONS: AcademyLesson[] = [
 
 /* Mirrors Zoff's iconic #1F3A2E green chalkboard Academy banner with Farminix Royal Purple accents */
 export function KitchenNotesSection() {
-  const primaryHref = "/product/farminix-family-choice-rice";
+  const primaryHref = "/blog";
+  const [bannerRef, isAuto] = useInView<HTMLDivElement>({ threshold: 0.3 });
 
   const [idx, setIdx] = useState(0);
   const [leavingIdx, setLeavingIdx] = useState<number | null>(null);
@@ -72,7 +74,8 @@ export function KitchenNotesSection() {
     <section className="academy-section" aria-labelledby="kitchen-notes-heading">
       <div className="store-container">
         <div
-          className={`acad-banner is-auto ${paused ? "is-paused" : ""}`}
+          ref={bannerRef}
+          className={`acad-banner${isAuto ? " is-auto" : ""}${paused ? " is-paused" : ""}`}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocusCapture={() => setPaused(true)}
@@ -89,7 +92,23 @@ export function KitchenNotesSection() {
               <h2 id="kitchen-notes-heading">
                 A little know-how.
                 <br />
-                <span className="acad-highlight">A lot of flavour.</span>
+                <span className="acad-highlight">
+                  A lot of flavour.
+                  <svg
+                    className="acad-chalkline"
+                    viewBox="0 0 260 14"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M3 10 C 65 3, 180 3, 257 9"
+                      stroke="#f3df8a"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeDasharray="260"
+                    />
+                  </svg>
+                </span>
               </h2>
               <p className="acad-sub">
                 Quick, no-fuss guides on rice, spices, swaps and the dishes you

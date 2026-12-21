@@ -35,21 +35,22 @@ const ANNOUNCEMENTS = [
 ];
 
 const SEARCH_PLACEHOLDERS = [
-  'Search "Family Choice Rice"',
-  'Search "Red Chilly Powder"',
-  'Search "Groundnut Oil"',
-  'Search "Dry Fruits"',
-  'Search "Spices"',
+  "Rice",
+  "Chilly",
+  "Turmeric",
+  "Dal",
+  "Dry Fruits",
+  "Oil",
 ];
 
 const NAV_LINKS = [
-  { label: "Products", path: "/products", hasMega: true },
-  { label: "About", path: "/about" },
+  { label: "Shop", path: "/products", hasMega: true },
+  { label: "Our story", path: "/about" },
+  { label: "Essentials", path: "/essentials" },
+  { label: "Recipes", path: "/recipes" },
+  { label: "Blog", path: "/blog" },
   { label: "Offers", path: "/offers" },
-  { label: "Queries", path: "/queries" },
-  { label: "Reach Out", path: "/reach-out" },
-  { label: "Manufacturer", path: "/manufacturer" },
-  { label: "Careers", path: "/careers" },
+  { label: "Contact", path: "/reach-out" },
 ];
 
 function isNavActive(pathname: string, itemPath: string): boolean {
@@ -73,9 +74,11 @@ export function SiteHeader() {
   const [searchValue, setSearchValue] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [placeholderIdx, setPlaceholderIdx] = useState(0);
+  const [typedPlaceholder, setTypedPlaceholder] = useState('Search "Rice"');
   const desktopSearchRef = useRef<HTMLDivElement>(null);
   const mobileSearchRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const hoverOpenedAtRef = useRef(0);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -85,11 +88,50 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setPlaceholderIdx((prev) => (prev + 1) % SEARCH_PLACEHOLDERS.length);
-    }, 3200);
-    return () => window.clearInterval(id);
-  }, []);
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const word = SEARCH_PLACEHOLDERS[placeholderIdx];
+    if (prefersReduced) {
+      const t0 = window.setTimeout(
+        () => setTypedPlaceholder(`Search "${word}"`),
+        0
+      );
+      const id = window.setTimeout(() => {
+        setPlaceholderIdx((prev) => (prev + 1) % SEARCH_PLACEHOLDERS.length);
+      }, 3200);
+      return () => {
+        window.clearTimeout(t0);
+        window.clearTimeout(id);
+      };
+    }
+
+    let charIdx = 0;
+    let deleting = false;
+    let timer = 0;
+    const tick = () => {
+      if (!deleting) {
+        charIdx += 1;
+        setTypedPlaceholder(`Search "${word.slice(0, charIdx)}"`);
+        if (charIdx >= word.length) {
+          deleting = true;
+          timer = window.setTimeout(tick, 1800);
+          return;
+        }
+        timer = window.setTimeout(tick, 85);
+      } else {
+        charIdx -= 1;
+        setTypedPlaceholder(`Search "${word.slice(0, Math.max(0, charIdx))}"`);
+        if (charIdx <= 0) {
+          setPlaceholderIdx((prev) => (prev + 1) % SEARCH_PLACEHOLDERS.length);
+          return;
+        }
+        timer = window.setTimeout(tick, 45);
+      }
+    };
+    timer = window.setTimeout(tick, 160);
+    return () => window.clearTimeout(timer);
+  }, [placeholderIdx]);
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
@@ -135,11 +177,14 @@ export function SiteHeader() {
   const searchResults = useMemo(() => {
     const q = searchValue.trim().toLowerCase();
     if (!q) return [];
-    return allProducts.filter((p) => {
+    const primary = allProducts.filter((p) => {
       if (!p.enabled) return false;
-      const hay = `${p.name} ${p.category} ${p.brand} ${p.description}`.toLowerCase();
-      return hay.includes(q);
-    }).slice(0, 5);
+      return `${p.name} ${p.category} ${p.brand}`.toLowerCase().includes(q);
+    });
+    if (primary.length > 0) return primary.slice(0, 5);
+    return allProducts
+      .filter((p) => p.enabled && (p.description || "").toLowerCase().includes(q))
+      .slice(0, 5);
   }, [allProducts, searchValue]);
 
   const handleNavigate = (path: string) => {
@@ -330,13 +375,26 @@ export function SiteHeader() {
                       <li
                         key={item.label}
                         className="relative"
-                        onMouseEnter={() => setMegaOpen(true)}
+                        onMouseEnter={() => {
+                          if (!megaOpen) {
+                            hoverOpenedAtRef.current = Date.now();
+                          }
+                          setMegaOpen(true);
+                        }}
                       >
                         <button
                           type="button"
                           aria-current={active ? "page" : undefined}
                           aria-expanded={megaOpen}
-                          onClick={() => handleNavigate(item.path)}
+                          onClick={() => {
+                            if (
+                              megaOpen &&
+                              Date.now() - hoverOpenedAtRef.current < 450
+                            ) {
+                              return;
+                            }
+                            setMegaOpen((prev) => !prev);
+                          }}
                           className={`fsih__link ${active ? "is-active" : ""}`}
                         >
                           <span>{item.label}</span>
@@ -388,7 +446,7 @@ export function SiteHeader() {
                     setSearchValue(e.target.value);
                     setSearchOpen(true);
                   }}
-                  placeholder={SEARCH_PLACEHOLDERS[placeholderIdx]}
+                  placeholder={typedPlaceholder}
                   autoComplete="off"
                 />
               </form>
@@ -453,56 +511,89 @@ export function SiteHeader() {
             {renderSearchPanel()}
           </div>
 
-          {/* Desktop Mega Menu for Products */}
+          {/* Desktop Mega Menu for Products (Zoff retro-bordered panel) */}
           {megaOpen && (
             <div
               className="fsih-mega hidden lg:block"
               role="region"
               aria-label="Shop by category"
             >
-              <div className="store-container py-7">
-                <div className="flex items-center justify-between mb-5">
-                  <span className="zh-eyebrow zh-eyebrow--warm">
-                    Browse Farminix Categories
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate("/products")}
-                    className="zh-textlink"
-                  >
-                    <span>Shop all ({allProducts.length})</span>
-                    <ArrowRight size={14} />
-                  </button>
-                </div>
-                <div className="grid grid-cols-6 gap-4">
-                  {enabledCategories.map((cat) => (
+              <div className="store-container py-5">
+                <div className="fsih-mega__panel">
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="zh-eyebrow zh-eyebrow--warm">
+                      Shop by category
+                    </span>
                     <button
-                      key={cat.id}
                       type="button"
-                      onClick={() =>
-                        handleNavigate(
-                          `/products?category=${encodeURIComponent(cat.name)}`
-                        )
-                      }
-                      className="group text-left rounded-2xl border border-[#e4dcc9] bg-[#f5efe4] hover:border-[#4f1891] p-2.5 transition-colors"
+                      onClick={() => handleNavigate("/products")}
+                      className="zh-textlink border-b-2 border-[#ffdf23] pb-0.5"
                     >
-                      <div className="aspect-square rounded-xl overflow-hidden bg-white mb-2.5">
-                        <FallbackImage
-                          src={cat.image}
-                          alt={cat.name}
-                          width={320}
-                          height={320}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-                      <p className="font-semibold text-sm text-[#141210] group-hover:text-[#4f1891] truncate">
-                        {cat.name}
-                      </p>
-                      <p className="text-[11px] text-[#4a4640] truncate mt-0.5">
-                        {cat.items.slice(0, 2).join(" · ")}
-                      </p>
+                      <span>View all products ({allProducts.length})</span>
+                      <ArrowRight size={14} />
                     </button>
-                  ))}
+                  </div>
+                  <div className="grid grid-cols-6 gap-4">
+                    {enabledCategories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() =>
+                          handleNavigate(
+                            `/products?category=${encodeURIComponent(cat.name)}`
+                          )
+                        }
+                        className="group text-left rounded-2xl border-2 border-[#e4dcc9] bg-[#f5efe4] hover:border-[#141210] hover:shadow-[3px_4px_0_#141210] hover:-translate-y-0.5 p-2.5 transition-all duration-200"
+                      >
+                        <div className="aspect-square rounded-xl overflow-hidden bg-white mb-2.5">
+                          <FallbackImage
+                            src={cat.image}
+                            alt={cat.name}
+                            width={320}
+                            height={320}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+                        <p className="font-semibold text-sm text-[#141210] group-hover:text-[#4f1891] truncate">
+                          {cat.name}
+                        </p>
+                        <p className="zoff-font-mono text-[10px] uppercase tracking-wider text-[#4a4640] truncate mt-0.5">
+                          {cat.items.slice(0, 2).join(" · ")}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-5 pt-4 border-t border-[#e4dcc9] flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <span className="zoff-font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#4a4640]">
+                        Quick links
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigate("/#bestsellers")}
+                        className="text-xs font-semibold text-[#141210] hover:text-[#4f1891] transition-colors"
+                      >
+                        Popular Today
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigate("/offers")}
+                        className="text-xs font-semibold text-[#141210] hover:text-[#4f1891] transition-colors"
+                      >
+                        Special Offers
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigate("/products")}
+                        className="text-xs font-semibold text-[#141210] hover:text-[#4f1891] transition-colors"
+                      >
+                        Shop all
+                      </button>
+                    </div>
+                    <span className="zoff-font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#4f1891]">
+                      Free Guntur delivery within 10 km
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

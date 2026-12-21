@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { SITE_HEADER_CONFIG } from "@/lib/farminix/data";
-import { getCategoryFallbackImage } from "@/lib/farminix/utils";
+import { computePackPricing, getCategoryFallbackImage } from "@/lib/farminix/utils";
 import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
@@ -40,11 +40,15 @@ export function CartDrawer() {
     text: string;
     isError: boolean;
   } | null>(null);
+  const [nowMs] = useState(() => Date.now());
 
   if (!isCartOpen) return null;
 
   const matchedCoupon = cartConfig.coupons.find(
-    (c) => c.enabled && c.code.toUpperCase() === appliedCoupon.toUpperCase()
+    (c) =>
+      c.enabled &&
+      c.code.toUpperCase() === appliedCoupon.toUpperCase() &&
+      (!c.expiresAt || Date.parse(c.expiresAt) > nowMs)
   );
 
   const handleApplyCoupon = (e: FormEvent) => {
@@ -62,15 +66,15 @@ export function CartDrawer() {
         onClick={() => setIsCartOpen(false)}
         className="absolute inset-0 bg-[#141210]/55 backdrop-blur-[3px] transition-opacity animate-in fade-in"
       />
-      <div className="fixed inset-y-0 right-0 max-w-full flex">
+      <div className="fixed inset-y-0 right-0 max-w-full flex h-dvh">
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="store-cart-title"
-          className="store-cart-panel w-screen max-w-full sm:max-w-[430px] sm:rounded-l-3xl overflow-hidden shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300"
+          className="store-cart-panel w-screen max-w-full sm:max-w-[430px] h-full max-h-dvh sm:rounded-l-3xl overflow-hidden shadow-2xl flex flex-col animate-in slide-in-from-right duration-300"
         >
           {/* Zoff Drawer Header */}
-          <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#e4dcc9] flex items-center justify-between bg-[#f5efe4]">
+          <div className="shrink-0 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#e4dcc9] flex items-center justify-between bg-[#f5efe4]">
             <div className="flex items-center gap-3">
               <Image
                 src={SITE_HEADER_CONFIG.logoUrl}
@@ -98,7 +102,7 @@ export function CartDrawer() {
           </div>
 
           {/* Body */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 pb-6 space-y-4">
             {cart.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center p-6">
                 <div className="w-20 h-20 rounded-2xl bg-[#ede4d2] flex items-center justify-center p-3 mb-5">
@@ -135,7 +139,12 @@ export function CartDrawer() {
                 </div>
 
                 <div className="divide-y divide-[#141210]/10">
-                  {cart.map((item) => (
+                  {cart.map((item) => {
+                    const packPricing = computePackPricing(
+                      item.product,
+                      item.selectedWeight
+                    );
+                    return (
                     <div
                       key={`${item.product.id}-${item.selectedWeight}`}
                       className="flex items-start gap-4 py-4 first:pt-1"
@@ -158,12 +167,13 @@ export function CartDrawer() {
                           {item.selectedWeight}
                         </div>
                         <div className="text-[16px] font-bold text-[#141210] mt-1.5">
-                          ₹{(item.product.price * item.quantity).toLocaleString("en-IN")}
-                          {item.product.oldPrice > item.product.price && (
-                            <span className="text-xs text-[#4a4640] font-normal line-through ml-2">
-                              ₹{(item.product.oldPrice * item.quantity).toLocaleString("en-IN")}
-                            </span>
-                          )}
+                          ₹{(packPricing.price * item.quantity).toLocaleString("en-IN")}
+                          {packPricing.oldPrice &&
+                            packPricing.oldPrice > packPricing.price && (
+                              <span className="text-xs text-[#4a4640] font-normal line-through ml-2">
+                                ₹{(packPricing.oldPrice * item.quantity).toLocaleString("en-IN")}
+                              </span>
+                            )}
                         </div>
 
                         <div className="flex items-center justify-between gap-3 mt-3">
@@ -218,7 +228,8 @@ export function CartDrawer() {
                         </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {cartConfig.couponsEnabled && (
@@ -282,7 +293,7 @@ export function CartDrawer() {
 
           {/* Footer Summary */}
           {cart.length > 0 && (
-            <div className="p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#e4dcc9] bg-[#f5efe4] space-y-3">
+            <div className="shrink-0 p-4 sm:p-5 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#e4dcc9] bg-[#f5efe4] space-y-3">
               <div className="space-y-1.5 text-sm text-[#3d3833]">
                 <div className="flex justify-between">
                   <span>Subtotal</span>

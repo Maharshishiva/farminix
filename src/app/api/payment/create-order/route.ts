@@ -117,8 +117,9 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("[POST /api/payment/create-order]", err);
-    const message =
-      err instanceof Error ? err.message : "Failed to create Razorpay order.";
-    return jsonNoStore({ success: false, error: message }, { status: 500 });
+    return jsonNoStore(
+      { success: false, error: "Failed to create Razorpay order. Please try again." },
+      { status: 500 }
+    );
   }
 }

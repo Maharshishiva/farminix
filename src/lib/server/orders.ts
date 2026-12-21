@@ -24,7 +24,10 @@ import {
   safeEqual,
   verifyAdminSession,
 } from "./http";
+import { computePackPricing } from "@/lib/farminix/utils";
 import { createRazorpayClient, getRazorpayConfig } from "./razorpay";
+
+class OutOfStockError extends Error {}
 
 export const VALID_ORDER_STATUSES = [
   "Order Received",
@@ -143,23 +146,44 @@ export function validateCartPricing(
         error: `"${product.name}" is out of stock or requested quantity exceeds available stock.`,
       };
     }
-    subtotal += Number(product.price) * it.quantity;
+    const selectedWeight =
+      typeof it.selectedWeight === "string" && it.selectedWeight.trim()
+        ? it.selectedWeight.trim()
+        : product.weight;
+    const allowedWeights = new Set([
+      product.weight,
+      ...(Array.isArray(product.weightOptions) ? product.weightOptions : []),
+    ]);
+    if (!allowedWeights.has(selectedWeight)) {
+      return {
+        ok: false,
+        status: 400,
+        error: `Invalid pack size selected for "${product.name}".`,
+      };
+    }
+    const unitPricing = computePackPricing(product, selectedWeight);
+    if (!Number.isFinite(unitPricing.price) || unitPricing.price <= 0) {
+      return {
+        ok: false,
+        status: 400,
+        error: `"${product.name}" is currently unavailable for ordering.`,
+      };
+    }
+    subtotal += unitPricing.price * it.quantity;
     validatedCartItems.push({
       product: {
         id: product.id,
         name: product.name,
         category: product.category,
-        price: Number(product.price),
+        price: unitPricing.price,
         weight: product.weight,
         image: product.image,
       },
       quantity: it.quantity,
-      selectedWeight:
-        typeof it.selectedWeight === "string" && it.selectedWeight.trim()
-          ? it.selectedWeight.trim()
-          : product.weight,
+      selectedWeight,
     });
   }
+  subtotal = Math.round(subtotal * 100) / 100;
 
   let discount = 0;
   if (
@@ -174,9 +198,24 @@ export function validateCartPricing(
         (!c.expiresAt || Date.parse(c.expiresAt) > Date.now())
     );
     if (coupon && subtotal >= (coupon.minimumSpend || 0)) {
-      discount = Math.round(
-        (subtotal * Math.min(100, Math.max(0, coupon.discountPercentage))) / 100
-      );
+      const restrictedIds =
+        Array.isArray(coupon.productIds) && coupon.productIds.length > 0
+          ? new Set(coupon.productIds)
+          : null;
+      const eligibleSubtotal = restrictedIds
+        ? validatedCartItems.reduce(
+            (sum, item) =>
+              restrictedIds.has(item.product.id)
+                ? sum + item.product.price * item.quantity
+                : sum,
+            0
+          )
+        : subtotal;
+      if (eligibleSubtotal > 0) {
+        discount = Math.round(
+          (eligibleSubtotal * Math.min(100, Math.max(0, coupon.discountPercentage))) / 100
+        );
+      }
     }
   }
 
@@ -397,9 +436,9 @@ export async function handleOrdersRoute(req: Request) {
       }
 
       const cleanPhone = String(address.phone).replace(/\D/g, "");
-      if (cleanPhone.length < 10) {
+      if (cleanPhone.length < 10 || cleanPhone.length > 15) {
         return jsonNoStore(
-          { error: "Enter a valid 10-digit mobile phone number." },
+          { error: "Enter a valid 10 to 15 digit mobile phone number." },
           { status: 400 }
         );
       }
@@ -561,16 +600,40 @@ export async function handleOrdersRoute(req: Request) {
             "SELECT config, inventory_revision FROM site_config WHERE key = $1 FOR UPDATE",
             [SITE_CONFIG_KEY]
           );
+          if ((cfgRes.rowCount ?? 0) === 0 || !cfgRes.rows[0]) {
+            throw new OutOfStockError(
+              "Store inventory is temporarily unavailable. Please try again."
+            );
+          }
           const liveConfig = parseSiteConfigValue(cfgRes.rows[0].config);
           for (const [prodId, qty] of pricing.requestedQuantities.entries()) {
-            await client.query(
+            const liveProd = (liveConfig.products || []).find((p) => p.id === prodId);
+            if (
+              !liveProd ||
+              liveProd.enabled === false ||
+              !liveProd.inStock ||
+              Number(liveProd.stockCount || 0) < qty
+            ) {
+              throw new OutOfStockError(
+                `"${liveProd?.name || "Item"}" is out of stock or has insufficient quantity.`
+              );
+            }
+          }
+          for (const [prodId, qty] of pricing.requestedQuantities.entries()) {
+            const updRes = await client.query(
               `UPDATE products
-               SET stock_qty = GREATEST(0, stock_qty - $1),
-                   in_stock = (GREATEST(0, stock_qty - $1) > 0),
+               SET stock_qty = stock_qty - $1,
+                   in_stock = ((stock_qty - $1) > 0),
                    updated_at = NOW()
-               WHERE id = $2`,
+               WHERE id = $2 AND stock_qty >= $1`,
               [qty, prodId]
             );
+            if ((updRes.rowCount ?? 0) !== 1) {
+              const liveProd = (liveConfig.products || []).find((p) => p.id === prodId);
+              throw new OutOfStockError(
+                `"${liveProd?.name || "Item"}" went out of stock. Please update your cart.`
+              );
+            }
           }
           for (const prod of liveConfig.products || []) {
             const qty = pricing.requestedQuantities.get(prod.id);
@@ -629,19 +692,35 @@ export async function handleOrdersRoute(req: Request) {
       } else {
         // Fallback atomic update
         const cfgEntry = fallback.siteConfig.get(SITE_CONFIG_KEY);
-        if (cfgEntry) {
-          for (const prod of cfgEntry.config.products || []) {
-            const qty = pricing.requestedQuantities.get(prod.id);
-            if (qty) {
-              prod.stockCount = Math.max(0, Number(prod.stockCount || 0) - qty);
-              prod.inStock = prod.stockCount > 0;
-              fallback.products.set(prod.id, structuredClone(prod));
-            }
-          }
-          cfgEntry.inventoryRevision = inventoryRevision + 1;
-          cfgEntry.config.inventoryRevision = cfgEntry.inventoryRevision;
-          cfgEntry.updatedAt = new Date();
+        if (!cfgEntry) {
+          throw new OutOfStockError(
+            "Store inventory is temporarily unavailable. Please try again."
+          );
         }
+        for (const [prodId, qty] of pricing.requestedQuantities.entries()) {
+          const liveProd = (cfgEntry.config.products || []).find((p) => p.id === prodId);
+          if (
+            !liveProd ||
+            liveProd.enabled === false ||
+            !liveProd.inStock ||
+            Number(liveProd.stockCount || 0) < qty
+          ) {
+            throw new OutOfStockError(
+              `"${liveProd?.name || "Item"}" is out of stock or has insufficient quantity.`
+            );
+          }
+        }
+        for (const prod of cfgEntry.config.products || []) {
+          const qty = pricing.requestedQuantities.get(prod.id);
+          if (qty) {
+            prod.stockCount = Math.max(0, Number(prod.stockCount || 0) - qty);
+            prod.inStock = prod.stockCount > 0;
+            fallback.products.set(prod.id, structuredClone(prod));
+          }
+        }
+        cfgEntry.inventoryRevision = Math.max(inventoryRevision, cfgEntry.inventoryRevision) + 1;
+        cfgEntry.config.inventoryRevision = cfgEntry.inventoryRevision;
+        cfgEntry.updatedAt = new Date();
         const stored: StoredOrderRow = {
           id: orderId,
           request_id: requestId.trim(),
@@ -689,6 +768,12 @@ export async function handleOrdersRoute(req: Request) {
         { status: 201 }
       );
     } catch (err) {
+      if (err instanceof OutOfStockError) {
+        return jsonNoStore(
+          { code: "OUT_OF_STOCK", error: err.message },
+          { status: 409 }
+        );
+      }
       console.error("[POST /api/site-config/orders]", err);
       return jsonNoStore(
         { error: "Failed to place order. Please try again." },

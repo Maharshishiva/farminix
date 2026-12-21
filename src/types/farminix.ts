@@ -92,6 +92,7 @@ export interface CouponConfig {
   minimumSpend: number;
   discountPercentage: number;
   expiresAt?: string;
+  productIds?: string[];
 }
 
 export interface CustomerUser {

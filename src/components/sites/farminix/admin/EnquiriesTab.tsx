@@ -30,7 +30,9 @@ export function EnquiriesTab({
   isSaving,
   onSummaryRefresh,
 }: EnquiriesTabProps) {
+  const PAGE_SIZE = 25;
   const [subTab, setSubTab] = useState<"inbox" | "trash" | "page">("inbox");
+  const [page, setPage] = useState(0);
   const [rows, setRows] = useState<SupportRequest[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -39,14 +41,14 @@ export function EnquiriesTab({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const loadRows = useCallback(async (trash: boolean) => {
+  const loadRows = useCallback(async (trash: boolean, targetPage: number) => {
     setLoading(true);
     setError("");
     try {
       const data = await customerApi<{
         enquiries: SupportRequest[];
         total: number;
-      }>(`/api/site-config/queries?page=0&trash=${trash ? "1" : "0"}`);
+      }>(`/api/site-config/queries?page=${targetPage}&trash=${trash ? "1" : "0"}`);
       setRows(data.enquiries || []);
       setTotal(data.total || 0);
     } catch (err) {
@@ -62,7 +64,7 @@ export function EnquiriesTab({
     if (subTab === "page") return;
     let active = true;
     customerApi<{ enquiries: SupportRequest[]; total: number }>(
-      `/api/site-config/queries?page=0&trash=${subTab === "trash" ? "1" : "0"}`
+      `/api/site-config/queries?page=${page}&trash=${subTab === "trash" ? "1" : "0"}`
     )
       .then((data) => {
         if (active) {
@@ -80,7 +82,7 @@ export function EnquiriesTab({
     return () => {
       active = false;
     };
-  }, [subTab]);
+  }, [subTab, page]);
 
   const patchLocal = (id: string, patch: Partial<SupportRequest>) => {
     setRows((prev) =>
@@ -129,7 +131,7 @@ export function EnquiriesTab({
         body: JSON.stringify(restore ? { id, action: "restore" } : { id }),
       });
       setNotice(restore ? "Restored to inbox." : "Moved to Trash.");
-      await loadRows(subTab === "trash");
+      await loadRows(subTab === "trash", page);
       onSummaryRefresh();
     } catch (err) {
       setError(
@@ -180,6 +182,7 @@ export function EnquiriesTab({
             type="button"
             onClick={() => {
               setSubTab(t.id);
+              setPage(0);
               setNotice("");
               setError("");
             }}
@@ -298,7 +301,7 @@ export function EnquiriesTab({
               <button
                 type="button"
                 disabled={loading}
-                onClick={() => void loadRows(subTab === "trash")}
+                onClick={() => void loadRows(subTab === "trash", page)}
                 className="admin-btn-secondary"
               >
                 <RefreshCw
@@ -449,6 +452,33 @@ export function EnquiriesTab({
                 </div>
               </article>
             ))
+          )}
+
+          {total > PAGE_SIZE && (
+            <div className="admin-card py-3 px-4 flex items-center justify-between gap-3 text-xs">
+              <span className="text-[#4a4640]">
+                Page <strong>{page + 1}</strong> of{" "}
+                <strong>{Math.ceil(total / PAGE_SIZE)}</strong> ({total} total)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={loading || page === 0}
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  className="admin-btn-secondary disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={loading || (page + 1) * PAGE_SIZE >= total}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="admin-btn-secondary disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
           )}
         </section>
       )}

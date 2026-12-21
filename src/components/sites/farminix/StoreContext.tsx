@@ -33,7 +33,7 @@ import {
   type SiteConfigState,
 } from "@/lib/farminix/siteConfigTypes";
 import { customerApi, CustomerApiError } from "@/lib/farminix/customerApi";
-import { toWebpAssetPath } from "@/lib/farminix/utils";
+import { computePackPricing, toWebpAssetPath } from "@/lib/farminix/utils";
 
 export interface StoreCartConfig {
   couponsEnabled: boolean;
@@ -533,12 +533,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const cartSubtotal = useMemo(
     () =>
-      cart.reduce(
-        (sum, item) => sum + item.product.price * item.quantity,
-        0
-      ),
+      Math.round(
+        cart.reduce(
+          (sum, item) =>
+            sum + computePackPricing(item.product, item.selectedWeight).price * item.quantity,
+          0
+        ) * 100
+      ) / 100,
     [cart]
   );
 
@@ -549,18 +559,38 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             (c) =>
               c.enabled &&
               appliedCoupon &&
-              c.code.toUpperCase() === appliedCoupon.toUpperCase()
+              c.code.toUpperCase() === appliedCoupon.toUpperCase() &&
+              (!c.expiresAt || Date.parse(c.expiresAt) > nowMs)
           )
         : undefined,
-    [appliedCoupon, cartConfig]
+    [appliedCoupon, cartConfig, nowMs]
   );
 
   const cartDiscount = useMemo(() => {
     if (!activeCouponObj || cartSubtotal < activeCouponObj.minimumSpend) {
       return 0;
     }
-    return Math.round((cartSubtotal * activeCouponObj.discountPercentage) / 100);
-  }, [activeCouponObj, cartSubtotal]);
+    const restrictedIds =
+      Array.isArray(activeCouponObj.productIds) &&
+      activeCouponObj.productIds.length > 0
+        ? new Set(activeCouponObj.productIds)
+        : null;
+    const eligibleSubtotal = restrictedIds
+      ? cart.reduce(
+          (sum, item) =>
+            restrictedIds.has(item.product.id)
+              ? sum + computePackPricing(item.product, item.selectedWeight).price * item.quantity
+              : sum,
+          0
+        )
+      : cartSubtotal;
+    if (eligibleSubtotal <= 0) return 0;
+    return Math.round(
+      (eligibleSubtotal *
+        Math.min(100, Math.max(0, activeCouponObj.discountPercentage))) /
+        100
+    );
+  }, [activeCouponObj, cart, cartSubtotal]);
 
   const cartTotal = Math.max(0, cartSubtotal - cartDiscount);
 
@@ -577,8 +607,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!cartConfig.couponsEnabled) {
       return { ok: false, message: "Coupons are currently disabled." };
     }
+    const currentMs = Date.now();
+    setNowMs(currentMs);
     const found = cartConfig.coupons.find(
-      (c) => c.enabled && c.code.toUpperCase() === code
+      (c) =>
+        c.enabled &&
+        c.code.toUpperCase() === code &&
+        (!c.expiresAt || Date.parse(c.expiresAt) > currentMs)
     );
     if (!found) {
       return { ok: false, message: "Invalid or expired coupon code." };
@@ -588,6 +623,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ok: false,
         message: `Minimum spend of ₹${found.minimumSpend} required for ${found.code}.`,
       };
+    }
+    if (Array.isArray(found.productIds) && found.productIds.length > 0) {
+      const restrictedIds = new Set(found.productIds);
+      const hasEligible = cart.some((item) => restrictedIds.has(item.product.id));
+      if (!hasEligible) {
+        return {
+          ok: false,
+          message: `Coupon ${found.code} does not apply to the items in your cart.`,
+        };
+      }
     }
     updatePersistedState((prev) => ({ ...prev, appliedCoupon: found.code }));
     return {

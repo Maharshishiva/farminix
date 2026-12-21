@@ -1,13 +1,21 @@
+"use client";
+
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
+import { useInView } from "@/hooks/useInView";
 import { ABOUT_PAGE_DATA } from "@/lib/farminix/data";
 
-/* Mirrors Zoff's editorial Shilpa/Promise band: tilted photo stack + Caveat note + philosophy pillars */
+/* Mirrors Zoff's full-bleed yellow #shilpa-pick ambassador band with tilted hover lift & noteIn */
 export function BrandPromiseSection() {
+  const [sectionRef, isInView] = useInView<HTMLElement>({ threshold: 0.2 });
+
   return (
     <section
-      className="bg-[#fbf7ee] py-9 sm:py-11 lg:py-12 border-b border-[#e4dcc9]/80"
+      ref={sectionRef}
+      id="brand-promise"
+      className={`shilpa-section zh-reveal-section${isInView ? " is-in" : ""}`}
       aria-labelledby="brand-promise-heading"
     >
       <div className="store-container">
@@ -15,7 +23,7 @@ export function BrandPromiseSection() {
           {/* Left Tilted Photo Cards + Handwritten Note + Grounded Mill Strip */}
           <div className="flex flex-col items-center lg:items-start gap-6">
             <div className="relative w-full max-w-[380px] sm:max-w-[420px] pt-5 sm:pt-2 pb-4">
-              <div className="w-[74%] aspect-[4/5] rounded-[22px] overflow-hidden border border-[#e4dcc9] bg-[#ffd819] -rotate-3 shadow-[0_22px_44px_-22px_rgba(20,18,16,0.3)]">
+              <div className="shilpa-photo-main w-[74%] aspect-[4/5] rounded-[22px] overflow-hidden border-[3px] border-[#141210] bg-[#fff9dc] shadow-[6px_8px_0_#141210]">
                 <Image
                   src="/sites/farminix/promise-ambassador.webp"
                   alt="Everyday Indian home cook holding Farminix Family Choice Rice 26 Kg bag"
@@ -26,7 +34,7 @@ export function BrandPromiseSection() {
                 />
               </div>
 
-              <div className="absolute bottom-0 right-0 w-[54%] aspect-square rounded-[20px] overflow-hidden border-4 border-[#fbf7ee] rotate-3 shadow-[0_20px_40px_-20px_rgba(20,18,16,0.36)] bg-[#e4d5ff]">
+              <div className="shilpa-photo-sub absolute bottom-0 right-0 w-[54%] aspect-square rounded-[20px] overflow-hidden border-[3px] border-[#141210] shadow-[5px_7px_0_#141210] bg-[#e4d5ff]">
                 <Image
                   src="/sites/farminix/pack-powders-duo.webp"
                   alt="Farminix Turmeric Powder and Red Chilly Powder pouches"
@@ -37,25 +45,27 @@ export function BrandPromiseSection() {
                 />
               </div>
 
-              <p className="zoff-font-hand absolute -top-1 right-2 sm:right-6 text-[26px] sm:text-[30px] leading-none text-[#4f1891] rotate-6">
-                Pure Guntur harvest!
-              </p>
+              <div className="shilpa-note absolute -top-1 right-2 sm:right-6 rounded-2xl border-2 border-[#141210] bg-[#fbf7ee] px-3.5 py-1.5 shadow-[4px_4px_0_#141210]">
+                <p className="zoff-font-hand text-[22px] sm:text-[26px] leading-none text-[#4f1891]">
+                  Pure Guntur harvest!
+                </p>
+              </div>
             </div>
 
-            <div className="w-full max-w-[420px] grid grid-cols-3 gap-2 rounded-2xl bg-[#f5efe4] border border-[#e4dcc9] p-3 text-center">
+            <div className="w-full max-w-[420px] grid grid-cols-3 gap-2 rounded-2xl bg-[#fff9dc] border-2 border-[#141210] shadow-[4px_5px_0_#141210] p-3 text-center zh-reveal-item">
               <div>
                 <strong className="zoff-font-display text-lg text-[#4f1891] block leading-tight">
                   100%
                 </strong>
-                <span className="zoff-font-mono text-[10px] uppercase tracking-wider text-[#4a4640]">
+                <span className="zoff-font-mono text-[10px] uppercase tracking-wider text-[#141210]/80">
                   Sortex Clean
                 </span>
               </div>
-              <div className="border-x border-[#e4dcc9] px-1">
+              <div className="border-x border-[#141210]/15 px-1">
                 <strong className="zoff-font-display text-lg text-[#138a44] block leading-tight">
                   0%
                 </strong>
-                <span className="zoff-font-mono text-[10px] uppercase tracking-wider text-[#4a4640]">
+                <span className="zoff-font-mono text-[10px] uppercase tracking-wider text-[#141210]/80">
                   Synthetic Polish
                 </span>
               </div>
@@ -63,7 +73,7 @@ export function BrandPromiseSection() {
                 <strong className="zoff-font-display text-lg text-[#141210] block leading-tight">
                   26 Kg
                 </strong>
-                <span className="zoff-font-mono text-[10px] uppercase tracking-wider text-[#4a4640]">
+                <span className="zoff-font-mono text-[10px] uppercase tracking-wider text-[#141210]/80">
                   Direct Bag
                 </span>
               </div>
@@ -72,15 +82,15 @@ export function BrandPromiseSection() {
 
           {/* Right Philosophy Copy + Compact 2x2 Pillars */}
           <div className="space-y-4 text-left">
-            <div>
-              <p className="zh-eyebrow zh-eyebrow--warm mb-2">
-                <ShieldCheck size={15} />
+            <div className="zh-reveal-item">
+              <p className="zh-eyebrow text-[#141210] mb-2">
+                <ShieldCheck size={15} className="text-[#4f1891]" />
                 {ABOUT_PAGE_DATA.philosophyTitle}
               </p>
               <h2 id="brand-promise-heading" className="zh-retro">
                 Lift the lid. <em>Smell home.</em>
               </h2>
-              <p className="mt-2.5 text-[15.5px] sm:text-[16.5px] text-[#3d3833] leading-[1.5] max-w-[48ch]">
+              <p className="mt-2.5 text-[15.5px] sm:text-[16.5px] text-[#141210]/85 leading-[1.5] max-w-[48ch]">
                 {ABOUT_PAGE_DATA.philosophySubtitle}. Zero middlemen inflating
                 prices, zero harsh chemical bleaches — honest nutrition sealed
                 at the source.
@@ -88,23 +98,24 @@ export function BrandPromiseSection() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {ABOUT_PAGE_DATA.philosophyPillars.map((pillar) => (
+              {ABOUT_PAGE_DATA.philosophyPillars.map((pillar, i) => (
                 <article
                   key={pillar.title}
-                  className="rounded-2xl bg-[#f5efe4] border border-[#e4dcc9] p-4 flex flex-col justify-between gap-2"
+                  style={{ "--reveal-delay": `${i * 75}ms` } as CSSProperties}
+                  className="zh-reveal-card rounded-2xl bg-[#fbf7ee] border-2 border-[#141210] shadow-[3px_4px_0_#141210] p-4 flex flex-col justify-between gap-2 transition-transform duration-200 hover:-translate-y-1 hover:shadow-[5px_7px_0_#141210]"
                 >
                   <div>
-                    <span className="zoff-font-mono text-[10px] uppercase tracking-[0.14em] text-[#4f1891]">
+                    <span className="zoff-font-mono text-[10px] uppercase tracking-[0.14em] text-[#4f1891] font-semibold">
                       {pillar.tag}
                     </span>
                     <h3 className="text-[16.5px] font-semibold tracking-[-0.015em] text-[#141210] mt-0.5">
                       {pillar.title}
                     </h3>
-                    <p className="text-[13.5px] text-[#4a4640] leading-[1.5] mt-1">
+                    <p className="text-[13.5px] text-[#3d3833] leading-[1.5] mt-1">
                       {pillar.desc}
                     </p>
                   </div>
-                  <span className="zoff-font-mono text-[10.5px] font-medium text-[#1e8a4c]">
+                  <span className="zoff-font-mono text-[10.5px] font-semibold text-[#138a44]">
                     {pillar.guarantee}
                   </span>
                 </article>

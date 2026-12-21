@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FooterLink } from "@/types/farminix";
+import { customerApi } from "@/lib/farminix/customerApi";
 import { FOOTER_CONFIG } from "@/lib/farminix/data";
 import {
   buildWhatsappUrl,
@@ -12,16 +13,21 @@ import {
   normalizeSafeSocialHref,
 } from "@/lib/farminix/utils";
 import { SOCIAL_PLATFORM_ICONS, WhatsAppIcon } from "./FarminixIcons";
+import { useInView } from "@/hooks/useInView";
 import { useStore } from "./StoreContext";
 
 export function SiteFooter() {
   const router = useRouter();
+  const [footerRef, isInView] = useInView<HTMLElement>({ threshold: 0.12 });
   const { allCategories, siteConfig, setIsCartOpen, setIsSupportOpen, socialUrls } = useStore();
   const whatsappUrl = buildWhatsappUrl(
     siteConfig.footer.whatsappNumber,
     siteConfig.footer.whatsappMessage
   );
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [shakeKey, setShakeKey] = useState(0);
+  const [subscribing, setSubscribing] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
 
   const handleFooterAction = (item: FooterLink) => {
@@ -47,11 +53,42 @@ export function SiteFooter() {
     }
   };
 
-  const handleSubscribe = (e: FormEvent) => {
+  const handleSubscribe = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail("");
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setEmailError("Enter your email address.");
+      setShakeKey((k) => k + 1);
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) {
+      setEmailError("Enter a valid email address.");
+      setShakeKey((k) => k + 1);
+      return;
+    }
+    setEmailError("");
+    setSubscribing(true);
+    try {
+      await customerApi("/api/newsletter", {
+        method: "POST",
+        body: JSON.stringify({
+          contact: trimmed,
+          channel: "email",
+          source: "footer",
+        }),
+      });
+      setSubscribed(true);
+      setEmail("");
+    } catch (err) {
+      setEmailError(
+        err instanceof Error
+          ? err.message
+          : "Unable to subscribe right now. Please try again."
+      );
+      setShakeKey((k) => k + 1);
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   const activeSocials = SOCIAL_PLATFORM_ICONS.flatMap((platform) => {
@@ -79,8 +116,30 @@ export function SiteFooter() {
       })),
   ];
 
+  const companyLinks = (
+    siteConfig.footer.companyLinks.length > 0
+      ? siteConfig.footer.companyLinks
+      : FOOTER_CONFIG.companyLinks
+  ).filter((l) => l.enabled !== false && l.url !== "/products");
+  const companyLinkUrls = new Set(companyLinks.map((l) => l.url));
+  const extraCompanyLinks = [
+    { label: "Essentials", url: "/essentials" },
+    { label: "Recipes", url: "/recipes" },
+    { label: "The Blog", url: "/blog" },
+    { label: "Careers", url: "/careers" },
+    { label: "Admin Panel", url: "/admin" },
+  ].filter((l) => !companyLinkUrls.has(l.url));
+  const helpLinks = (
+    siteConfig.footer.helpLinks.length > 0
+      ? siteConfig.footer.helpLinks
+      : FOOTER_CONFIG.helpLinks
+  ).filter((l) => l.enabled !== false);
+
   return (
-    <footer className="zs-ft w-full">
+    <footer
+      ref={footerRef}
+      className={`zs-ft w-full zh-reveal-section${isInView ? " is-in" : ""}`}
+    >
       <div className="zs-ft__wrap">
         <Link
           href="/"
@@ -96,7 +155,7 @@ export function SiteFooter() {
           />
         </Link>
 
-        <p className="zs-ft__big">
+        <p className="zs-ft__big zh-reveal-item">
           Real grains.
           <br />
           Nothing else.
@@ -120,27 +179,49 @@ export function SiteFooter() {
               </div>
             ) : (
               <form
+                key={shakeKey}
                 onSubmit={handleSubscribe}
-                className="mt-5 flex flex-col sm:flex-row gap-2.5 max-w-md"
+                noValidate
+                className={`mt-5 max-w-md${emailError ? " is-shaking" : ""}`}
               >
-                <label className="sr-only" htmlFor="zs-ft-email">
-                  Email address
-                </label>
-                <input
-                  id="zs-ft-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@email.com"
-                  className="w-full sm:w-auto sm:flex-1 min-w-0 shrink-0 sm:shrink h-[52px] min-h-[52px] rounded-xl bg-white text-[#141210] px-4 text-base border-2 border-white/20 outline-none placeholder:text-[#6b645c] focus:border-[#ffdf23]"
-                />
-                <button
-                  type="submit"
-                  className="zh-btn shrink-0 h-[52px] px-6"
-                >
-                  Sign me up
-                </button>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <label className="sr-only" htmlFor="zs-ft-email">
+                    Email address
+                  </label>
+                  <input
+                    id="zs-ft-email"
+                    type="email"
+                    value={email}
+                    aria-invalid={Boolean(emailError) || undefined}
+                    aria-describedby={emailError ? "zs-ft-email-err" : undefined}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (emailError) setEmailError("");
+                    }}
+                    placeholder="you@email.com"
+                    className={`w-full sm:w-auto sm:flex-1 min-w-0 shrink-0 sm:shrink h-[52px] min-h-[52px] rounded-xl bg-white text-[#141210] px-4 text-base border-2 outline-none placeholder:text-[#6b645c] transition-colors ${
+                      emailError
+                        ? "border-[#ffb199]"
+                        : "border-white/20 focus:border-[#ffdf23]"
+                    }`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={subscribing}
+                    className="zh-btn shrink-0 h-[52px] px-6 disabled:opacity-60"
+                  >
+                    {subscribing ? "Saving…" : "Sign me up"}
+                  </button>
+                </div>
+                {emailError && (
+                  <p
+                    id="zs-ft-email-err"
+                    role="alert"
+                    className="zf-err mt-2 text-xs font-medium text-[#ffb199]"
+                  >
+                    {emailError}
+                  </p>
+                )}
               </form>
             )}
 
@@ -208,29 +289,24 @@ export function SiteFooter() {
           <div>
             <h2 className="zs-ft__h">Farminix</h2>
             <ul>
-              {FOOTER_CONFIG.companyLinks
-                .filter((l) => l.url !== "/products")
-                .map((link) => (
-                  <li key={link.id}>
-                    <button
-                      type="button"
-                      onClick={() => handleFooterAction(link)}
-                      className="zs-ft__link"
-                    >
-                      {link.label}
-                    </button>
-                  </li>
-                ))}
-              <li>
-                <Link href="/careers" className="zs-ft__link">
-                  Careers
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin" className="zs-ft__link">
-                  Admin Panel
-                </Link>
-              </li>
+              {companyLinks.map((link) => (
+                <li key={link.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleFooterAction(link)}
+                    className="zs-ft__link"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              ))}
+              {extraCompanyLinks.map((link) => (
+                <li key={link.url}>
+                  <Link href={link.url} className="zs-ft__link">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -238,7 +314,7 @@ export function SiteFooter() {
           <div>
             <h2 className="zs-ft__h">Help</h2>
             <ul>
-              {FOOTER_CONFIG.helpLinks.map((link) => (
+              {helpLinks.map((link) => (
                 <li key={link.id}>
                   <button
                     type="button"

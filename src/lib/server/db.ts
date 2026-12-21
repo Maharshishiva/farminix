@@ -73,6 +73,26 @@ export interface StoredEnquiryRow {
   deleted_at: string | null;
 }
 
+export interface StoredNewsletterRow {
+  id: string;
+  contact: string;
+  channel: "email" | "whatsapp";
+  source: "footer" | "blog";
+  created_at: string;
+}
+
+export interface StoredCareerApplicationRow {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  role: string;
+  address: string;
+  experience: string;
+  description: string;
+  created_at: string;
+}
+
 export interface FallbackStore {
   siteConfig: Map<
     string,
@@ -88,6 +108,8 @@ export interface FallbackStore {
   customerPaymentOrders: Map<string, { id: string; user_id: string }>;
   orders: Map<string, StoredOrderRow>;
   enquiries: Map<string, StoredEnquiryRow>;
+  newsletterSubscribers: Map<string, StoredNewsletterRow>;
+  careerApplications: Map<string, StoredCareerApplicationRow>;
   authAttempts: Map<string, { count: number; expiresAt: number }>;
 }
 
@@ -121,6 +143,8 @@ function getDbState(): DbGlobalState {
         customerPaymentOrders: new Map(),
         orders: new Map(),
         enquiries: new Map(),
+        newsletterSubscribers: new Map(),
+        careerApplications: new Map(),
         authAttempts: new Map(),
       },
     };
@@ -196,7 +220,11 @@ export async function ensureDb(): Promise<{
   if (!state.initPromise) {
     state.initPromise = initDatabase(state);
   }
-  await state.initPromise;
+  const connected = await state.initPromise;
+  if (!connected && (process.env.DATABASE_URL?.trim() || process.env.PGHOST?.trim() || process.env.PGDATABASE?.trim())) {
+    // Allow retry on a subsequent request if PostgreSQL was temporarily unavailable at boot.
+    state.initPromise = null;
+  }
   return { usePostgres: state.usePostgres, fallback: state.fallback };
 }
 

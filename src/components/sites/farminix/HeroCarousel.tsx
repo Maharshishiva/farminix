@@ -6,12 +6,13 @@ import type {
   PointerEvent,
   TransitionEvent,
 } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { HERO_CONFIG } from "@/lib/farminix/data";
+import { useStore } from "./StoreContext";
 
 interface HeroSlide {
   id: string;
@@ -122,17 +123,6 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-const TRACK_SLIDES = [
-  { key: "clone-last", slide: HERO_SLIDES[HERO_SLIDES.length - 1], isClone: true, realIndex: HERO_SLIDES.length - 1 },
-  ...HERO_SLIDES.map((slide, idx) => ({
-    key: slide.id,
-    slide,
-    isClone: false,
-    realIndex: idx,
-  })),
-  { key: "clone-first", slide: HERO_SLIDES[0], isClone: true, realIndex: 0 },
-];
-
 const USP_ITEMS = [
   "Carefully sourced",
   "Sortex cleaned & sorted",
@@ -169,7 +159,62 @@ const PRELOADED_URLS = Array.from(
   new Set(HERO_SLIDES.flatMap((s) => [s.bannerImage, s.mobileImage]))
 );
 
+const subscribeDesktop = (onChange: () => void) => {
+  const mq = window.matchMedia("(min-width: 1024px)");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+const getDesktopSnapshot = () => window.matchMedia("(min-width: 1024px)").matches;
+const getDesktopServerSnapshot = () => true;
+
 export function HeroCarousel() {
+  const { siteConfig } = useStore();
+  const isDesktopViewport = useSyncExternalStore(
+    subscribeDesktop,
+    getDesktopSnapshot,
+    getDesktopServerSnapshot
+  );
+  const heroCfg = siteConfig.hero;
+  const slides = useMemo<HeroSlide[]>(() => {
+    const base = HERO_SLIDES[0];
+    const nextFirst: HeroSlide = {
+      ...base,
+      bannerImage: heroCfg.bannerImage?.trim() || base.bannerImage,
+      imageAlt:
+        heroCfg.altText && heroCfg.altText !== HERO_CONFIG.altText
+          ? heroCfg.altText
+          : base.imageAlt,
+      ctaLabel:
+        heroCfg.buttonText && heroCfg.buttonText !== HERO_CONFIG.buttonText
+          ? heroCfg.buttonText
+          : base.ctaLabel,
+      ctaHref:
+        heroCfg.shopNowUrl && heroCfg.shopNowUrl !== HERO_CONFIG.shopNowUrl
+          ? heroCfg.shopNowUrl
+          : base.ctaHref,
+    };
+    return [nextFirst, ...HERO_SLIDES.slice(1)];
+  }, [heroCfg.altText, heroCfg.bannerImage, heroCfg.buttonText, heroCfg.shopNowUrl]);
+
+  const trackSlides = useMemo(
+    () => [
+      {
+        key: "clone-last",
+        slide: slides[slides.length - 1],
+        isClone: true,
+        realIndex: slides.length - 1,
+      },
+      ...slides.map((slide, idx) => ({
+        key: slide.id,
+        slide,
+        isClone: false,
+        realIndex: idx,
+      })),
+      { key: "clone-first", slide: slides[0], isClone: true, realIndex: 0 },
+    ],
+    [slides]
+  );
+
   for (const url of PRELOADED_URLS) {
     preload(url, {
       as: "image",
@@ -180,14 +225,16 @@ export function HeroCarousel() {
     });
   }
 
-  const totalSlides = HERO_SLIDES.length;
+  const totalSlides = slides.length;
   // Track includes [cloneLast, ...HERO_SLIDES, cloneFirst], so real index 0 sits at track index 1
   const [trackIdx, setTrackIdx] = useState(1);
   const [instant, setInstant] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [offscreenPaused, setOffscreenPaused] = useState(false);
   const [dragDx, setDragDx] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
+  const heroRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
@@ -204,7 +251,7 @@ export function HeroCarousel() {
 
   // Sync sticky top header background, contrast theme & mobile theme-color with active hero slide
   useEffect(() => {
-    const slide = HERO_SLIDES[activeIdx];
+    const slide = slides[activeIdx];
     const headerColor = slide.headerBg || slide.bg;
     const root = document.documentElement;
     root.style.setProperty("--hero-header-bg", headerColor);
@@ -219,7 +266,7 @@ export function HeroCarousel() {
       }
       meta.content = headerColor;
     }
-  }, [activeIdx]);
+  }, [activeIdx, slides]);
 
   useEffect(() => {
     return () => {
@@ -308,9 +355,36 @@ export function HeroCarousel() {
     [totalSlides]
   );
 
+  // Pause hero autoplay when scrolled offscreen or tab is hidden (exact Zoff behavior)
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    let isVisible = true;
+    const sync = () => setOffscreenPaused(!isVisible || document.hidden);
+
+    const onVisibility = () => sync();
+    document.addEventListener("visibilitychange", onVisibility);
+
+    let observer: IntersectionObserver | null = null;
+    if (heroEl && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          isVisible = Boolean(entries[0]?.isIntersecting);
+          sync();
+        },
+        { threshold: 0.25 }
+      );
+      observer.observe(heroEl);
+    }
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      observer?.disconnect();
+    };
+  }, []);
+
   // Reduced-motion autoplay fallback (normal mode is driven by the synced CSS progress bar animationend)
   useEffect(() => {
-    if (paused || isDragging) return;
+    if (paused || offscreenPaused || isDragging) return;
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -319,7 +393,7 @@ export function HeroCarousel() {
       stepBy(1);
     }, AUTOPLAY_MS);
     return () => window.clearTimeout(id);
-  }, [paused, isDragging, trackIdx, stepBy]);
+  }, [paused, offscreenPaused, isDragging, trackIdx, stepBy]);
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
@@ -381,9 +455,9 @@ export function HeroCarousel() {
     }
   };
 
-  if (!HERO_CONFIG.enabled) return null;
+  if (!heroCfg.enabled) return null;
 
-  const activeSlide = HERO_SLIDES[activeIdx];
+  const activeSlide = slides[activeIdx];
   const trackTransform = isDragging
     ? `translate3d(calc(-${trackIdx * 100}% + ${dragDx}px), 0, 0)`
     : `translate3d(-${trackIdx * 100}%, 0, 0)`;
@@ -391,7 +465,8 @@ export function HeroCarousel() {
   return (
     <>
       <section
-        className={`hero-shell${paused ? " is-paused" : ""}`}
+        ref={heroRef}
+        className={`hero-shell${paused || offscreenPaused ? " is-paused" : ""}`}
         style={
           {
             backgroundColor: activeSlide.bg,
@@ -433,7 +508,7 @@ export function HeroCarousel() {
             }`}
             style={{ transform: trackTransform }}
           >
-            {TRACK_SLIDES.map(({ key, slide: s, isClone, realIndex }) => {
+            {trackSlides.map(({ key, slide: s, isClone, realIndex }) => {
               const isMainHeading = !isClone && realIndex === 0;
               const headingClass =
                 "zoff-font-display text-[clamp(34px,5.4vw,80px)] leading-[0.96] tracking-[0.005em] text-[#fff9dc]";
@@ -450,7 +525,7 @@ export function HeroCarousel() {
               return (
                 <div
                   key={key}
-                  className="hero-slide-panel"
+                  className={`hero-slide-panel${!isClone && realIndex === activeIdx ? " is-active" : ""}`}
                   style={{
                     backgroundColor: s.bg,
                     backgroundImage: s.bgGradient || "none",
@@ -505,7 +580,7 @@ export function HeroCarousel() {
                           >
                             {s.mobileEyebrow}
                           </span>
-                          {isMainHeading ? (
+                          {isMainHeading && !isDesktopViewport ? (
                             <h1
                               className="zoff-font-display text-[clamp(26px,7.2vw,36px)] leading-[0.94] tracking-[0.005em] text-[#fff9dc]"
                               style={headingStyle}
@@ -572,7 +647,7 @@ export function HeroCarousel() {
                       <div className="relative h-full w-full overflow-hidden">
                         {/* Right-Anchored Full-Height Ambassador Visual */}
                         <div
-                          className="pointer-events-none absolute inset-y-0 right-0 flex w-[58%] items-end justify-end sm:w-[50%]"
+                          className="pointer-events-none absolute inset-y-0 right-0 flex w-[52%] items-end justify-end sm:w-[50%]"
                           aria-hidden="true"
                         >
                           <Image
@@ -584,7 +659,7 @@ export function HeroCarousel() {
                             decoding="sync"
                             draggable={false}
                             fetchPriority={realIndex === 0 ? "high" : "auto"}
-                            className={`h-[97%] w-auto max-w-none translate-x-[4%] object-contain object-bottom sm:translate-x-[2%]${
+                            className={`h-[94%] w-auto max-w-none translate-x-[10%] object-contain object-bottom sm:h-[97%] sm:translate-x-[2%]${
                               s.blendEdges || s.blendMobileEdges
                                 ? " hero-mobile-split-img--blend"
                                 : ""
@@ -596,13 +671,13 @@ export function HeroCarousel() {
                         <div
                           className="pointer-events-none absolute inset-0"
                           style={{
-                            background: `linear-gradient(90deg, ${s.bg} 0%, ${s.bg} 34%, ${s.bg}aa 44%, transparent 56%)`,
+                            background: `linear-gradient(90deg, ${s.bg} 0%, ${s.bg} 38%, ${s.bg}cc 47%, transparent 59%)`,
                           }}
                           aria-hidden="true"
                         />
 
                         {/* Left Column Copy */}
-                        <div className="relative z-10 flex h-full w-[59%] max-w-[265px] flex-col items-start justify-center gap-2 pl-9 pr-1 sm:w-[58%] sm:max-w-[360px] sm:pl-14">
+                        <div className="relative z-10 flex h-full w-[56%] max-w-[205px] flex-col items-start justify-center gap-2 pl-8 pr-1 sm:w-[58%] sm:max-w-[360px] sm:pl-14">
                           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#141210] px-2.5 py-1 zoff-font-mono text-[8.5px] font-semibold tracking-[0.12em] uppercase text-[#fff9dc] whitespace-nowrap">
                             <span
                               className="text-[#ffd426]"
@@ -613,9 +688,9 @@ export function HeroCarousel() {
                             {s.mobileEyebrow}
                           </span>
 
-                          {isMainHeading ? (
+                          {isMainHeading && !isDesktopViewport ? (
                             <h1
-                              className="zoff-font-display text-[clamp(24px,6.8vw,38px)] leading-[0.95] tracking-[0.005em] text-[#fff9dc]"
+                              className="zoff-font-display text-[clamp(21px,5.6vw,38px)] leading-[0.95] tracking-[0.005em] text-[#fff9dc]"
                               style={headingStyle}
                             >
                               <span className="block whitespace-nowrap">
@@ -627,7 +702,7 @@ export function HeroCarousel() {
                             </h1>
                           ) : (
                             <h2
-                              className="zoff-font-display text-[clamp(24px,6.8vw,38px)] leading-[0.95] tracking-[0.005em] text-[#fff9dc]"
+                              className="zoff-font-display text-[clamp(21px,5.6vw,38px)] leading-[0.95] tracking-[0.005em] text-[#fff9dc]"
                               style={headingStyle}
                             >
                               <span className="block whitespace-nowrap">
@@ -639,7 +714,7 @@ export function HeroCarousel() {
                             </h2>
                           )}
 
-                          <p className="text-[11.5px] sm:text-[13.5px] leading-[1.35] font-medium text-[#141210]/88 max-w-[21ch]">
+                          <p className="text-[10.5px] sm:text-[13.5px] leading-[1.35] font-medium text-[#141210]/90 max-w-[18ch] sm:max-w-[22ch]">
                             {s.mobileSubtitle}
                           </p>
 
@@ -689,7 +764,7 @@ export function HeroCarousel() {
                           {s.eyebrow}
                         </span>
 
-                        {isMainHeading ? (
+                        {isMainHeading && isDesktopViewport ? (
                           <h1 className={headingClass} style={headingStyle}>
                             {s.title}
                             <span
@@ -792,7 +867,7 @@ export function HeroCarousel() {
             key={`m-${activeIdx}`}
             className="is-running"
             onAnimationEnd={() => {
-              if (!paused && !isDragging) stepBy(1);
+              if (!paused && !offscreenPaused && !isDragging) stepBy(1);
             }}
           />
         </span>
@@ -801,7 +876,7 @@ export function HeroCarousel() {
         <div className="hidden lg:block hero-controls-bar">
           <div className="store-container pr-1 sm:pr-4 lg:pr-20 flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center gap-1.5 sm:gap-2 pointer-events-auto min-w-0">
-              {HERO_SLIDES.map((s, idx) => (
+              {slides.map((s, idx) => (
                 <button
                   key={s.id}
                   type="button"

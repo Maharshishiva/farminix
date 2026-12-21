@@ -603,7 +603,7 @@
 .fsih-sticky-wrap {
   position: sticky;
   top: 0;
-  z-index: 60;
+  z-index: 70;
 }
 
 .fsih {
@@ -665,10 +665,8 @@ html[data-hero-dark="true"] .fsih.is-hero-synced .fsih__count {
 }
 
 .fsih.is-scrolled {
-  background: rgba(251, 247, 238, 0.94);
+  background: var(--cream);
   border-bottom-color: #ece2d2;
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
   box-shadow: 0 4px 20px -14px rgba(20, 18, 16, 0.25);
   transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -813,7 +811,13 @@ html[data-hero-dark="true"] .fsih.is-hero-synced .fsih__count {
 }
 
 .fsih__link[aria-current="page"] {
-  border-bottom-color: var(--brand);
+  background: var(--sun);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 5px 13px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
 /* Search Pill (.zh-search) */
@@ -934,10 +938,30 @@ html[data-hero-dark="true"] .fsih.is-hero-synced .fsih__count {
   left: 0;
   right: 0;
   top: 100%;
+  background: transparent;
+  pointer-events: none;
+  z-index: 65;
+  animation: zhMegaIn 0.22s var(--ease) both;
+}
+
+.fsih-mega__panel {
+  pointer-events: auto;
   background: var(--cream);
-  border-bottom: 1.5px solid var(--line);
-  box-shadow: 0 24px 60px -18px rgba(20, 18, 16, 0.22);
-  z-index: 55;
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  padding: 24px 26px 20px;
+  box-shadow: 5px 6px 0 var(--ink);
+}
+
+@keyframes zhMegaIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ---------- Hero Carousel (.hero-shell — Zoff Horizontal Sliding Track) ---------- */
@@ -1081,27 +1105,34 @@ html[data-hero-dark="true"] .fsih.is-hero-synced .fsih__count {
 
 .hero-mobile-arrow {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  top: auto;
+  bottom: 14px;
+  transform: none;
   z-index: 20;
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(20, 18, 16, 0.22);
+  border: 1.5px solid rgba(20, 18, 16, 0.28);
   background: rgba(255, 253, 246, 0.96);
   color: var(--ink);
-  box-shadow: 0 3px 10px rgba(20, 18, 16, 0.14);
+  box-shadow: 0 3px 10px rgba(20, 18, 16, 0.16);
+  transition: transform 0.18s var(--ease), background-color 0.18s ease;
+}
+
+.hero-mobile-arrow:active {
+  transform: scale(0.92);
 }
 
 .hero-mobile-arrow--prev {
-  left: 5px;
+  left: 8px;
 }
 
 .hero-mobile-arrow--next {
-  right: 5px;
+  left: 44px;
+  right: auto;
 }
 
 .hero-mobile-progress {
@@ -1382,7 +1413,8 @@ html[data-hero-dark="true"] .fsih.is-hero-synced .fsih__count {
   width: 100%;
   overflow: hidden;
   padding-top: 8px;
-  padding-bottom: 16px;
+  padding-bottom: 28px;
+  touch-action: pan-y;
   -webkit-mask-image: linear-gradient(
     90deg,
     transparent 0,
@@ -2183,21 +2215,210 @@ html[data-hero-dark="true"] .fsih.is-hero-synced .fsih__count {
   border: 1px solid rgba(20, 18, 16, 0.06);
 }
 
-/* ---------- Guntur Story Band (Zoff .shark-section) ---------- */
+/* ---------- Quick Pantry Picks (Zoff .rtc-feature violet band) ---------- */
+.rtc-section {
+  background: #7544cc;
+  color: var(--paper);
+  padding-block: clamp(44px, 5vw, 68px);
+  border-block: 1.5px solid rgba(20, 18, 16, 0.14);
+}
+
+.rtc-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 249, 220, 0.45);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--paper);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .rtc-arrow:hover {
+    background: var(--sun);
+    border-color: var(--sun);
+    color: var(--ink);
+  }
+}
+
+.rtc-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 26px;
+  border: 3px solid var(--ink);
+  background: #5b2ca8;
+  box-shadow: 7px 9px 0 var(--ink);
+  overflow: hidden;
+  padding: 20px;
+}
+
+.rtc-sun {
+  position: absolute;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  opacity: 0.96;
+}
+
+.rtc-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 20;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 5px 12px;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- Cook with Farminix (Zoff .natasha-section mint band) ---------- */
+.chef-section {
+  background: #7ae8ca;
+  color: var(--ink);
+  padding-block: clamp(44px, 5vw, 68px);
+  border-bottom: 1.5px solid rgba(20, 18, 16, 0.1);
+}
+
+.chef-recipe-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  padding: 10px;
+  box-shadow: 3px 4px 0 var(--ink);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (hover: hover) {
+  .chef-recipe-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 6px 0 var(--ink);
+  }
+}
+
+.chef-photo-card {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 3px solid var(--ink);
+  background: #ffd819;
+  box-shadow: 8px 9px 0 var(--ink);
+}
+
+.chef-note-pill {
+  position: absolute;
+  bottom: 18px;
+  left: -10px;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink);
+  background: var(--cream);
+  padding: 8px 14px;
+  transform: rotate(-4deg);
+  box-shadow: 4px 5px 0 var(--ink);
+}
+
+@media (max-width: 639px) {
+  .chef-note-pill {
+    left: 10px;
+    bottom: 12px;
+  }
+}
+
+/* ---------- Everyday Comfort Rituals (Zoff .veda-section sage band) ---------- */
+.rituals-section {
+  background: #dce5ca;
+  color: var(--ink);
+  padding-block: clamp(44px, 5vw, 68px);
+  border-bottom: 1.5px solid rgba(20, 18, 16, 0.1);
+}
+
+.ritual-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 20px;
+  border: 2px solid rgba(20, 18, 16, 0.16);
+  background: rgba(251, 247, 238, 0.85);
+  padding: 12px 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (hover: hover) {
+  .ritual-card:hover {
+    transform: translateY(-2px);
+    background: var(--cream);
+    border-color: var(--ink);
+    box-shadow: 4px 5px 0 var(--ink);
+  }
+}
+
+/* ---------- Brand Promise Yellow Band (Zoff .shilpa-section) ---------- */
+.shilpa-section {
+  background: #ffdf23;
+  color: var(--ink);
+  padding-block: clamp(44px, 5vw, 68px);
+  border-block: 1.5px solid rgba(20, 18, 16, 0.12);
+}
+
+/* ---------- Blog Hero & Checkerboard Zipper (Zoff parity) ---------- */
+.blog-sunburst {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.22) 0deg 8deg,
+    transparent 8deg 20deg
+  );
+  animation: zh-spin-slow 48s linear infinite;
+}
+
+@keyframes zh-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.zoff-zip-divider {
+  height: 12px;
+  width: 100%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #141210 0px,
+      #141210 8px,
+      #ffdf23 8px,
+      #ffdf23 16px
+    );
+  border-block: 2px solid #141210;
+}
+
+/* ---------- Guntur Story Band (Zoff .shark-section sky-blue band) ---------- */
 .shark-section {
   position: relative;
   overflow: hidden;
-  color: var(--cream);
-  background:
-    radial-gradient(circle at 85% 20%, rgba(140, 74, 224, 0.28) 0, transparent 45%),
-    radial-gradient(circle at 10% 90%, rgba(255, 223, 35, 0.16) 0, transparent 40%),
-    var(--navy);
+  color: var(--ink);
+  background: #53c4f3;
+  border-bottom: 1.5px solid rgba(20, 18, 16, 0.12);
 }
 
 .shark-ribbon {
   overflow: hidden;
-  background: var(--sun);
-  color: var(--ink);
+  background: var(--brand);
+  color: var(--sun);
   padding-block: 11px;
 }
 
@@ -2846,18 +3067,11 @@ html[data-hero-dark="true"] .fsih.is-hero-synced .fsih__count {
 .store-page-hero h1 {
   font-family: var(--f-display);
   font-weight: 400;
-  font-size: clamp(26px, 3.6vw, 42px);
+  font-size: clamp(28px, 3.8vw, 44px);
   line-height: 1.05;
   letter-spacing: 0.005em;
-  color: var(--paper);
-  -webkit-text-stroke: 0.018em var(--brand);
-  paint-order: stroke fill;
-  text-shadow:
-    0.01em 0.012em 0 var(--brand),
-    0.02em 0.025em 0 var(--brand),
-    0.03em 0.038em 0 var(--brand),
-    0.04em 0.05em 0 var(--brand),
-    0.05em 0.063em 0 var(--brand);
+  color: var(--brand);
+  text-shadow: 2px 3px 0 rgba(255, 223, 35, 0.72);
 }
 
 .store-page-hero p {
@@ -3336,19 +3550,46 @@ html[data-hero-dark="true"] .fsih.is-hero-synced .fsih__count {
 .store-policy-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   padding: 20px;
   border-radius: 20px;
   background: var(--cream-2);
   border: 1px solid var(--line);
 }
 
+.store-policy-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.store-policy-sidebar nav > p {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+  margin-bottom: 4px;
+  padding-inline: 8px;
+}
+
 .store-policy-sidebar a {
-  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.store-policy-sidebar a span {
+  flex: 1;
+  min-width: 0;
 }
 
 .store-policy-sidebar a[aria-current="page"],
@@ -3368,10 +3609,29 @@ html[data-hero-dark="true"] .fsih.is-hero-synced .fsih__count {
 }
 
 .store-policy-content h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-family: var(--f-body);
   font-size: 20px;
   font-weight: 700;
   color: var(--ink);
+}
+
+.store-policy-content h2 > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--cream-2);
+  color: var(--brand);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
 }
 
 .store-policy-content p {
@@ -3381,23 +3641,54 @@ html[data-hero-dark="true"] .fsih.is-hero-synced .fsih__count {
 }
 
 .store-policy-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   padding: 20px;
   border-radius: 18px;
   background: var(--sand);
 }
 
 .store-policy-share {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-mid);
+}
+
+.store-policy-share button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 16px;
   border-radius: 999px;
   border: 1.5px solid var(--line-mid);
   background: var(--cream);
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.store-policy-share p {
+  font-size: 12px;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.store-policy-share input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line-mid);
+  font-size: 12px;
+  background: #ffffff;
 }
 
 /* Catalog-only product detail */
@@ -4231,8 +4522,10 @@ html[data-intro-docking="true"] [data-header-logo="true"] {
   }
   .hero-track,
   .orbit-slide,
-  .fsih.is-hero-synced {
+  .fsih.is-hero-synced,
+  .blog-sunburst {
     transition: none;
+    animation: none;
   }
   .farminix-intro-circle,
   .farminix-intro-wordmark,
@@ -4256,4 +4549,939 @@ html[data-intro-docking="true"] [data-header-logo="true"] {
       )
       scale(1) rotate(var(--rot-rest));
   }
+  .zh-reveal-item,
+  .zh-reveal-card,
+  .veda-armed .veda-intro > *,
+  .veda-armed .veda-grid > .veda-card,
+  .arrow-armed .chef-note-pill {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    filter: none !important;
+  }
+  .arrow-armed .chef-arrow__line,
+  .arrow-armed .chef-arrow__head,
+  .acad-chalkline path {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .veda-blob,
+  .veda-mote,
+  .zdl__ring,
+  .zdl__pack,
+  .zdl__sun,
+  .zdl__sticker,
+  .inside-pulse,
+  .shark-dot,
+  .rtc-feature__pack,
+  .rtc-ring,
+  .hero-slide-panel.is-active .hero-banner-img {
+    animation: none !important;
+  }
+  .rtc-slide.is-entering,
+  .rtc-slide.is-leaving,
+  .rtc-slide.is-entering .rtc-feature__pack,
+  .rtc-slide.is-leaving .rtc-feature__pack,
+  .rtc-slide.is-entering .rtc-feature__copy > *,
+  .rtc-slide.is-leaving .rtc-feature__copy > * {
+    animation: none !important;
+  }
+  .inside-step__panel {
+    transition: none !important;
+  }
+  .veda-card {
+    transform: none !important;
+  }
 }
+
+/* ==========================================================================
+   Zoff Foods Full Motion Parity Layer
+   ========================================================================== */
+
+/* ---------- 1. Shared Scroll-Reveal Choreography ---------- */
+.zh-reveal-section .zh-reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.zh-reveal-section.is-in .zh-reveal-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.zh-reveal-section .zh-reveal-card {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0) scale(0.98);
+  transition:
+    opacity 0.58s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+    box-shadow 0.22s ease,
+    border-color 0.2s ease;
+}
+
+.zh-reveal-section.is-in .zh-reveal-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* ---------- 2. Hero Entry & Ambient Art Motion ---------- */
+@keyframes heroRise {
+  0% {
+    opacity: 0;
+    translate: 0 22px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes heroFocus {
+  0% {
+    opacity: 0;
+    scale: 1.06;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes heroFloat {
+  0% {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -9px;
+  }
+}
+
+@keyframes heroBreathe {
+  0% {
+    scale: 1;
+  }
+  to {
+    scale: 1.028;
+  }
+}
+
+.hero-slide-panel.is-active .hero-viewport h1,
+.hero-slide-panel.is-active .hero-viewport h2,
+.hero-slide-panel.is-active .hero-mobile-banner h1,
+.hero-slide-panel.is-active .hero-mobile-banner h2 {
+  animation: heroRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-slide-panel.is-active .hero-viewport p,
+.hero-slide-panel.is-active .hero-mobile-banner p {
+  animation: heroRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.hero-slide-panel.is-active .hero-viewport .flex.flex-wrap {
+  animation: heroRise 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+.hero-slide-panel.is-active .hero-banner-img {
+  animation:
+    heroFocus 0.9s cubic-bezier(0.16, 1, 0.3, 1) both,
+    heroBreathe 7s ease-in-out 0.9s infinite alternate;
+}
+
+/* ---------- 3. Orbit Bestsellers Controls & Progress Bar ---------- */
+.orbit-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 10px;
+}
+
+.orbit-arrow-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 3px 4px 0 var(--ink);
+  transition:
+    transform 0.18s var(--ease),
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+@media (hover: hover) {
+  .orbit-arrow-btn:hover {
+    background: var(--sun);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 5px 0 var(--ink);
+  }
+}
+
+.orbit-arrow-btn:active {
+  transform: translate(1px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.orbit-count {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--muted-ink);
+  min-width: 72px;
+  text-align: center;
+}
+
+.orbit-count strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.rail-progress {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.rail-progress span {
+  display: block;
+  height: 100%;
+  width: 20%;
+  border-radius: 3px;
+  background: var(--brand);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s ease;
+}
+
+.rail-progress.is-orbit {
+  max-width: 320px;
+  margin: 16px auto 0;
+}
+
+.orbit-slide.is-active:hover .store-product-card {
+  transform: translateY(-6px);
+  box-shadow: 0 34px 70px -20px rgba(20, 18, 16, 0.38);
+}
+
+.bestsellers-heart {
+  transition: transform 0.35s var(--ease);
+}
+
+.bestsellers-section:hover .bestsellers-heart {
+  transform: rotate(-4deg) scale(1.14);
+}
+
+/* ---------- 4. Deal of the Day Living Motion ---------- */
+@keyframes rtcSpin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes insidePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 223, 35, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(255, 223, 35, 0);
+  }
+  to {
+    box-shadow: 0 0 0 0 rgba(255, 223, 35, 0);
+  }
+}
+
+@keyframes vedaSun {
+  0%,
+  to {
+    scale: 1;
+    opacity: 0.9;
+  }
+  50% {
+    scale: 1.07;
+    opacity: 1;
+  }
+}
+
+.zdl__ring {
+  animation: rtcSpin 30s linear infinite;
+}
+
+.zdl__sun {
+  animation: vedaSun 5.5s ease-in-out infinite;
+}
+
+.zdl__pack {
+  animation: heroFloat 4.2s ease-in-out infinite alternate;
+}
+
+.zdl__sticker {
+  animation: insidePulse 2.8s ease-out infinite;
+}
+
+/* ---------- 5. Inside Farminix Pulse & Smooth Accordion ---------- */
+.inside-pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sun);
+  animation: insidePulse 2.1s ease-out infinite;
+  flex-shrink: 0;
+}
+
+.inside-step__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.28s ease;
+}
+
+.inside-step.is-open .inside-step__panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.inside-step__inner {
+  overflow: hidden;
+}
+
+/* ---------- 6. Shop by Collection Infinite Marquee Rail (.dish-rail) ---------- */
+.dish-rail {
+  position: relative;
+  width: 100%;
+  margin-top: 28px;
+  padding: 10px 0 28px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+}
+
+.dish-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.dish-rail.is-dragging {
+  cursor: grabbing;
+}
+
+.dish-rail.is-dragging a {
+  pointer-events: none;
+}
+
+.dish-rail__track {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  width: max-content;
+  padding-inline: 24px;
+}
+
+.dish-card {
+  flex: 0 0 auto;
+  width: clamp(188px, 46vw, 240px);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  transition: transform 0.38s var(--ease);
+}
+
+.dish-card__photo {
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--cream);
+  border: 2px solid var(--paper);
+  box-shadow: 0 16px 34px -16px rgba(20, 18, 16, 0.38);
+}
+
+.dish-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease);
+}
+
+@media (hover: hover) {
+  .dish-card:hover {
+    transform: translateY(-8px);
+  }
+  .dish-card:hover .dish-card__photo img {
+    transform: scale(1.06);
+  }
+}
+
+/* ---------- 7. Quick Pantry Picks Circular Wipe (.rtc-slides) ---------- */
+@keyframes rtcWipe {
+  0% {
+    clip-path: circle(0% at var(--wx, 78%) 46%);
+  }
+  to {
+    clip-path: circle(150% at var(--wx, 78%) 46%);
+  }
+}
+
+@keyframes rtcPackIn {
+  0% {
+    opacity: 0;
+    translate: calc(var(--dir, 1) * 34%) 0;
+    rotate: calc(var(--dir, 1) * 9deg);
+    scale: 0.86;
+    filter: blur(12px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: -3deg;
+    scale: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes rtcPackOut {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    translate: calc(var(--dir, 1) * -30%) 0;
+    rotate: calc(var(--dir, 1) * -10deg);
+    scale: 0.9;
+    filter: blur(8px);
+  }
+}
+
+@keyframes rtcCopyIn {
+  0% {
+    opacity: 0;
+    translate: 0 22px;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+
+@keyframes rtcCopyOut {
+  to {
+    opacity: 0;
+    translate: 0 -14px;
+    filter: blur(4px);
+  }
+}
+
+@keyframes rtcFloat {
+  0% {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -12px;
+  }
+}
+
+@keyframes rtcHalo {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.rtc-section {
+  padding-block: 0;
+  overflow: hidden;
+}
+
+.rtc-slides {
+  display: grid;
+}
+
+.rtc-slide {
+  grid-area: 1 / 1;
+  position: relative;
+  padding-block: clamp(44px, 5vw, 68px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rtc-slide.is-active,
+.rtc-slide.is-leaving {
+  visibility: visible;
+}
+
+.rtc-slide.is-active {
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.rtc-slide.is-leaving {
+  z-index: 1;
+}
+
+.rtc-ring {
+  position: absolute;
+  width: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 249, 220, 0.35);
+  animation: rtcSpin 28s linear infinite;
+  pointer-events: none;
+}
+
+.rtc-slide.is-active .rtc-feature__pack {
+  animation: rtcFloat 4.5s ease-in-out infinite alternate;
+}
+
+.rtc-slide.is-entering {
+  animation: rtcWipe 1.05s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+.rtc-slide.is-entering .rtc-feature__halo {
+  animation: rtcHalo 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.rtc-slide.is-entering .rtc-feature__pack {
+  animation:
+    rtcPackIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both,
+    rtcFloat 4.5s ease-in-out 1.2s infinite alternate;
+}
+
+.rtc-slide.is-entering .rtc-feature__copy > *,
+.rtc-slide.is-entering .rtc-feature__badge {
+  animation: rtcCopyIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+.rtc-slide.is-leaving .rtc-feature__pack {
+  animation: rtcPackOut 0.65s cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+
+.rtc-slide.is-leaving .rtc-feature__copy > *,
+.rtc-slide.is-leaving .rtc-feature__badge {
+  animation: rtcCopyOut 0.4s ease-in both;
+}
+
+/* ---------- 8. Chef Section Hand-Drawn SVG Arrow & noteIn ---------- */
+@keyframes noteIn {
+  0% {
+    opacity: 0;
+    translate: 0 10px;
+    rotate: -10deg;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: -4deg;
+  }
+}
+
+.chef-arrow {
+  position: absolute;
+  top: -54px;
+  left: -34px;
+  width: 118px;
+  height: 68px;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.arrow-armed .chef-arrow__line {
+  stroke-dashoffset: 320;
+  transition: stroke-dashoffset 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+
+.arrow-armed .chef-arrow__head {
+  stroke-dashoffset: 50;
+  transition: stroke-dashoffset 0.35s ease 1.15s;
+}
+
+.arrow-armed.is-drawn .chef-arrow__line,
+.arrow-armed.is-drawn .chef-arrow__head {
+  stroke-dashoffset: 0;
+}
+
+.arrow-armed .chef-note-pill {
+  opacity: 0;
+}
+
+.arrow-armed.is-drawn .chef-note-pill {
+  animation: noteIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+/* ---------- 9. Rituals Ambient Blobs, 16 Motes, --vp Parallax & 3D Card Tilt ---------- */
+@keyframes vedaBlob {
+  0%,
+  to {
+    translate: 0 calc(var(--vp, 0) * -28px);
+    scale: 1;
+  }
+  50% {
+    translate: var(--bx, 40px) calc(var(--by, -30px) + var(--vp, 0) * -28px);
+    scale: 1.14;
+  }
+}
+
+@keyframes vedaMote {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--o, 0.55);
+  }
+  to {
+    translate: var(--dx, 10px) -220px;
+    opacity: 0;
+  }
+}
+
+@keyframes vedaRise {
+  0% {
+    opacity: 0;
+    translate: 0 28px;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+
+.rituals-section {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.veda-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.veda-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(56px);
+  opacity: 0.55;
+  animation: vedaBlob 16s ease-in-out infinite;
+}
+
+.veda-blob--gold {
+  width: 340px;
+  height: 340px;
+  left: -80px;
+  top: 26%;
+  background: #f6e3a1;
+  --bx: 60px;
+  --by: -40px;
+}
+
+.veda-blob--sage {
+  width: 420px;
+  height: 420px;
+  right: -120px;
+  top: -60px;
+  background: #b9d29f;
+  --bx: -50px;
+  --by: 50px;
+  animation-duration: 20s;
+}
+
+.veda-blob--blush {
+  width: 260px;
+  height: 260px;
+  right: 12%;
+  bottom: -80px;
+  background: #efd2c2;
+  --bx: -30px;
+  --by: -40px;
+  animation-duration: 18s;
+  opacity: 0.44;
+}
+
+.veda-mote {
+  position: absolute;
+  bottom: -10px;
+  width: var(--s, 5px);
+  height: var(--s, 5px);
+  border-radius: 50%;
+  background: var(--c, #c9a44a);
+  opacity: 0;
+  animation: vedaMote var(--t, 12s) linear var(--d, 0s) infinite;
+}
+
+.veda-armed .veda-intro > *,
+.veda-armed .veda-grid > .veda-card {
+  opacity: 0;
+}
+
+.veda-armed.is-in .veda-intro > * {
+  animation: vedaRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.veda-armed.is-in .veda-intro > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.veda-armed.is-in .veda-intro > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.veda-armed.is-in .veda-intro > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+.veda-armed.is-in .veda-grid > .veda-card {
+  animation: vedaRise 0.78s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms) both;
+}
+
+.veda-card {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.35s var(--ease),
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.35s ease;
+}
+
+.veda-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.58) 0%,
+    transparent 52%
+  );
+  transition: opacity 0.28s ease;
+}
+
+.veda-card.is-tilting {
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(-4px);
+  box-shadow: 0 26px 54px -22px rgba(63, 93, 62, 0.42);
+  border-color: #138a44;
+  background: var(--cream);
+  transition:
+    transform 0.12s linear,
+    box-shadow 0.35s ease,
+    border-color 0.25s ease;
+}
+
+.veda-card.is-tilting::after {
+  opacity: 0.65;
+}
+
+.veda-card__thumb img {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.veda-card.is-tilting .veda-card__thumb img {
+  transform: translate(
+      calc(var(--ry, 0deg) * -0.9px / 1deg),
+      calc(var(--rx, 0deg) * 0.9px / 1deg)
+    )
+    scale(1.09);
+}
+
+/* ---------- 10. Reviews Edge Fade Mask & Oversized Quote Mark ---------- */
+.review-marquee {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+.review-quote-row {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.review-quote-mark {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 56px;
+  line-height: 0.78;
+  color: var(--brand);
+  user-select: none;
+}
+
+/* ---------- 11. Brand Promise Tilted Photos Hover Lift ---------- */
+.shilpa-photo-main {
+  transform: rotate(-3deg);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s ease;
+}
+
+.shilpa-photo-sub {
+  transform: rotate(3deg);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s ease;
+}
+
+.shilpa-note {
+  transform: rotate(6deg);
+  transition: transform 0.35s var(--ease);
+}
+
+@media (hover: hover) {
+  .shilpa-photo-main:hover {
+    transform: translateY(-6px) rotate(-1deg);
+    box-shadow: 9px 12px 0 var(--ink);
+  }
+  .shilpa-photo-sub:hover {
+    transform: translateY(-6px) rotate(1deg);
+    box-shadow: 8px 11px 0 var(--ink);
+  }
+  .shilpa-note:hover {
+    transform: rotate(2deg) scale(1.04);
+  }
+}
+
+/* ---------- 12. Guntur Origin Ribbon Ticker & Pulsing Dot ---------- */
+@keyframes sharkRibbon {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes sharkPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(79, 24, 145, 0.58);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(79, 24, 145, 0);
+  }
+  to {
+    box-shadow: 0 0 0 0 rgba(79, 24, 145, 0);
+  }
+}
+
+.shark-ribbon__track {
+  display: flex;
+  width: max-content;
+  animation: sharkRibbon 43s linear infinite;
+}
+
+.shark-ribbon:hover .shark-ribbon__track {
+  animation-play-state: paused;
+}
+
+.shark-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand);
+  animation: sharkPulse 2.1s ease-out infinite;
+  flex-shrink: 0;
+}
+
+/* ---------- 13. Academy Chalk Underline & Draw ---------- */
+@keyframes acadChalk {
+  0% {
+    stroke-dashoffset: 260;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.acad-highlight {
+  position: relative;
+  display: inline-block;
+}
+
+.acad-chalkline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 11px;
+  pointer-events: none;
+}
+
+.acad-chalkline path {
+  stroke-dashoffset: 260;
+}
+
+.acad-banner.is-auto .acad-chalkline path {
+  animation: acadChalk 1.15s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+}
+
+/* ---------- 14. Footer Newsletter Error Shake ---------- */
+@keyframes zfShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.zs-ft__news form.is-shaking {
+  animation: zfShake 0.42s ease;
+}
+
+/* ---------- 15. Isolate Social Embeds ---------- */
+.zh-insta {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+

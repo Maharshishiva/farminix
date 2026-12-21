@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { slugifyProduct } from "@/lib/farminix/utils";
+import { useInView } from "@/hooks/useInView";
 import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
 export function FeaturedOffer() {
   const { allProducts, siteConfig } = useStore();
+  const [sectionRef, isInView] = useInView<HTMLElement>({ threshold: 0.2 });
   const offerCfg = siteConfig.featuredOffer;
   const [secondsLeft, setSecondsLeft] = useState(
     siteConfig.offersPage.countdownHours * 3600
@@ -39,7 +41,11 @@ export function FeaturedOffer() {
   const secs = String(secondsLeft % 60).padStart(2, "0");
 
   return (
-    <section className="zh-deal" aria-label="Deal of the day">
+    <section
+      ref={sectionRef}
+      className={`zh-deal zh-reveal-section${isInView ? " is-in" : ""}`}
+      aria-label="Deal of the day"
+    >
       <div className="store-container">
         <div
           className="zdl__card"
@@ -64,7 +70,7 @@ export function FeaturedOffer() {
               alt={product.name}
               width={460}
               height={1024}
-              className="relative z-10 max-h-[230px] sm:max-h-[270px] lg:max-h-[290px] w-auto h-auto object-contain drop-shadow-[0_18px_22px_rgba(20,18,16,0.34)]"
+              className="zdl__pack relative z-10 max-h-[230px] sm:max-h-[270px] lg:max-h-[290px] w-auto h-auto object-contain drop-shadow-[0_18px_22px_rgba(20,18,16,0.34)]"
             />
             <span className="zdl__sticker">
               <strong className="zoff-font-display text-xl leading-none">

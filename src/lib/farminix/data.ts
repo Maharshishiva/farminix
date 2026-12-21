@@ -678,7 +678,7 @@ The Farminix Team`,
     {
       tag: "Transparent Value",
       title: "Direct-to-Home Pricing",
-      desc: "Premium quality at ₹1399 for 26 Kg (₹53.8/Kg) — passing wholesale supply-chain efficiencies straight to your household.",
+      desc: "Premium quality at ₹2,400 for 26 Kg (₹92.3/Kg) — passing wholesale supply-chain efficiencies straight to your household.",
       guarantee: "Honest Value",
     },
   ],
@@ -723,10 +723,10 @@ export const REACH_OUT_PAGE_DATA: {
     {
       id: "manufacturing",
       label: "Manufacturing Unit",
-      name: "PARNIKA RICE INDUSTRIES",
-      address: "Sattenapalli, Palnadu District, Andhra Pradesh – 522403",
-      phone: "+91 9248656999",
-      email: "parnikariceindustries@gmail.com",
+      name: "WALLABBH RICE INDUSTRIES",
+      address: "Sattenapalli, Palanadu Dist., Andhra Pradesh – 522 403",
+      phone: "+91 9866036499",
+      email: "wallabbhriceindustries@gmail.com",
       enabled: true,
     },
     {

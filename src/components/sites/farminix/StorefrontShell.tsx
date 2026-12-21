@@ -7,6 +7,7 @@ import { CartDrawer } from "./CartDrawer";
 import { AuthModal } from "./AuthModal";
 import { SupportModal } from "./SupportModal";
 import { WhatsAppFab } from "./WhatsAppFab";
+import { OpeningSplash } from "./OpeningSplash";
 
 export function StorefrontShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -19,8 +20,9 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="premium-storefront w-full min-h-screen flex flex-col relative">
+      {pathname === "/" && <OpeningSplash />}
       <SiteHeader />
-      <main className="storefront-main flex-1">{children}</main>
+      <main className="storefront-main relative z-[1] isolate flex-1">{children}</main>
       <SiteFooter />
       <CartDrawer />
       <AuthModal />

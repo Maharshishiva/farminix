@@ -19,8 +19,7 @@ import {
 } from "lucide-react";
 import type { OrderItem } from "@/types/farminix";
 import { customerApi } from "@/lib/farminix/customerApi";
-import { CHECKOUT_CONFIG } from "@/lib/farminix/data";
-import { formatInr } from "@/lib/farminix/utils";
+import { computePackPricing, formatInr } from "@/lib/farminix/utils";
 import { FallbackImage } from "./FallbackImage";
 import { useStore } from "./StoreContext";
 
@@ -86,7 +85,8 @@ export function CheckoutView() {
     state: "Andhra Pradesh",
     pincode: "522034",
   });
-  const [paymentMethod, setPaymentMethod] = useState("COD");
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [selectedInstructions, setSelectedInstructions] = useState<string[]>([]);
   const [confirmedOrder, setConfirmedOrder] = useState<OrderItem | null>(null);
   const [orderRequestId, setOrderRequestId] = useState(() =>
     createOrderRequestId()
@@ -111,6 +111,12 @@ export function CheckoutView() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (confirmedOrder) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [confirmedOrder]);
 
   if (confirmedOrder) {
     return (
@@ -235,6 +241,46 @@ export function CheckoutView() {
     );
   }
 
+  const enabledPaymentMethods = (siteConfig.checkoutPayment.paymentMethods || []).filter(
+    (m) => m.enabled
+  );
+  const paymentOptions =
+    enabledPaymentMethods.length > 0
+      ? enabledPaymentMethods
+      : [
+          {
+            id: "cod",
+            name: "Cash on Delivery (COD)",
+            subtitle: "Pay in cash or UPI when your bag arrives",
+            icon: "Banknote",
+            enabled: true,
+          },
+          {
+            id: "online",
+            name: "Instant Online Payment",
+            subtitle: "UPI Apps, Credit/Debit Cards, Net Banking",
+            icon: "ShieldCheck",
+            enabled: true,
+          },
+        ];
+  const activePaymentMethod = paymentOptions.some(
+    (m) => m.id.toLowerCase() === paymentMethod.toLowerCase()
+  )
+    ? paymentMethod
+    : paymentOptions[0].id;
+  const isCodSelected = activePaymentMethod.toLowerCase() === "cod";
+
+  const enabledInstructions = (
+    siteConfig.checkoutPayment.deliveryInstructions || []
+  ).filter((inst) => inst.enabled);
+  const slotWithInstructions =
+    selectedInstructions.length > 0
+      ? `${siteConfig.checkoutPayment.scheduledSlotLabel} (${selectedInstructions.join(", ")})`.slice(
+          0,
+          100
+        )
+      : siteConfig.checkoutPayment.scheduledSlotLabel;
+
   const selectedAddress =
     addresses.find((a) => a.id === selectedAddressId) ||
     addresses.find((a) => a.isDefault) ||
@@ -312,7 +358,7 @@ export function CheckoutView() {
       return;
     }
 
-    if (paymentMethod !== "COD") {
+    if (!isCodSelected) {
       if (!razorpayConfigured) {
         setErrorMsg(
           "Online payments (Razorpay) are not configured on this server yet. Please select Cash on Delivery (COD) or configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET."
@@ -353,7 +399,7 @@ export function CheckoutView() {
             key: rzpOrder.keyId,
             amount: rzpOrder.order.amount,
             currency: rzpOrder.order.currency,
-            name: "Farminix",
+            name: siteConfig.checkoutPayment.razorpayMerchantName || "Farminix",
             description: "Farminix Grocery Order",
             order_id: rzpOrder.order.id,
             prefill: {
@@ -361,7 +407,9 @@ export function CheckoutView() {
               email: user.email,
               contact: selectedAddress.phone,
             },
-            theme: { color: "#4f1891" },
+            theme: {
+              color: siteConfig.checkoutPayment.razorpayThemeColor || "#4f1891",
+            },
             modal: {
               ondismiss: () => reject(new Error("Payment cancelled.")),
             },
@@ -380,7 +428,7 @@ export function CheckoutView() {
                     razorpay_payment_id: response.razorpay_payment_id,
                     razorpay_signature: response.razorpay_signature,
                   },
-                  deliverySlot: CHECKOUT_CONFIG.scheduledSlotLabel,
+                  deliverySlot: slotWithInstructions,
                   expectedAmount: finalTotal,
                 });
                 setConfirmedOrder(confirmed);
@@ -418,7 +466,7 @@ export function CheckoutView() {
         requestId: orderRequestId,
         address: selectedAddress,
         payment: { method: "COD" },
-        deliverySlot: CHECKOUT_CONFIG.scheduledSlotLabel,
+        deliverySlot: slotWithInstructions,
         expectedAmount: finalTotal,
       });
       setConfirmedOrder(order);
@@ -693,6 +741,39 @@ export function CheckoutView() {
                   </span>
                 </div>
               </div>
+              {enabledInstructions.length > 0 && (
+                <div className="mt-4 space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#4a4640]">
+                    Delivery instructions (optional)
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {enabledInstructions.map((inst) => {
+                      const active = selectedInstructions.includes(inst.label);
+                      return (
+                        <button
+                          key={inst.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() =>
+                            setSelectedInstructions((prev) =>
+                              prev.includes(inst.label)
+                                ? prev.filter((item) => item !== inst.label)
+                                : [...prev, inst.label]
+                            )
+                          }
+                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? "border-[#4f1891] bg-[#4f1891] text-[#fff9dc]"
+                              : "border-[#e4dcc9] bg-[#fbf7ee] text-[#141210] hover:border-[#4f1891]"
+                          }`}
+                        >
+                          {inst.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </section>
 
             <section
@@ -714,64 +795,64 @@ export function CheckoutView() {
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-xs text-[#1e8a4c] font-bold">
-                  <ShieldCheck size={15} /> Secured by Razorpay
+                  <ShieldCheck size={15} />{" "}
+                  {razorpayConfigured
+                    ? "Secured by Razorpay"
+                    : "Cash on Delivery available"}
                 </span>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-3" role="radiogroup">
-                {[
-                  {
-                    id: "COD",
-                    title: "Cash on Delivery (COD)",
-                    desc: "Pay in cash or UPI when your bag arrives",
-                    Icon: Banknote,
-                  },
-                  {
-                    id: "UPI",
-                    title: "UPI / QR",
-                    desc: razorpayConfigured
-                      ? "Google Pay, PhonePe, Paytm & more"
-                      : "Requires Razorpay keys in .env",
-                    Icon: Smartphone,
-                  },
-                  {
-                    id: "CARD",
-                    title: "Credit / Debit Card",
-                    desc: razorpayConfigured
-                      ? "Visa, Mastercard, RuPay"
-                      : "Requires Razorpay keys in .env",
-                    Icon: CreditCard,
-                  },
-                  {
-                    id: "NETBANKING",
-                    title: "Net Banking",
-                    desc: razorpayConfigured
-                      ? "HDFC, SBI, ICICI, Axis & more"
-                      : "Requires Razorpay keys in .env",
-                    Icon: Landmark,
-                  },
-                ].map(({ id, title, desc, Icon }) => (
-                  <label
-                    key={id}
-                    className={`p-4 rounded-2xl border-[1.5px] flex items-center gap-3 cursor-pointer ${
-                      paymentMethod === id
-                        ? "border-[#4f1891] bg-[#ffdf23]/25"
-                        : "border-[#141210]/20"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="payment"
-                      checked={paymentMethod === id}
-                      onChange={() => setPaymentMethod(id)}
-                    />
-                    <Icon size={20} className="text-[#4f1891] shrink-0" />
-                    <div className="text-xs">
-                      <strong className="block text-[#141210]">{title}</strong>
-                      <span className="text-[#4a4640]">{desc}</span>
-                    </div>
-                  </label>
-                ))}
+                {paymentOptions.map((method) => {
+                  const key = method.id.toLowerCase();
+                  const isUnavailable = key !== "cod" && !razorpayConfigured;
+                  const Icon =
+                    key === "cod"
+                      ? Banknote
+                      : key === "upi"
+                        ? Smartphone
+                        : key === "card"
+                          ? CreditCard
+                          : key === "netbanking"
+                            ? Landmark
+                            : ShieldCheck;
+                  const subtitle = isUnavailable
+                    ? "Temporarily unavailable — please use Cash on Delivery"
+                    : method.subtitle;
+                  return (
+                    <label
+                      key={method.id}
+                      aria-disabled={isUnavailable || undefined}
+                      className={`p-4 rounded-2xl border-[1.5px] flex items-center gap-3 ${
+                        isUnavailable
+                          ? "border-[#141210]/15 bg-[#f5efe4]/60 opacity-65 cursor-not-allowed"
+                          : activePaymentMethod.toLowerCase() === key
+                            ? "border-[#4f1891] bg-[#ffdf23]/25 cursor-pointer"
+                            : "border-[#141210]/20 cursor-pointer"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="payment"
+                        disabled={isUnavailable}
+                        checked={
+                          !isUnavailable &&
+                          activePaymentMethod.toLowerCase() === key
+                        }
+                        onChange={() => {
+                          if (!isUnavailable) setPaymentMethod(method.id);
+                        }}
+                      />
+                      <Icon size={20} className="text-[#4f1891] shrink-0" />
+                      <div className="text-xs">
+                        <strong className="block text-[#141210]">
+                          {method.name}
+                        </strong>
+                        <span className="text-[#4a4640]">{subtitle}</span>
+                      </div>
+                    </label>
+                  );
+                })}
               </div>
             </section>
           </div>
@@ -781,7 +862,12 @@ export function CheckoutView() {
               Order Summary
             </h2>
             <div className="space-y-3 max-h-64 overflow-y-auto">
-              {cart.map((item) => (
+              {cart.map((item) => {
+                const packPricing = computePackPricing(
+                  item.product,
+                  item.selectedWeight
+                );
+                return (
                 <div
                   key={`${item.product.id}-${item.selectedWeight}`}
                   className="flex items-center gap-3 text-xs"
@@ -802,10 +888,11 @@ export function CheckoutView() {
                     </div>
                   </div>
                   <strong className="text-[#141210]">
-                    {formatInr(item.product.price * item.quantity)}
+                    {formatInr(packPricing.price * item.quantity)}
                   </strong>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="border-t border-dashed border-[#141210]/20 pt-4 space-y-2 text-xs">

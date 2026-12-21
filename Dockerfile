@@ -88,8 +88,9 @@ ENV HOSTNAME="0.0.0.0"
 # Uncomment the following line in case you want to disable telemetry during the run time.
 # ENV NEXT_TELEMETRY_DISABLED=1
 
-# Copy production assets
+# Copy production assets & database schema (for automatic table init on startup)
 COPY --from=builder --chown=node:node /app/public ./public
+COPY --from=builder --chown=node:node /app/database ./database
 
 # Set the correct permission for prerender cache
 RUN mkdir .next

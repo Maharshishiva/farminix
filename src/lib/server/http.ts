@@ -111,11 +111,36 @@ export function getAdminCredentials(): {
 } {
   const envPassword = process.env.ADMIN_PASSWORD?.trim();
   const envSecret = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (process.env.NODE_ENV === "production") {
+    return {
+      password: envPassword || null,
+      sessionSecret: envSecret || null,
+    };
+  }
   return {
     password: envPassword || "Farminix@2026",
     sessionSecret:
       envSecret || "farminix-dev-admin-session-secret-local-only-2026",
   };
+}
+
+const adminLoginAttempts = new Map<string, { count: number; expiresAt: number }>();
+
+export function allowAdminLoginAttempt(ip: string): boolean {
+  const now = Date.now();
+  if (adminLoginAttempts.size > 5000) {
+    for (const [k, v] of adminLoginAttempts) {
+      if (v.expiresAt <= now) adminLoginAttempts.delete(k);
+    }
+  }
+  const prev = adminLoginAttempts.get(ip);
+  const next =
+    prev && prev.expiresAt > now
+      ? prev
+      : { count: 0, expiresAt: now + 600_000 };
+  next.count += 1;
+  adminLoginAttempts.set(ip, next);
+  return next.count <= 10;
 }
 
 export function signAdminToken(expires: string, secret: string): string {

@@ -1,0 +1,263 @@
+import crypto from "node:crypto";
+
+const BASE = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+const results = [];
+
+function record(group, name, pass, detail) {
+  results.push({ group, name, pass, detail });
+  console.log(`${pass ? "PASS" : "FAIL"} | [${group}] ${name} — ${detail}`);
+}
+
+async function req(path, opts = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    Origin: BASE,
+    ...(opts.headers || {}),
+  };
+  if (opts.noOrigin) delete headers.Origin;
+  const res = await fetch(`${BASE}${path}`, { ...opts, headers });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    // non-JSON response
+  }
+  return { status: res.status, headers: res.headers, json, text };
+}
+
+async function main() {
+  const h = await req("/api/health");
+  record(
+    "Health",
+    "GET /api/health returns 200",
+    h.status === 200 && h.json?.status === "ok",
+    `status=${h.status} db=${h.json?.database} rzp=${h.json?.razorpayConfigured}`
+  );
+
+  const home = await fetch(`${BASE}/`);
+  const requiredSecHeaders = [
+    "x-content-type-options",
+    "x-frame-options",
+    "referrer-policy",
+    "content-security-policy",
+    "strict-transport-security",
+    "permissions-policy",
+  ];
+  const missingSec = requiredSecHeaders.filter((k) => !home.headers.get(k));
+  record(
+    "Security",
+    "All required security headers present on GET /",
+    missingSec.length === 0,
+    missingSec.length === 0
+      ? `all ${requiredSecHeaders.length} present`
+      : `missing: ${missingSec.join(", ")}`
+  );
+
+  for (const p of ["/robots.txt", "/sitemap.xml"]) {
+    const r = await fetch(`${BASE}${p}`);
+    record("SEO", `GET ${p} returns 200`, r.status === 200, `status=${r.status}`);
+  }
+
+  const cfgRes = await req("/api/site-config");
+  const cc = cfgRes.headers.get("cache-control") || "";
+  record(
+    "API",
+    "GET /api/site-config returns products & no-store",
+    cfgRes.status === 200 &&
+      Array.isArray(cfgRes.json?.config?.products) &&
+      cc.includes("no-store"),
+    `status=${cfgRes.status} products=${cfgRes.json?.config?.products?.length}`
+  );
+
+  const products = cfgRes.json?.config?.products || [];
+  const rice =
+    products.find(
+      (p) => p.id === "r1" || p.name?.toLowerCase().includes("family choice")
+    ) || products[0];
+
+  for (const [m, p] of [
+    ["POST", "/api/newsletter"],
+    ["POST", "/api/customer-auth"],
+  ]) {
+    const evil = await req(p, {
+      method: m,
+      headers: { Origin: "https://evil.example.com" },
+      body: JSON.stringify({}),
+    });
+    record(
+      "Security",
+      `Cross-origin ${m} ${p} blocked (403)`,
+      evil.status === 403,
+      `status=${evil.status}`
+    );
+  }
+
+  for (const [m, p, body] of [
+    ["GET", "/api/site-config/orders"],
+    ["GET", "/api/site-config/users"],
+    ["GET", "/api/site-config/queries?page=0&trash=0"],
+    ["GET", "/api/newsletter"],
+    ["GET", "/api/careers"],
+    ["PUT", "/api/site-config", { config: { theme: {}, products: [] } }],
+  ]) {
+    const r = await req(p, {
+      method: m,
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    record(
+      "Auth/RBAC",
+      `Unauth ${m} ${p} returns 401`,
+      r.status === 401,
+      `status=${r.status}`
+    );
+  }
+
+  for (const [path, payload] of [
+    [
+      "/api/payment/verify-signature",
+      { razorpay_order_id: "o1", razorpay_payment_id: "p1", razorpay_signature: "bad" },
+    ],
+    ["/api/payment/webhook", { event: "payment.captured" }],
+    ["/api/razorpay-webhook", { event: "payment.captured" }],
+  ]) {
+    const r = await req(path, {
+      method: "POST",
+      headers: { "x-razorpay-signature": "invalid" },
+      body: JSON.stringify(payload),
+    });
+    record(
+      "Payment",
+      `POST ${path} fails closed (400/401/503)`,
+      [400, 401, 503].includes(r.status),
+      `status=${r.status}`
+    );
+  }
+
+  const ts = Date.now();
+  const qaEmail = `qa-${ts}@example.com`;
+  const qaPhone = `98${String(ts).slice(-8)}`;
+  const qaPass = "QaPass!2026";
+
+  const reg = await req("/api/customer-auth", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "register",
+      name: "QA Smoke",
+      email: qaEmail,
+      phone: qaPhone,
+      password: qaPass,
+    }),
+  });
+  const cookieHeader = (reg.headers.get("set-cookie") || "").split(";")[0];
+  record(
+    "Customer Auth",
+    "Register customer + HttpOnly session cookie",
+    [200, 201].includes(reg.status) && Boolean(cookieHeader),
+    `status=${reg.status}`
+  );
+
+  if (rice) {
+    const badWeight = await req("/api/site-config/orders", {
+      method: "POST",
+      headers: { Cookie: cookieHeader },
+      body: JSON.stringify({
+        requestId: crypto.randomUUID(),
+        items: [{ productId: rice.id, quantity: 1, selectedWeight: "250 g" }],
+        address: {
+          name: "QA Smoke",
+          phone: qaPhone,
+          street: "123 QA Lane",
+          city: "Guntur",
+          state: "Andhra Pradesh",
+          pincode: "522034",
+        },
+        payment: { method: "COD" },
+        expectedAmount: 1,
+      }),
+    });
+    const allowedHas250 = [rice.weight, ...(rice.weightOptions || [])].includes("250 g");
+    record(
+      "Orders",
+      "Spoofed pack weight rejected (400)",
+      allowedHas250 || badWeight.status === 400,
+      `status=${badWeight.status}`
+    );
+  }
+
+  const enqId = crypto.randomUUID();
+  const enqBody = {
+    requestId: enqId,
+    source: "enquiry",
+    name: "QA Smoke",
+    mobile: "9876543210",
+    email: qaEmail,
+    kind: "query",
+    message: "Automated smoke test enquiry.",
+  };
+  const enq1 = await req("/api/site-config/queries", {
+    method: "POST",
+    body: JSON.stringify(enqBody),
+  });
+  const enq2 = await req("/api/site-config/queries", {
+    method: "POST",
+    body: JSON.stringify(enqBody),
+  });
+  record(
+    "Enquiries",
+    "UUID enquiry create + idempotent replay",
+    [200, 201].includes(enq1.status) && enq1.json?.id === enq2.json?.id,
+    `s1=${enq1.status} s2=${enq2.status}`
+  );
+
+  const news1 = await req("/api/newsletter", {
+    method: "POST",
+    body: JSON.stringify({
+      contact: `qa-${ts}@example.com`,
+      channel: "email",
+      source: "footer",
+    }),
+  });
+  record(
+    "Newsletter",
+    "Valid email subscription succeeds",
+    [200, 201].includes(news1.status),
+    `status=${news1.status}`
+  );
+
+  const car1 = await req("/api/careers", {
+    method: "POST",
+    body: JSON.stringify({
+      requestId: crypto.randomUUID(),
+      fullName: "QA Candidate",
+      email: `cand-${ts}@example.com`,
+      phone: "9876543210",
+      role: "Sales Executive",
+      address: "Gorantla, Guntur 522034",
+    }),
+  });
+  record(
+    "Careers",
+    "Valid career application succeeds",
+    car1.status === 201 && Boolean(car1.json?.id),
+    `status=${car1.status}`
+  );
+
+  const nf = await fetch(`${BASE}/does-not-exist-smoke-check`);
+  record("Routing", "Unknown route returns HTTP 404", nf.status === 404, `status=${nf.status}`);
+
+  await req("/api/customer-auth", {
+    method: "POST",
+    headers: { Cookie: cookieHeader },
+    body: JSON.stringify({ action: "logout" }),
+  });
+
+  const failed = results.filter((r) => !r.pass);
+  console.log(`\nSUMMARY: ${results.length - failed.length}/${results.length} passed.`);
+  if (failed.length > 0) process.exit(1);
+}
+
+main().catch((err) => {
+  console.error("SMOKE TEST ERROR:", err);
+  process.exit(1);
+});
