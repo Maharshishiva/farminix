@@ -31,7 +31,22 @@ export async function POST(req: Request) {
     );
   }
 
+  const contentLength = Number(req.headers.get("content-length") || "0");
+  if (Number.isFinite(contentLength) && contentLength > 262_144) {
+    await req.body?.cancel().catch(() => {});
+    return jsonNoStore(
+      { error: "Webhook payload too large." },
+      { status: 413 }
+    );
+  }
+
   const rawBody = await req.text();
+  if (rawBody.length > 262_144) {
+    return jsonNoStore(
+      { error: "Webhook payload too large." },
+      { status: 413 }
+    );
+  }
   const signature = req.headers.get("x-razorpay-signature")?.trim() || "";
   if (!signature) {
     return jsonNoStore(

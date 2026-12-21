@@ -38,7 +38,6 @@ import {
   type SiteConfigState,
 } from "@/lib/farminix/siteConfigTypes";
 import type { OrderItem, OrderStatus, SupportRequest } from "@/types/farminix";
-import { useStore } from "./StoreContext";
 import { AdminAuthScreen } from "./admin/AdminAuthScreen";
 import { DashboardTab, type AdminPageId } from "./admin/DashboardTab";
 import { OrdersTab } from "./admin/OrdersTab";
@@ -103,7 +102,6 @@ const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
 ];
 
 export function AdminView() {
-  const { refreshSiteConfig } = useStore();
   const searchRef = useRef<HTMLInputElement>(null);
 
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -138,6 +136,7 @@ export function AdminView() {
     totalOrders: 0,
   });
   const [enquiries, setEnquiries] = useState<SupportRequest[]>([]);
+  const [enquiriesTotal, setEnquiriesTotal] = useState(0);
   const [razorpayConfigured, setRazorpayConfigured] = useState(false);
   const [loading, setLoading] = useState(false);
   const [syncError, setSyncError] = useState("");
@@ -152,8 +151,10 @@ export function AdminView() {
   }, []);
 
   const fetchAllAdminData = useCallback(async (syncDraftIfClean: boolean) => {
-    const [cfgRes, ordRes, usrRes, enqRes, healthRes] = await Promise.all([
-      customerApi<{ config: Partial<SiteConfigState> }>("/api/site-config"),
+    const [cfgRes, ordRes, usrRes, enqRes] = await Promise.all([
+      customerApi<{ config: Partial<SiteConfigState> }>("/api/site-config", {
+        cache: "no-cache",
+      }),
       customerApi<{ orders: OrderItem[] }>("/api/site-config/orders"),
       customerApi<{
         users: AdminUserRow[];
@@ -161,10 +162,9 @@ export function AdminView() {
         usersWithOrders: number;
         totalOrders: number;
       }>("/api/site-config/users"),
-      customerApi<{ enquiries: SupportRequest[] }>(
+      customerApi<{ enquiries: SupportRequest[]; total?: number }>(
         "/api/site-config/queries?page=0&trash=0"
       ),
-      customerApi<{ razorpayConfigured: boolean }>("/api/health"),
     ]);
 
     const merged = mergeSiteConfig(cfgRes.config);
@@ -180,10 +180,27 @@ export function AdminView() {
       totalOrders: usrRes.totalOrders || 0,
     });
     setEnquiries(enqRes.enquiries || []);
-    setRazorpayConfigured(Boolean(healthRes.razorpayConfigured));
+    setEnquiriesTotal(
+      typeof enqRes.total === "number"
+        ? enqRes.total
+        : (enqRes.enquiries || []).length
+    );
     setLastUpdated(new Date());
     setSyncError("");
   }, []);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    let active = true;
+    customerApi<{ razorpayConfigured: boolean }>("/api/health")
+      .then((res) => {
+        if (active) setRazorpayConfigured(Boolean(res.razorpayConfigured));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [authenticated]);
 
   const manualRefresh = useCallback(async () => {
     setLoading(true);
@@ -258,6 +275,7 @@ export function AdminView() {
     setOrders([]);
     setUsers([]);
     setEnquiries([]);
+    setEnquiriesTotal(0);
     setHasChanges(false);
   };
 
@@ -285,7 +303,6 @@ export function AdminView() {
       setDraftConfig(saved);
       setHasChanges(false);
       setSaveSuccess(true);
-      await refreshSiteConfig();
     } catch (err) {
       setSaveError(
         err instanceof Error ? err.message : "Failed to save store changes."
@@ -305,11 +322,21 @@ export function AdminView() {
     orderId: string,
     status: OrderStatus
   ) => {
-    await customerApi("/api/site-config/orders", {
-      method: "PATCH",
-      body: JSON.stringify({ id: orderId, status }),
-    });
-    await fetchAllAdminData(!hasChanges);
+    const res = await customerApi<{ order?: OrderItem }>(
+      "/api/site-config/orders",
+      {
+        method: "PATCH",
+        body: JSON.stringify({ id: orderId, status }),
+      }
+    );
+    if (res.order) {
+      setOrders((prev) =>
+        prev.map((o) => (o.id === orderId ? res.order! : o))
+      );
+      setLastUpdated(new Date());
+    } else {
+      await fetchAllAdminData(!hasChanges);
+    }
   };
 
   const go = (
@@ -499,6 +526,8 @@ export function AdminView() {
         return (
           <EnquiriesTab
             config={draftConfig}
+            initialEnquiries={enquiries}
+            initialTotal={enquiriesTotal}
             onConfigChange={updateDraft}
             onPublish={publishDraft}
             isSaving={isSaving}

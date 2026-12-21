@@ -35,18 +35,19 @@ const adminUserStore = {
         name: string;
         email: string;
         phone: string;
-        password_hash: string;
         role: string;
         saved_addresses?: string | null;
         reward_points?: number;
         wallet_balance?: number;
         created_at?: string | Date;
-      }>("SELECT * FROM users WHERE role = $1 ORDER BY created_at DESC", [
-        "CUSTOMER",
-      ]);
+      }>(
+        "SELECT id, name, email, phone, role, saved_addresses, reward_points, wallet_balance, created_at FROM users WHERE role = $1 ORDER BY created_at DESC",
+        ["CUSTOMER"]
+      );
       return res.rows.map((r) =>
         mapCustomerRow({
           ...r,
+          password_hash: "",
           saved_addresses: r.saved_addresses ?? undefined,
         })
       );
@@ -64,17 +65,20 @@ const adminUserStore = {
         name: string;
         email: string;
         phone: string;
-        password_hash: string;
         role: string;
         saved_addresses?: string | null;
         reward_points?: number;
         wallet_balance?: number;
         created_at?: string | Date;
-      }>("SELECT * FROM users WHERE id = $1", [id]);
+      }>(
+        "SELECT id, name, email, phone, role, saved_addresses, reward_points, wallet_balance, created_at FROM users WHERE id = $1",
+        [id]
+      );
       const row = res.rows[0];
       return row && row.role === "CUSTOMER"
         ? mapCustomerRow({
             ...row,
+            password_hash: "",
             saved_addresses: row.saved_addresses ?? undefined,
           })
         : null;

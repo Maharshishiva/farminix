@@ -8,6 +8,7 @@ import {
 } from "./customer-order-view";
 import {
   ensureDb,
+  getInventoryRevision,
   getSiteConfigEntry,
   parseSiteConfigValue,
   pgQuery,
@@ -262,11 +263,10 @@ export async function findOrderByRequestId(
 
 export async function listAllOrdersAdmin(): Promise<{
   orders: CustomerOrderView[];
-  products: Product[];
   inventoryRevision: number;
 }> {
   const { usePostgres, fallback } = await ensureDb();
-  const { config, inventoryRevision } = await getSiteConfigEntry();
+  const inventoryRevision = await getInventoryRevision();
 
   if (usePostgres) {
     const res = await pgQuery<RawOrderRow>(
@@ -274,7 +274,6 @@ export async function listAllOrdersAdmin(): Promise<{
     );
     return {
       orders: res.rows.map(sqlCustomerOrder),
-      products: config.products || [],
       inventoryRevision,
     };
   }
@@ -283,7 +282,7 @@ export async function listAllOrdersAdmin(): Promise<{
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
     .slice(0, 500)
     .map(sqlCustomerOrder);
-  return { orders: list, products: config.products || [], inventoryRevision };
+  return { orders: list, inventoryRevision };
 }
 
 export async function updateOrderStatusAdmin(

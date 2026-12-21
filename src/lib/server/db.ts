@@ -362,6 +362,19 @@ export function parseSiteConfigValue(raw: unknown): SiteConfigDocument {
   return raw as SiteConfigDocument;
 }
 
+export async function getInventoryRevision(): Promise<number> {
+  const { usePostgres, fallback } = await ensureDb();
+  if (usePostgres) {
+    const res = await pgQuery<{ inventory_revision: number }>(
+      "SELECT inventory_revision FROM site_config WHERE key = $1",
+      [SITE_CONFIG_KEY]
+    );
+    return Number(res.rows[0]?.inventory_revision || 0);
+  }
+  const current = fallback.siteConfig.get(SITE_CONFIG_KEY);
+  return current ? current.inventoryRevision : 0;
+}
+
 export async function getSiteConfigEntry(): Promise<{
   config: SiteConfigDocument;
   inventoryRevision: number;

@@ -13,12 +13,13 @@ export async function customerApi<T>(
   url: string,
   options: RequestInit = {}
 ): Promise<T> {
+  const hasBody = options.body !== undefined;
   const response = await fetch(url, {
     ...options,
     credentials: "same-origin",
-    cache: "no-store",
+    cache: options.cache ?? "no-store",
     headers: {
-      "Content-Type": "application/json",
+      ...(hasBody ? { "Content-Type": "application/json" } : {}),
       ...options.headers,
     },
   });

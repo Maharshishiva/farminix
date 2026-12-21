@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ExternalLink,
@@ -17,6 +17,8 @@ import { getStatusTone } from "./adminUtils";
 
 interface EnquiriesTabProps {
   config: SiteConfigState;
+  initialEnquiries?: SupportRequest[];
+  initialTotal?: number;
   onConfigChange: (next: Partial<SiteConfigState>) => void;
   onPublish: () => Promise<void>;
   isSaving: boolean;
@@ -25,6 +27,8 @@ interface EnquiriesTabProps {
 
 export function EnquiriesTab({
   config,
+  initialEnquiries,
+  initialTotal,
   onConfigChange,
   onPublish,
   isSaving,
@@ -33,8 +37,13 @@ export function EnquiriesTab({
   const PAGE_SIZE = 25;
   const [subTab, setSubTab] = useState<"inbox" | "trash" | "page">("inbox");
   const [page, setPage] = useState(0);
-  const [rows, setRows] = useState<SupportRequest[]>([]);
-  const [total, setTotal] = useState(0);
+  const [rows, setRows] = useState<SupportRequest[]>(
+    () => initialEnquiries ?? []
+  );
+  const [total, setTotal] = useState(
+    () => initialTotal ?? initialEnquiries?.length ?? 0
+  );
+  const skipInitialFetchRef = useRef(initialEnquiries !== undefined);
   const [loading, setLoading] = useState(false);
   const [savingId, setSavingId] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -62,6 +71,10 @@ export function EnquiriesTab({
 
   useEffect(() => {
     if (subTab === "page") return;
+    if (subTab === "inbox" && page === 0 && skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     let active = true;
     customerApi<{ enquiries: SupportRequest[]; total: number }>(
       `/api/site-config/queries?page=${page}&trash=${subTab === "trash" ? "1" : "0"}`

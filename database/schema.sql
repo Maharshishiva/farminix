@@ -218,6 +218,7 @@ CREATE INDEX IF NOT EXISTS idx_orders_customer_phone ON orders(customer_phone);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_orders_request_id ON orders(request_id);
+CREATE INDEX IF NOT EXISTS idx_orders_rzp_order_id ON orders ((payment_details->>'razorpay_order_id'));
 CREATE INDEX IF NOT EXISTS idx_enquiries_status ON customer_enquiries(status);
 CREATE INDEX IF NOT EXISTS idx_enquiries_deleted_at ON customer_enquiries(deleted_at);
 CREATE INDEX IF NOT EXISTS idx_enquiries_created_at ON customer_enquiries(created_at DESC);

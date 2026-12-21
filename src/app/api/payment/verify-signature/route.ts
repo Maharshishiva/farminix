@@ -1,5 +1,8 @@
 import crypto from "node:crypto";
+import { authenticatedCustomer } from "@/lib/server/customer-auth";
 import {
+  allowRateLimit,
+  clientIpFromRequest,
   isSameOriginRequest,
   jsonNoStore,
   parseJsonBody,
@@ -12,6 +15,23 @@ export async function POST(req: Request) {
     return jsonNoStore(
       { success: false, error: "Please use the Farminix website to verify payments." },
       { status: 403 }
+    );
+  }
+
+  const customer = await authenticatedCustomer(req);
+  if (!customer) {
+    return jsonNoStore(
+      { success: false, code: "LOGIN_REQUIRED", error: "Please log in to verify payment." },
+      { status: 401 }
+    );
+  }
+
+  if (
+    !allowRateLimit("rzp-verify-sig", `${clientIpFromRequest(req)}:${customer.id}`, 20, 600_000)
+  ) {
+    return jsonNoStore(
+      { success: false, error: "Too many verification attempts. Please try again later." },
+      { status: 429 }
     );
   }
 

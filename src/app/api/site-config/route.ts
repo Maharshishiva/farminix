@@ -36,7 +36,10 @@ export async function GET(req: Request) {
       .slice(0, 16);
     const etag = `W/"r${inventoryRevision}-${hash}"`;
     const ifNoneMatch = req.headers.get("if-none-match");
-    if (ifNoneMatch === etag) {
+    if (
+      ifNoneMatch &&
+      ifNoneMatch.split(",").some((tag) => tag.trim() === etag)
+    ) {
       return new NextResponse(null, {
         status: 304,
         headers: {
