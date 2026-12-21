@@ -8,6 +8,7 @@ import { AuthModal } from "./AuthModal";
 import { SupportModal } from "./SupportModal";
 import { WhatsAppFab } from "./WhatsAppFab";
 import { OpeningSplash } from "./OpeningSplash";
+import { SecurityGuard } from "./SecurityGuard";
 
 export function StorefrontShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -15,11 +16,17 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
     pathname === "/admin" || pathname.startsWith("/admin/");
 
   if (isAdminRoute) {
-    return <main className="min-h-screen w-full">{children}</main>;
+    return (
+      <>
+        <SecurityGuard />
+        <main className="min-h-screen w-full">{children}</main>
+      </>
+    );
   }
 
   return (
     <div className="premium-storefront w-full min-h-screen flex flex-col relative">
+      <SecurityGuard />
       {pathname === "/" && <OpeningSplash />}
       <SiteHeader />
       <main className="storefront-main relative z-[1] isolate flex-1">{children}</main>

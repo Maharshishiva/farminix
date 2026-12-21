@@ -43,15 +43,25 @@ async function main() {
     "content-security-policy",
     "strict-transport-security",
     "permissions-policy",
+    "cross-origin-opener-policy",
+    "cross-origin-resource-policy",
+    "x-dns-prefetch-control",
   ];
   const missingSec = requiredSecHeaders.filter((k) => !home.headers.get(k));
+  const poweredBy = home.headers.get("x-powered-by");
   record(
     "Security",
-    "All required security headers present on GET /",
-    missingSec.length === 0,
-    missingSec.length === 0
-      ? `all ${requiredSecHeaders.length} present`
-      : `missing: ${missingSec.join(", ")}`
+    "All required security headers present on GET / & X-Powered-By hidden",
+    missingSec.length === 0 && !poweredBy,
+    missingSec.length === 0 && !poweredBy
+      ? `all ${requiredSecHeaders.length} present, x-powered-by hidden`
+      : `missing=[${missingSec.join(", ")}] x-powered-by=${poweredBy}`
+  );
+  record(
+    "Security",
+    "API responses set X-Robots-Tag noindex",
+    (h.headers.get("x-robots-tag") || "").includes("noindex"),
+    `x-robots-tag="${h.headers.get("x-robots-tag") || ""}"`
   );
 
   for (const p of ["/robots.txt", "/sitemap.xml"]) {
@@ -92,6 +102,31 @@ async function main() {
       `status=${evil.status}`
     );
   }
+
+  const fetchSiteEvil = await req("/api/newsletter", {
+    method: "POST",
+    noOrigin: true,
+    headers: { "Sec-Fetch-Site": "cross-site" },
+    body: JSON.stringify({ contact: "evil@example.com", channel: "email", source: "footer" }),
+  });
+  record(
+    "Security",
+    "Sec-Fetch-Site cross-site POST /api/newsletter blocked (403)",
+    fetchSiteEvil.status === 403,
+    `status=${fetchSiteEvil.status}`
+  );
+
+  const oversized = await req("/api/newsletter", {
+    method: "POST",
+    headers: { Connection: "close" },
+    body: JSON.stringify({ contact: "a@b.com", channel: "email", pad: "x".repeat(300_000) }),
+  });
+  record(
+    "Security",
+    "Oversized JSON body (>256KB) rejected (400)",
+    oversized.status === 400,
+    `status=${oversized.status}`
+  );
 
   for (const [m, p, body] of [
     ["GET", "/api/site-config/orders"],

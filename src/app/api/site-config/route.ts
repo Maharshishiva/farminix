@@ -60,7 +60,7 @@ export async function POST(req: Request) {
       { status: 503 }
     );
   }
-  const body = await parseJsonBody(req);
+  const body = await parseJsonBody(req, 4_000);
   const email = String(body?.email || "")
     .trim()
     .toLowerCase();
@@ -116,7 +116,7 @@ export async function PUT(req: Request) {
     );
   }
 
-  const body = await parseJsonBody(req);
+  const body = await parseJsonBody(req, 2_000_000);
   const incomingConfig = body?.config as SiteConfigDocument | undefined;
   if (
     !incomingConfig ||

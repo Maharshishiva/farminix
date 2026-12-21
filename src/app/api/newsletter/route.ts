@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import { ensureDb, pgQuery, type StoredNewsletterRow } from "@/lib/server/db";
 import {
+  allowRateLimit,
+  clientIpFromRequest,
   isSameOriginRequest,
   jsonNoStore,
   parseJsonBody,
@@ -71,6 +73,12 @@ export async function POST(req: Request) {
     return jsonNoStore(
       { error: "Please subscribe from the Farminix website." },
       { status: 403 }
+    );
+  }
+  if (!allowRateLimit("newsletter", clientIpFromRequest(req), 15, 600_000)) {
+    return jsonNoStore(
+      { error: "Too many subscription requests. Please try again later." },
+      { status: 429 }
     );
   }
 

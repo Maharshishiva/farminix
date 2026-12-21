@@ -9,6 +9,8 @@ import {
   type StoredEnquiryRow,
 } from "./db";
 import {
+  allowRateLimit,
+  clientIpFromRequest,
   isSameOriginRequest,
   jsonNoStore,
   parseJsonBody,
@@ -285,6 +287,12 @@ export async function handleEnquiriesRequest(req: Request) {
 
   try {
     if (req.method === "POST") {
+      if (!allowRateLimit("enquiries", clientIpFromRequest(req), 15, 600_000)) {
+        return jsonNoStore(
+          { error: "Too many messages submitted. Please wait a few minutes and try again." },
+          { status: 429 }
+        );
+      }
       const body = await parseJsonBody(req);
       if (!body || JSON.stringify(body).length > 20000) {
         return jsonNoStore({ error: "Message is too long." }, { status: 400 });

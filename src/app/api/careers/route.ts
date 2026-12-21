@@ -5,6 +5,8 @@ import {
   type StoredCareerApplicationRow,
 } from "@/lib/server/db";
 import {
+  allowRateLimit,
+  clientIpFromRequest,
   isSameOriginRequest,
   jsonNoStore,
   parseJsonBody,
@@ -61,6 +63,12 @@ export async function POST(req: Request) {
     return jsonNoStore(
       { error: "Please apply through the Farminix website." },
       { status: 403 }
+    );
+  }
+  if (!allowRateLimit("careers", clientIpFromRequest(req), 10, 600_000)) {
+    return jsonNoStore(
+      { error: "Too many applications submitted. Please wait and try again." },
+      { status: 429 }
     );
   }
 

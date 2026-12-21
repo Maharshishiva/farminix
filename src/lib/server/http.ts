@@ -64,6 +64,8 @@ export function buildCookieHeader(
 }
 
 export function isSameOriginRequest(req: Request): boolean {
+  const fetchSite = req.headers.get("sec-fetch-site")?.toLowerCase();
+  if (fetchSite === "cross-site") return false;
   const originHeader = req.headers.get("origin");
   if (!originHeader) return true;
   try {
@@ -124,23 +126,33 @@ export function getAdminCredentials(): {
   };
 }
 
-const adminLoginAttempts = new Map<string, { count: number; expiresAt: number }>();
+const rateLimitBuckets = new Map<string, { count: number; expiresAt: number }>();
 
-export function allowAdminLoginAttempt(ip: string): boolean {
+export function allowRateLimit(
+  bucket: string,
+  ip: string,
+  maxRequests: number,
+  windowMs: number
+): boolean {
   const now = Date.now();
-  if (adminLoginAttempts.size > 5000) {
-    for (const [k, v] of adminLoginAttempts) {
-      if (v.expiresAt <= now) adminLoginAttempts.delete(k);
+  if (rateLimitBuckets.size > 5000) {
+    for (const [k, v] of rateLimitBuckets) {
+      if (v.expiresAt <= now) rateLimitBuckets.delete(k);
     }
   }
-  const prev = adminLoginAttempts.get(ip);
+  const key = `${bucket}:${ip}`;
+  const prev = rateLimitBuckets.get(key);
   const next =
     prev && prev.expiresAt > now
       ? prev
-      : { count: 0, expiresAt: now + 600_000 };
+      : { count: 0, expiresAt: now + windowMs };
   next.count += 1;
-  adminLoginAttempts.set(ip, next);
-  return next.count <= 10;
+  rateLimitBuckets.set(key, next);
+  return next.count <= maxRequests;
+}
+
+export function allowAdminLoginAttempt(ip: string): boolean {
+  return allowRateLimit("admin-login", ip, 10, 600_000);
 }
 
 export function signAdminToken(expires: string, secret: string): string {
@@ -160,10 +172,17 @@ export function verifyAdminSession(req: Request): boolean {
 }
 
 export async function parseJsonBody(
-  req: Request
+  req: Request,
+  maxBytes = 256_000
 ): Promise<Record<string, unknown> | null> {
   try {
+    const contentLength = Number(req.headers.get("content-length") || 0);
+    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+      await req.body?.cancel().catch(() => {});
+      return null;
+    }
     const text = await req.text();
+    if (text.length > maxBytes) return null;
     if (!text) return {};
     const parsed = JSON.parse(text);
     return parsed && typeof parsed === "object" && !Array.isArray(parsed)
