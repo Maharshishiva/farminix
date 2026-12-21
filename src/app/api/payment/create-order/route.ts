@@ -1,7 +1,13 @@
 import type { DeliveryAddress } from "@/types/farminix";
 import { authenticatedCustomer, customerStore } from "@/lib/server/customer-auth";
 import { getSiteConfigEntry } from "@/lib/server/db";
-import { isSameOriginRequest, jsonNoStore, parseJsonBody } from "@/lib/server/http";
+import {
+  allowRateLimit,
+  clientIpFromRequest,
+  isSameOriginRequest,
+  jsonNoStore,
+  parseJsonBody,
+} from "@/lib/server/http";
 import { validateCartPricing, type CartOrderLineInput } from "@/lib/server/orders";
 import { createRazorpayClient, getRazorpayConfig } from "@/lib/server/razorpay";
 
@@ -20,6 +26,15 @@ export async function POST(req: Request) {
         error: "Please log in before placing an order.",
       },
       { status: 401 }
+    );
+  }
+
+  if (
+    !allowRateLimit("rzp-create-order", `${clientIpFromRequest(req)}:${customer.id}`, 15, 600_000)
+  ) {
+    return jsonNoStore(
+      { error: "Too many payment attempts. Please wait a few minutes and try again." },
+      { status: 429 }
     );
   }
 
@@ -101,10 +116,13 @@ export async function POST(req: Request) {
       }
     }
 
+    const safeReceipt = (receipt || `farminix_${Date.now()}`)
+      .replace(/[^\w-]/g, "")
+      .slice(0, 40);
     const order = await client.orders.create({
       amount: validatedPaise,
       currency: "INR",
-      receipt: (receipt || `farminix_${Date.now()}`).slice(0, 40),
+      receipt: safeReceipt || `farminix_${Date.now()}`,
       notes: { ...sanitizedNotes, customer_id: customer.id },
     });
 

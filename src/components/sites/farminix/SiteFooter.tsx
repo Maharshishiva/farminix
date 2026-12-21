@@ -48,8 +48,9 @@ export function SiteFooter() {
       router.push(url);
       return;
     }
-    if (url && url !== "#") {
-      window.open(url, "_blank", "noopener,noreferrer");
+    const safeUrl = normalizeSafeSocialHref(url);
+    if (safeUrl) {
+      window.open(safeUrl, "_blank", "noopener,noreferrer");
     }
   };
 

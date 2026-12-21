@@ -8,7 +8,11 @@ export async function GET() {
   return jsonNoStore({
     status: "ok",
     timestamp: new Date().toISOString(),
-    database: usingPg ? "PostgreSQL (Connected)" : "Fallback Store (Active)",
+    database: usingPg
+      ? "connected"
+      : process.env.NODE_ENV === "production"
+        ? "degraded"
+        : "fallback",
     razorpayConfigured: rzp.isConfigured,
   });
 }

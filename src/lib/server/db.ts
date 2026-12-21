@@ -251,7 +251,10 @@ async function initDatabase(state: DbGlobalState): Promise<boolean> {
             databaseUrl.includes("sslmode=require") ||
             databaseUrl.includes("supabase") ||
             databaseUrl.includes("neon")
-              ? { rejectUnauthorized: false }
+              ? {
+                  rejectUnauthorized:
+                    process.env.PG_SSL_REJECT_UNAUTHORIZED !== "false",
+                }
               : false,
           max: 15,
           idleTimeoutMillis: 30000,

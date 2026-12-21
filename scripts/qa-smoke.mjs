@@ -39,6 +39,7 @@ async function main() {
   const requiredSecHeaders = [
     "x-content-type-options",
     "x-frame-options",
+    "x-xss-protection",
     "referrer-policy",
     "content-security-policy",
     "strict-transport-security",
@@ -278,8 +279,109 @@ async function main() {
     `status=${car1.status}`
   );
 
+  const homeHtml = await home.text();
+  record(
+    "Frontend",
+    "View Page Source contains no private secrets/keys",
+    !/ADMIN_PASSWORD|ADMIN_SESSION_SECRET|RAZORPAY_KEY_SECRET|DATABASE_URL|password_hash|scrypt:/i.test(homeHtml),
+    `htmlBytes=${homeHtml.length}`
+  );
+
+  const mapProbe = await fetch(`${BASE}/_next/static/chunks/main.js.map`);
+  record(
+    "Source Maps",
+    "Source map probe returns 404 (not exposed)",
+    mapProbe.status === 404,
+    `status=${mapProbe.status}`
+  );
+
+  const badAdminLogout = await req("/api/site-config", {
+    method: "DELETE",
+    headers: { Origin: "https://evil.example.com" },
+  });
+  record(
+    "Security",
+    "Cross-origin admin logout blocked (403)",
+    badAdminLogout.status === 403,
+    `status=${badAdminLogout.status}`
+  );
+
   const nf = await fetch(`${BASE}/does-not-exist-smoke-check`);
   record("Routing", "Unknown route returns HTTP 404", nf.status === 404, `status=${nf.status}`);
+
+  // Cross-account IDOR isolation test (User B must not see User A's orders or enquiries)
+  const tsB = ts + 1;
+  const regB = await req("/api/customer-auth", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "register",
+      name: "QA User B",
+      email: `qa-b-${tsB}@example.com`,
+      phone: `97${String(tsB).slice(-8)}`,
+      password: qaPass,
+    }),
+  });
+  const cookieB = (regB.headers.get("set-cookie") || "").split(";")[0];
+  const cfgSnap = cfgRes.json?.config;
+  const thresh = Number(cfgSnap?.cart?.freeDeliveryThreshold ?? 500);
+  let orderAId = "";
+  if (rice) {
+    const dFee = rice.price >= thresh ? 0 : Number(cfgSnap?.cart?.deliveryFee ?? 40);
+    const hFee = Number(cfgSnap?.cart?.handlingFee ?? 0);
+    const ordA = await req("/api/site-config/orders", {
+      method: "POST",
+      headers: { Cookie: cookieHeader },
+      body: JSON.stringify({
+        requestId: crypto.randomUUID(),
+        items: [{ productId: rice.id, quantity: 1, selectedWeight: rice.weight }],
+        address: {
+          name: "QA Smoke A",
+          phone: qaPhone,
+          street: "123 QA Lane",
+          city: "Guntur",
+          state: "Andhra Pradesh",
+          pincode: "522034",
+        },
+        payment: { method: "COD" },
+        expectedAmount: rice.price + dFee + hFee,
+      }),
+    });
+    orderAId = ordA.json?.order?.id || "";
+    const ordersB = await req("/api/customer-orders", { headers: { Cookie: cookieB } });
+    const leakedOrder = (ordersB.json?.orders || []).some((o) => o.id === orderAId);
+    record(
+      "IDOR/Isolation",
+      "User B cannot view User A's orders",
+      ordersB.status === 200 && !leakedOrder && Boolean(orderAId),
+      `orderA=${orderAId} leakedToB=${leakedOrder}`
+    );
+
+    const hijackEnq = await req("/api/site-config/queries", {
+      method: "POST",
+      headers: { Cookie: cookieB },
+      body: JSON.stringify({
+        requestId: crypto.randomUUID(),
+        source: "support",
+        name: "QA User B",
+        mobile: `97${String(tsB).slice(-8)}`,
+        kind: "complaint",
+        orderId: orderAId,
+        message: "Attempting to link User A order.",
+      }),
+    });
+    record(
+      "IDOR/Isolation",
+      "User B cannot attach support ticket to User A's order (400)",
+      hijackEnq.status === 400,
+      `status=${hijackEnq.status}`
+    );
+  }
+
+  await req("/api/customer-auth", {
+    method: "POST",
+    headers: { Cookie: cookieB },
+    body: JSON.stringify({ action: "logout" }),
+  });
 
   await req("/api/customer-auth", {
     method: "POST",

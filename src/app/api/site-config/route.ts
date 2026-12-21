@@ -68,12 +68,14 @@ export async function POST(req: Request) {
 
   const validEmails = ["admin", "admin@farminix.com", "admin@farminix.in"];
   if (!validEmails.includes(email) || !safeEqual(password, adminPassword)) {
+    console.warn("[AUDIT] admin_login_failed");
     return jsonNoStore(
       { error: "Invalid admin credentials." },
       { status: 401 }
     );
   }
 
+  console.info("[AUDIT] admin_login_success");
   const expires = String(Date.now() + ADMIN_SESSION_MS);
   const cookieValue = `${expires}.${signAdminToken(expires, sessionSecret)}`;
   return jsonNoStore(
@@ -92,6 +94,12 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return jsonNoStore(
+      { error: "Please use the Farminix admin website to sign out." },
+      { status: 403 }
+    );
+  }
   return jsonNoStore(
     { authenticated: false },
     {
@@ -158,6 +166,9 @@ export async function PUT(req: Request) {
     const saved = await saveSiteConfigDocument({
       ...incomingConfig,
       inventoryRevision: current.inventoryRevision,
+    });
+    console.info("[AUDIT] site_config_updated", {
+      inventoryRevision: saved.inventoryRevision,
     });
     return jsonNoStore({ config: saved });
   } catch (err) {

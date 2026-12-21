@@ -18,6 +18,8 @@ import {
 } from "./db";
 import { checkDelivery, validDeliveryLocation } from "./delivery-policy";
 import {
+  allowRateLimit,
+  clientIpFromRequest,
   isSameOriginRequest,
   jsonNoStore,
   parseJsonBody,
@@ -355,6 +357,7 @@ export async function handleOrdersRoute(req: Request) {
       if (!updated) {
         return jsonNoStore({ error: "Order not found." }, { status: 404 });
       }
+      console.info("[AUDIT] order_status_updated", { orderId: id, status });
       return jsonNoStore({ order: updated });
     } catch (err) {
       console.error("[PATCH /api/site-config/orders]", err);
@@ -375,6 +378,20 @@ export async function handleOrdersRoute(req: Request) {
             error: "Please log in before placing an order.",
           },
           { status: 401 }
+        );
+      }
+
+      if (
+        !allowRateLimit(
+          "order-create",
+          `${clientIpFromRequest(req)}:${customer.id}`,
+          15,
+          600_000
+        )
+      ) {
+        return jsonNoStore(
+          { error: "Too many order attempts. Please wait a few minutes and try again." },
+          { status: 429 }
         );
       }
 

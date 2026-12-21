@@ -11,6 +11,7 @@ import type { DeliveryAddress } from "@/types/farminix";
 import { ensureDb, getFallbackStore, pgQuery } from "./db";
 import { validDeliveryLocation } from "./delivery-policy";
 import {
+  allowRateLimit,
   buildCookieHeader,
   clientIpFromRequest,
   CUSTOMER_COOKIE,
@@ -250,11 +251,16 @@ export const customerStore = {
     const { usePostgres, fallback } = await ensureDb();
     const expiresIso = new Date(session.expiresAt).toISOString();
     if (usePostgres) {
+      await pgQuery("DELETE FROM customer_sessions WHERE expires_at <= NOW()");
       await pgQuery(
         "INSERT INTO customer_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)",
         [hash, session.customerId, expiresIso]
       );
       return;
+    }
+    const now = Date.now();
+    for (const [k, v] of fallback.customerSessions) {
+      if (Date.parse(v.expires_at) <= now) fallback.customerSessions.delete(k);
     }
     fallback.customerSessions.set(hash, {
       token_hash: hash,
@@ -473,10 +479,12 @@ export async function handleCustomerAuthRequest(req: Request) {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const identity = sessionHash(
-      `${clientIpFromRequest(req)}:${normalizedEmail}`
-    );
-    if (!allowAttempt(identity)) {
+    const clientIp = clientIpFromRequest(req);
+    const identity = sessionHash(`${clientIp}:${normalizedEmail}`);
+    if (
+      !allowAttempt(identity) ||
+      !allowRateLimit("customer-auth-ip", clientIp, 40, 600_000)
+    ) {
       return jsonNoStore(
         {
           error:
