@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+import { NextResponse } from "next/server";
 import {
   getSiteConfigEntry,
   saveSiteConfigDocument,
@@ -25,8 +27,32 @@ export async function GET(req: Request) {
     return jsonNoStore({ authenticated: verifyAdminSession(req) });
   }
   try {
-    const { config } = await getSiteConfigEntry();
-    return jsonNoStore({ config });
+    const { config, inventoryRevision } = await getSiteConfigEntry();
+    const payload = JSON.stringify({ config });
+    const hash = crypto
+      .createHash("sha1")
+      .update(payload)
+      .digest("hex")
+      .slice(0, 16);
+    const etag = `W/"r${inventoryRevision}-${hash}"`;
+    const ifNoneMatch = req.headers.get("if-none-match");
+    if (ifNoneMatch === etag) {
+      return new NextResponse(null, {
+        status: 304,
+        headers: {
+          ETag: etag,
+          "Cache-Control": "private, no-cache, must-revalidate",
+        },
+      });
+    }
+    return new NextResponse(payload, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        ETag: etag,
+        "Cache-Control": "private, no-cache, must-revalidate",
+      },
+    });
   } catch (err) {
     console.error("[GET /api/site-config]", err);
     return jsonNoStore(

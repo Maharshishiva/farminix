@@ -89,7 +89,9 @@ export function SocialChannelCard({
   className?: string;
 }) {
   const { safeHref, directVideo, embedUrl } = resolveChannelEmbed(channel, url);
-  const [loadEmbed, setLoadEmbed] = useState(channel.key !== "facebook");
+  const [loadEmbed, setLoadEmbed] = useState(
+    channel.key !== "facebook" && channel.key !== "instagram"
+  );
   const platformIcon = SOCIAL_PLATFORM_ICONS.find(
     (p) => p.key === channel.key
   );

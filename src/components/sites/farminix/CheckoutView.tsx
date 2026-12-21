@@ -99,8 +99,12 @@ export function CheckoutView() {
   );
 
   useEffect(() => {
+    if (!authReady || !user || cart.length === 0) return;
+    const controller = new AbortController();
     let active = true;
-    customerApi<{ isConfigured: boolean }>("/api/payment/razorpay-key")
+    customerApi<{ isConfigured: boolean }>("/api/payment/razorpay-key", {
+      signal: controller.signal,
+    })
       .then((res) => {
         if (active) setRazorpayConfigured(res.isConfigured);
       })
@@ -109,8 +113,9 @@ export function CheckoutView() {
       });
     return () => {
       active = false;
+      controller.abort();
     };
-  }, []);
+  }, [authReady, user, cart.length]);
 
   useEffect(() => {
     if (confirmedOrder) {

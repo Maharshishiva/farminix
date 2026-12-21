@@ -36,8 +36,13 @@ export function OrdersView() {
 
   useEffect(() => {
     if (!user) return;
+    let lastFetchedAt = Date.now();
     void refreshOrders(0);
-    const onFocus = () => void refreshOrders(0);
+    const onFocus = () => {
+      if (Date.now() - lastFetchedAt < 30_000) return;
+      lastFetchedAt = Date.now();
+      void refreshOrders(0);
+    };
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
   }, [user, refreshOrders]);

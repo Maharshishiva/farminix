@@ -142,6 +142,7 @@ export function AdminView() {
   const [loading, setLoading] = useState(false);
   const [syncError, setSyncError] = useState("");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const hasChangesRef = useRef(false);
 
   useEffect(() => {
     customerApi<{ authenticated: boolean }>("/api/site-config?session=1")
@@ -198,10 +199,15 @@ export function AdminView() {
   }, [fetchAllAdminData, hasChanges]);
 
   useEffect(() => {
+    hasChangesRef.current = hasChanges;
+  }, [hasChanges]);
+
+  useEffect(() => {
     if (!authenticated) return;
     let active = true;
     const poll = () => {
-      fetchAllAdminData(!hasChanges)
+      if (typeof document !== "undefined" && document.hidden) return;
+      fetchAllAdminData(!hasChangesRef.current)
         .catch((err) => {
           if (active) {
             setSyncError(
@@ -212,13 +218,18 @@ export function AdminView() {
           }
         });
     };
+    const onVisibility = () => {
+      if (!document.hidden) poll();
+    };
     poll();
-    const timer = window.setInterval(poll, 15000);
+    const timer = window.setInterval(poll, 30_000);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [authenticated, hasChanges, fetchAllAdminData]);
+  }, [authenticated, fetchAllAdminData]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

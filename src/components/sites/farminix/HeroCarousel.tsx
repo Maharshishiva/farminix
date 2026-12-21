@@ -155,10 +155,6 @@ function loadAndDecodeImage(src: string): Promise<void> {
   });
 }
 
-const PRELOADED_URLS = Array.from(
-  new Set(HERO_SLIDES.flatMap((s) => [s.bannerImage, s.mobileImage]))
-);
-
 const subscribeDesktop = (onChange: () => void) => {
   const mq = window.matchMedia("(min-width: 1024px)");
   mq.addEventListener("change", onChange);
@@ -215,15 +211,16 @@ export function HeroCarousel() {
     [slides]
   );
 
-  for (const url of PRELOADED_URLS) {
-    preload(url, {
-      as: "image",
-      fetchPriority:
-        url === HERO_SLIDES[0].bannerImage || url === HERO_SLIDES[0].mobileImage
-          ? "high"
-          : "auto",
-    });
-  }
+  preload(slides[0].bannerImage, {
+    as: "image",
+    fetchPriority: "high",
+    media: "(min-width: 1024px)",
+  });
+  preload(slides[0].mobileImage, {
+    as: "image",
+    fetchPriority: "high",
+    media: "(max-width: 1023px)",
+  });
 
   const totalSlides = slides.length;
   // Track includes [cloneLast, ...HERO_SLIDES, cloneFirst], so real index 0 sits at track index 1
@@ -279,16 +276,15 @@ export function HeroCarousel() {
     };
   }, []);
 
-  // Preload & decode all banner/mobile images in the background
+  // Preload & decode ONLY the active viewport's hero images (prevents downloading desktop banners on mobile & vice versa)
   useEffect(() => {
     let active = true;
     const isDesktop =
       typeof window !== "undefined" &&
       window.matchMedia("(min-width: 1024px)").matches;
-    const orderedUrls = [
-      ...HERO_SLIDES.map((s) => (isDesktop ? s.bannerImage : s.mobileImage)),
-      ...HERO_SLIDES.map((s) => (isDesktop ? s.mobileImage : s.bannerImage)),
-    ];
+    const orderedUrls = slides.map((s) =>
+      isDesktop ? s.bannerImage : s.mobileImage
+    );
     for (const url of Array.from(new Set(orderedUrls))) {
       void loadAndDecodeImage(url).then(() => {
         if (active) readyRef.current.add(url);
@@ -297,7 +293,7 @@ export function HeroCarousel() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [slides]);
 
   // Re-enable CSS transition right after an instant clone-wrap jump paints
   useEffect(() => {
@@ -542,10 +538,10 @@ export function HeroCarousel() {
                       alt=""
                       width={1600}
                       height={900}
-                      loading="eager"
+                      loading="lazy"
                       decoding="sync"
                       draggable={false}
-                      fetchPriority={realIndex === 0 ? "high" : "auto"}
+                      fetchPriority={realIndex === 0 && !isClone ? "high" : "auto"}
                       onLoad={() => {
                         readyRef.current.add(s.bannerImage);
                       }}
@@ -621,10 +617,10 @@ export function HeroCarousel() {
                             alt={isClone ? "" : s.imageAlt}
                             width={970}
                             height={790}
-                            loading="eager"
+                            loading="lazy"
                             decoding="sync"
                             draggable={false}
-                            fetchPriority={realIndex === 0 ? "high" : "auto"}
+                            fetchPriority={realIndex === 0 && !isClone ? "high" : "auto"}
                             className="h-full w-full object-contain hero-mobile-center-img--blend"
                           />
                         </div>
@@ -655,10 +651,10 @@ export function HeroCarousel() {
                             alt={isClone ? "" : s.imageAlt}
                             width={760}
                             height={895}
-                            loading="eager"
+                            loading="lazy"
                             decoding="sync"
                             draggable={false}
-                            fetchPriority={realIndex === 0 ? "high" : "auto"}
+                            fetchPriority={realIndex === 0 && !isClone ? "high" : "auto"}
                             className={`h-[94%] w-auto max-w-none translate-x-[10%] object-contain object-bottom sm:h-[97%] sm:translate-x-[2%]${
                               s.blendEdges || s.blendMobileEdges
                                 ? " hero-mobile-split-img--blend"

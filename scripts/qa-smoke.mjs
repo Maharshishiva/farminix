@@ -72,14 +72,27 @@ async function main() {
 
   const cfgRes = await req("/api/site-config");
   const cc = cfgRes.headers.get("cache-control") || "";
+  const etag = cfgRes.headers.get("etag") || "";
   record(
     "API",
-    "GET /api/site-config returns products & no-store",
+    "GET /api/site-config returns products & ETag revalidation",
     cfgRes.status === 200 &&
       Array.isArray(cfgRes.json?.config?.products) &&
-      cc.includes("no-store"),
-    `status=${cfgRes.status} products=${cfgRes.json?.config?.products?.length}`
+      (cc.includes("no-cache") || cc.includes("no-store")) &&
+      Boolean(etag),
+    `status=${cfgRes.status} products=${cfgRes.json?.config?.products?.length} etag=${etag ? "present" : "missing"}`
   );
+  if (etag) {
+    const cfg304 = await fetch(`${BASE}/api/site-config`, {
+      headers: { Origin: BASE, "If-None-Match": etag },
+    });
+    record(
+      "API",
+      "GET /api/site-config returns 304 Not Modified on matching ETag",
+      cfg304.status === 304,
+      `status=${cfg304.status}`
+    );
+  }
 
   const products = cfgRes.json?.config?.products || [];
   const rice =

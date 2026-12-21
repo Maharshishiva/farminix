@@ -6,10 +6,11 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type {
   CartItem,
   CategoryItem,
@@ -265,6 +266,9 @@ function updatePersistedState(
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname() || "/";
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  const siteConfigInFlightRef = useRef<Promise<void> | null>(null);
   const state = useSyncExternalStore(
     subscribeStore,
     getClientSnapshot,
@@ -277,7 +281,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isSupportOpen, setIsSupportOpen] = useState(false);
 
   const [user, setUser] = useState<CustomerUser | null>(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [authReady, setAuthReady] = useState(() => isAdminRoute);
   const [serverProducts, setServerProducts] = useState<Product[] | null>(null);
   const [serverCategories, setServerCategories] = useState<CategoryItem[] | null>(
     null
@@ -344,22 +348,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const refreshSiteConfig = useCallback(async () => {
-    try {
-      const data = await customerApi<{
-        config?: Partial<SiteConfigState> | null;
-      }>("/api/site-config");
-      applyConfigPayload(data.config);
-    } catch {
-      // Keep local defaults if config fetch fails
+    if (siteConfigInFlightRef.current) {
+      return siteConfigInFlightRef.current;
     }
+    const promise = customerApi<{
+      config?: Partial<SiteConfigState> | null;
+    }>("/api/site-config", { cache: "no-cache" })
+      .then((data) => {
+        applyConfigPayload(data.config);
+      })
+      .catch(() => {
+        // Keep local defaults if config fetch fails
+      })
+      .finally(() => {
+        siteConfigInFlightRef.current = null;
+      });
+    siteConfigInFlightRef.current = promise;
+    return promise;
   }, [applyConfigPayload]);
 
   useEffect(() => {
+    if (isAdminRoute) return;
+    const controller = new AbortController();
     let active = true;
+
     customerApi<{
       authenticated: boolean;
       user: CustomerUser | null;
-    }>("/api/customer-auth")
+    }>("/api/customer-auth", { signal: controller.signal })
       .then((data) => {
         if (active) setUser(data.authenticated ? data.user : null);
       })
@@ -372,7 +388,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     customerApi<{
       config?: Partial<SiteConfigState> | null;
-    }>("/api/site-config")
+    }>("/api/site-config", { signal: controller.signal, cache: "no-cache" })
       .then((data) => {
         if (active) applyConfigPayload(data.config);
       })
@@ -382,8 +398,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [applyConfigPayload]);
+  }, [applyConfigPayload, isAdminRoute]);
 
   const refreshOrders = useCallback(async (cursor = 0) => {
     setOrdersLoading(true);
